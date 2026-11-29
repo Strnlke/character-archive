@@ -1,14 +1,16 @@
+import {generateRings, markExpanded, validateExpanded} from './world-maps-geometry-v43.mjs?v=4.3';
 /* Character Bookshelf World Maps — pure, dependency-free data helpers.
    Schema 1 is additive and does not alter any existing Bookshelf files. */
 export const SCHEMA = 1;
 export const MAX_OBJECTS = 15000;
 const clone = (x) => structuredClone(x);
 export const id = () => (globalThis.crypto?.randomUUID?.() || `wm-${Date.now()}-${Math.random().toString(36).slice(2)}`);
-export const isMap = x => x && x.schema===SCHEMA && typeof x.id==='string' && Array.isArray(x.objects) && x.canvas && Number.isFinite(x.canvas.width) && Number.isFinite(x.canvas.height);
+export const isMap = x => x && [SCHEMA,2].includes(x.schema) && typeof x.id==='string' && Array.isArray(x.objects) && x.canvas && Number.isFinite(x.canvas.width) && Number.isFinite(x.canvas.height);
 export function newMap({title='Untitled Map',scope='novel',owner='Unassigned',width=1600,height=1000,background='parchment',baseImage=null,outline='none'}={}){
  const mid=id(), now=new Date().toISOString();
  const map={schema:SCHEMA,id:mid,familyId:mid,title:String(title).slice(0,150),scope,owner,createdAt:now,updatedAt:now,canvas:{width,height,background,grid:false},baseImage,objects:[],combinedOf:null,importedFrom:[],originId:null};
  if(outline!=='none') map.objects.push({id:id(),kind:'shape',template:outline,x:width/2,y:height/2,w:width*.48,h:height*.50,fill:'#638a77',stroke:'#183a43',strokeWidth:3,rotation:0,source:null});
+ if(['landmass','islands'].includes(outline)){map.objects[0].rings=generateRings({seed:Math.floor(Math.random()*4294967296),count:outline==='islands'?3:1});markExpanded(map);}
  return map;
 }
 export function duplicateMap(map,{scope=map.scope,owner=map.owner,title=`${map.title} (Copy)`,combined=false}={}){
@@ -41,6 +43,7 @@ export function combine(target,source,selectedIds=null){
   next.importedFrom.push(original);records.add(key);added++;
  }
  next.updatedAt=new Date().toISOString();
+ markExpanded(next);validate(next);
  return {map:next,added,skipped};
 }
 export function recoverMap(map){
@@ -58,7 +61,8 @@ export function validate(map){
  if(!isMap(map))throw new Error('Invalid or unsupported world map format');
  if(map.objects.length>MAX_OBJECTS)throw new Error('Too many objects');
  if(map.canvas.width>12000||map.canvas.height>12000||map.canvas.width<100||map.canvas.height<100)throw new Error('Unsupported canvas dimensions');
- if(map.objects.some(x=>typeof x.id!=='string'||!['shape','stroke','text','stamp'].includes(x.kind)))throw new Error('Invalid annotation object');
+ if(map.objects.some(x=>typeof x.id!=='string'||!['shape','stroke','text','stamp','road','building'].includes(x.kind)))throw new Error('Invalid annotation object');
+ validateExpanded(map);
  return true;
 }
 export const STAMPS=['tree','forest-small','forest-large','house','village','castle','mountain','mountains','water','bridge','ruins','cave','camp'];

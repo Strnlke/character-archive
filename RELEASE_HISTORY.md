@@ -1,5 +1,15 @@
 # Release History — Character Bookshelf
 
+## v4.3 — World Maps Expansion (QA candidate)
+
+- Offline-capable procedural landmass and island geometry, varied shapes with preview/roughness/count controls, and geometric placement inside the editor.
+- Custom point-to-point and freehand closed boundaries for land, water and buildings; optional smoothing and draggable boundary points.
+- Editable road routes, six transportation styles, visual intersections, optional endpoint snapping and lane markings.
+- 24 top-down architectural/infrastructure templates, independent width/height, editable names/notes/colors, contextual editing and layer ordering.
+- Map scale calibration and temporary route measurement; all map creation logic is bundled locally.
+- Existing map schema 1 and index remain readable; expanded maps use schema 2 and older releases refuse them. No automatic data migration.
+- 51/51 Node tests and 17/17 in-memory Chromium harness checks passed, including a render-only 1,080-object fixture; physical device/live deployment acceptance remains outstanding.
+
 ## v4.2.8 — Map Import Cancel Hotfix (QA candidate)
 
 - Cancel in Import Saved Map closes the dialog without validating hidden required fields.

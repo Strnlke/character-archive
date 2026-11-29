@@ -1,0 +1,18 @@
+PASS startup / blank map
+PASS unique landmasses / schema 2
+PASS point-drawn boundary
+PASS freehand closed water boundary
+PASS roads intersect across intervening building
+PASS buildings / infrastructure / custom building
+PASS scale saved
+PASS measurement label
+PASS building properties
+PASS duplicate / Undo / Redo
+PASS boundary node edit
+PASS SVG export / no editor handles
+PASS PNG export
+PASS map switching retains expanded content
+PASS emergency file retains geometry and scale
+PASS render-only 1,080-object stress fixture
+Stress DOM construction ms (harness only): 16
+PASS no browser page errors

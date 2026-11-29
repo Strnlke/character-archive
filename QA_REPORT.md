@@ -1,36 +1,43 @@
-# QA Report — Character Bookshelf v4.2.8
+# Character Bookshelf v4.3 — QA report
 
-**Release type:** Focused Saved Map Import Cancel bug fix, complete package based on v4.2.7.
-**Release date:** November 27, 2026.
-**Status:** Owner QA candidate; no live USB/GitHub deployment verified.
+**Release candidate:** World Maps Expansion | November 29, 2026 | Base v4.2.8
 
-## Reproduced defect in v4.2.7
+## Results and method
 
-Chromium reproduction using the actual v4.2.7 HTML: when the import modal opens without a source selected, clicking Cancel leaves the dialog open. The form has hidden required inputs (`import-map-title`, `import-map-owner`), which block the form's `method=dialog` submit. This is not a failure in map data or import discovery.
+- **51/51 Node automated tests passed.** 36 retained tests (version assertions updated; legacy index assertion retained) plus 15 new geometry/model cases. Covers generator determinism/variation, roughness/island counts, legacy/expanded validation, closed geometry, smooth paths, snapping/length, duplicate/combine/import/recovery, building templates and point limits. Run `node --test tests/*.test.mjs`. Output: `tests/QA_NODE_RESULTS.txt`.
+- **17/17 isolated Chromium browser-harness checks passed.** Actual editor HTML/CSS and JavaScript loaded into an in-memory document; direct URL/file navigation was blocked by environment policy. ES module imports were stripped only for the harness (not production files); Chromium's WebCrypto digest was substituted with a deterministic test digest when unavailable in the in-memory context. Simulated folder/file handles, no actual local filesystem permissions; not a security validation or live deployment. `python tests/browser-v43.py` requires Python Playwright and Chromium (`CHROMIUM_PATH` optional). Output: `tests/QA_BROWSER_RESULTS.txt`.
+- Original v4.2.8 validator was separately run against an untouched schema-1 map and a generated schema-2 map: it accepted schema 1 and explicitly rejected schema 2. No production writing data was used.
 
-## Fix
+## Interactive scenarios passed
 
-The Cancel control in `dlg-import-map` is now a `type=button` control with an explicit dialog-close handler. The handler does not close while a verified map import is in progress. `world-maps.html` and `world-maps.js` are the only feature source files changed. Host and application version references, tutorial, release history, and documentation have been updated to 4.2.8. No map storage formats, recovery schemas, data readers, or saving behavior changed.
+1. Startup and blank map creation (schema 1).
+2. Different placed generated landmasses; persisted schema 2.
+3. Point-drawn closed boundary.
+4. Freehand closed water boundary.
+5. Road intersection masking across intervening building placement.
+6. Preset building, parking asset and custom building placement.
+7. Save distance calibration.
+8. Display measured route label.
+9. Building properties, name and independent dimensions.
+10. Duplicate, Undo and Redo.
+11. Drag a custom boundary vertex and verify persisted change.
+12. SVG export includes expanded geometry, names and road masks; no point handles.
+13. PNG export file signature.
+14. Switch maps, clear load cache, read original saved map from simulated folder and verify retained labels.
+15. Emergency recovery download retains expanded objects and calibration.
+16. Render-only 1,080-object fixture (1,000 buildings, 80 roads; mask cutoff exercised). No hardware or interactive performance guarantee.
+17. No browser page errors in the final harness run.
 
-## Automated test results
+## Compatibility / decisions
 
-- **36/36 Node tests pass** using `node --test tests/*.test.mjs`, including a new Cancel regression test.
-- **Focused Chromium UI tests pass**: Cancel closes without a selected source; Cancel closes with a selected source and invalid/blank required title; dialog reopens successfully.
-- **Full simulated map import regression passes**: image-backed import and SHA-256 identity, JSON-only Unlinked import, fingerprint mismatch rejection, failed-write cleanup, integrated bookshelf destination ownership, source files unchanged. No page JavaScript errors.
-- Existing map schema is still schema 1; existing World Maps data and application functionality remain unchanged by this release.
+Schema 1 remains the map index and older-map format. Only maps using generated or custom boundaries, roads, building objects or calibration are promoted to schema 2; old landmasses are unchanged. v4.2.8 refuses schema 2. Keep pre-update library and full code ZIP separately. Never replace new data with old data without retaining independent copies. New procedural geometry is saved as coordinates, not regenerated on open. All new assets are local vectors. Roads share a layer; intersection markings are clipped at up to 64 roads / 12,000 road points, above which markings remain unclipped. Endpoint snapping is visual, no persistent network. Distance calibration assumes planar uniform scale. Freehand is sampled. Limits: 2,048 points per ring/road, 200,000 expanded points per map; existing 15,000 object and 16 MiB saved-map import limits remain.
 
-## Not verified
+## Remaining acceptance work
 
-Actual USB hardware, live GitHub Pages, OS folder picker, Android/mobile, and individual user data. Chromium tests use simulated File System Access storage, not a real flash drive.
+- Actual Edge/Chrome on real USB and hard-drive folders; disconnect and conflict handling with new object types, full writer backup/restore including images, and external saved-map import UI with expanded maps. Pure-model import/recovery and simulated map read/write were checked, not every live failure workflow.
+- Production GitHub Pages, module loading through real HTTPS and integrated bookshelf iframe; mobile touch layout/pinch zoom; standalone offline executable (not included); actual PDF print/Save as PDF. PNG signature and SVG structure verified, not full cross-browser image fidelity.
+- Large interactive maps, low-memory hardware, many roads with complex markings, source-image maps and independent series copies in real devices. The render-only stress fixture is a smoke check, not a speed guarantee. No claim of official public beta readiness.
 
-## Owner acceptance steps
+## Chief QA acceptance checklist
 
-1. Back up both libraries and keep the previous v4.2.7 application ZIP.
-2. Deploy entire v4.2.8 ZIP and hard-refresh; confirm footer v4.2.8.
-3. Open World Maps > Map files > Import Saved Map. Immediately click Cancel; modal should close.
-4. Reopen, select another writer folder, blank out the new map title, and click Cancel; it should close.
-5. Reopen, complete an import, check its annotations and any original image, save status, and leave source folder unchanged.
-
-## Rollback
-
-Re-deploy the complete v4.2.7 code bundle only; do not delete or replace any writing libraries. No migration is needed.
+Back up the full writer library; preserve the v4.2.8 ZIP. Use a disposable copy. Verify v4.3 footer after full code deployment and hard refresh. Try generating multiple islands, custom outlines, roads, buildings, properties, point edits and scale. Wait for Saved; reopen via a fresh browser session and compare. Export SVG/PNG/PDF; make a writer backup and restore to a new folder; test emergency recovery and image-backed map import. Then test real hardware and mobile. If rolling back, use a separate pre-update library copy, keep schema-2 work safe and do not delete or edit it in older code.

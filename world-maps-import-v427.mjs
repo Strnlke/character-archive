@@ -1,6 +1,6 @@
 /* v4.2.7: read-only discovery of editable World Maps from another folder.
    This module NEVER creates, writes, or deletes source files. */
-import {SCHEMA,validate,duplicateMap} from './world-maps-core.mjs';
+import {SCHEMA,validate,duplicateMap} from './world-maps-core.mjs?v=4.3';
 const MAX_MAP_BYTES=16*1024*1024;
 const SAFE_FILE=/^[A-Za-z0-9_-]{1,110}\.(?:png|jpg|jpeg|webp)$/i;
 const SAFE_MAP_ID=/^[A-Za-z0-9_-]{1,110}$/;
