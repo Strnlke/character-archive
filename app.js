@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.3';
+const APP_VERSION = '4.3.1';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.3.1','Natural Geography & Placement',['New elevation-based irregular coastlines and unequal island clusters','Return to navigation after placement; optional repeat placement; existing map geometry unchanged']],
   ['4.3','World Maps Expansion',['Procedural landmasses and custom boundaries; editable roads and top-down town assets','Optional distance calibration and measurement; expanded maps use schema 2 and cannot be opened in v4.2.8']],
   ['4.2.8','Saved Map Import Cancel Hotfix',['Cancel now closes the saved-map import dialog even before selecting a source or completing required fields','Importing and map data behavior unchanged; no library migration']],
   ['4.2.7','Import Existing Editable Maps',['Import complete saved maps from another writer folder or individual map JSON','Preserve annotations and copy source images with SHA-256 verification when available','Create independent maps without overwriting either library; missing images remain Unlinked']],

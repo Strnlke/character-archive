@@ -1,16 +1,16 @@
-# Character Bookshelf v4.3 — World Maps Expansion
+# Character Bookshelf v4.3.1 — Natural Geography & Placement Update
 
-**Date:** November 29, 2026. **Status:** QA candidate; real-device acceptance required. **Base:** complete v4.2.8 release. This is the browser/web release, not the separate standalone offline executable.
+**Date:** November 29, 2026. **Status:** QA candidate; real-device acceptance required. **Base:** complete v4.3 release. This is the browser/web release, not the separate standalone offline executable.
 
 ## Installation and first use
 
-1. Keep the entire original v4.2.8 ZIP and make a separate copy of your writer library, including `world-maps` and its source images. Test v4.3 with a disposable copy first.
-2. Publish all files from this ZIP over the application code (not the writer library). Preserve relative paths. Hard-refresh Edge/Chrome and confirm the Bookshelf footer is v4.3. Alternatively, serve the package from a compatible local HTTP/HTTPS origin; double-clicking `index.html` is not a supported installation procedure. No new network services or external assets are required by the map tools.
+1. Keep the entire original v4.3 ZIP and make a separate copy of your writer library, including `world-maps` and its source images. Test v4.3.1 with a disposable copy first.
+2. Publish all files from this ZIP over the application code (not the writer library). Preserve relative paths. Hard-refresh Edge/Chrome and confirm the Bookshelf footer is v4.3.1. Alternatively, serve the package from a compatible local HTTP/HTTPS origin; double-clicking `index.html` is not a supported installation procedure. No new network services or external assets are required by the map tools.
 3. Open World Maps from a novel or series, then select **Map tools** in the existing toolbar. Existing pencil, text, stamp and eraser tools are retained.
 
 ## New tools
 
-- **Terrain:** choose Irregular landmass or Island cluster; adjust roughness, width, height, number of islands and color, inspect the preview, then click to place. Regenerate selects a new preview; each successful placement prepares a new random preview. New maps created with an irregular outline also get randomized geometry. Existing outlines stay unchanged. Oval, rectangle and triangle placement is also available.
+- **Terrain:** choose Irregular landmass or Island cluster; adjust roughness, width, height, number of islands and color, inspect the preview, then click to place. Regenerate selects a new preview; after successful placement the next seed is prepared. The new elevation-contour generator creates asymmetrical coastlines and unequal island clusters. Roughness changes local detail. The Map tools strip returns to navigation after each creation unless Repeat placement is checked; leaving the strip resets that checkbox. New maps created with an irregular outline also get randomized geometry. Existing outlines stay unchanged. Oval, rectangle and triangle placement is also available.
 - **Custom landmass / water / building:** choose Point-to-point or Freehand. In point mode, click vertices and click Finish (or Enter); for closed boundaries, clicking near the starting point also finishes. Freehand closes and fills on release. Smooth corners is optional. Escape or Cancel / navigate discards the unfinished shape.
 - **Road / path / railway:** choose residential, main, highway, dirt/gravel, footpath or rail style. Adjust width, color, lane markings, endpoint snapping and optional smoothing. Draw a two-point straight route, longer point-to-point route or freehand route. Finish commits one independently editable road.
 - **Building / infrastructure:** choose from 24 top-down templates (including houses, apartments, school, hospital, church, police, fire station, store, restaurant, office, warehouse, barn, gas station, parking, bridge, park, sports field, water tower, and basic footprint shapes). Set width and height independently and click to place. Custom building uses the shared closed-boundary tool.
@@ -19,7 +19,7 @@
 
 ## Compatibility and rollback — important
 
-The map index and ordinary writer/novel schemas remain unchanged. Existing schema-1 maps open as before; adding generated/custom geometry, roads, buildings or a scale promotes only that map to **schema 2**. New expanded maps cannot be opened in v4.2.8. The old validator refuses them rather than silently dropping geometry. The newer version reads both formats; map copies, imports and recovery retain the expanded data. No automatic migration of existing files occurs. Do not use older application code to edit expanded maps. If rolling back, use a separate copy of the pre-v4.3 library; retain the new schema-2 files/backups separately for later use in v4.3. Never overwrite the only copy of new work.
+The map index and ordinary writer/novel schemas remain unchanged. Existing schema-1 maps open as before; adding generated/custom geometry, roads, buildings or a scale promotes only that map to **schema 2**. New expanded maps cannot be opened in v4.2.8. The old validator refuses them rather than silently dropping geometry. The newer version reads both formats; map copies, imports and recovery retain the expanded data. No automatic migration of existing files occurs. Do not use older application code to edit expanded maps. v4.3.1 introduces no further schema change; v4.3 is the intended code rollback baseline. Back up before rollback. For rollback earlier than v4.3, use a separate pre-v4.3 library and preserve schema-2 files independently. Never overwrite the only copy of new work.
 
 ## Known boundaries
 

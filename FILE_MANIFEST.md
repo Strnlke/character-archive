@@ -1,6 +1,6 @@
-# Character Bookshelf v4.3 — Complete File Manifest
+# Character Bookshelf v4.3.1 — Complete File Manifest
 
-Paths relative to ZIP root. Total files (including manifest): 73
+Total files (including manifest): 79
 
 | File | Bytes | SHA-256 |
 |---|---:|---|
@@ -11,36 +11,38 @@ Paths relative to ZIP root. Total files (including manifest): 73
 | `Character_Bookshelf_Project_Knowledge_v4.2.6.md` | 47783 | `7ae5ffa553a3812c880dfba316f56c517d1a4539f931de22789a96f2aac1df40` |
 | `Character_Bookshelf_Project_Knowledge_v4.2.7.md` | 50016 | `3824d4a97fb2dd0e4bc514bc83a4a4b3edeb54be5f3c3b1a874fa78e76052c1f` |
 | `Character_Bookshelf_Project_Knowledge_v4.2.8.md` | 1163 | `2822490ac360b6add09be157fc4d5a6c851e565520401a546cd2520664b11933` |
+| `Character_Bookshelf_Project_Knowledge_v4.3.1.md` | 55723 | `ed4d5e5f692aabd285a2f8e0dc6e7c7e311e5a417ec071e91fefc8cdd2deb123` |
 | `Character_Bookshelf_Project_Knowledge_v4.3.md` | 53717 | `7696961c4751b94bde0f488dd2f8426d5caba4d5265265279367044d39dbd62f` |
-| `QA_REPORT.md` | 4883 | `81a4afc6a880fc2ce93cc894c9beb1cf246113162bc3f3c04595cbf9265b66ba` |
-| `QA_REPORT.pdf` | 5995 | `f091d5eb730b262f77245efd2255716c76d09ee0d341194e94dc4818fb926a04` |
-| `README.md` | 5512 | `5f410b10e144e267fd729eea511e2970b10f334641497677c95ba208a4296a51` |
-| `RELEASE_HISTORY.md` | 15002 | `8928ce8413f778be91257c0bb9949c4d6902840886bceb684ba33f319ac8e9ec` |
+| `QA_REPORT.md` | 3426 | `186f142c61bc58131e2fdd1f787da199908ffb495f54e9fa1a0f75d9d90eca72` |
+| `QA_REPORT.pdf` | 501241 | `365cc408f7c6bcb83d75f91b6900c222d06e0ba5c13b7512e6d21f814fa70a82` |
+| `README.md` | 5881 | `a10bfc2e7547572bd3256b83ba99f95284b71f436afce18d722fb69085d8beea` |
+| `RELEASE_HISTORY.md` | 15768 | `db37684c6619e7d380a6886596958c1939391fb711bb25db5721d48035000dd7` |
 | `THIRD_PARTY_LICENSES.md` | 1272 | `a73c12e27ee4e512525d5c4fc46747a3d9a1e8f4d58ad618a8ed64cf7bf85822` |
-| `app.js` | 344848 | `c6f5c9f6ca15f00a1e813dba0cfee552a60fd523b6b5454a4f002ab9d11f2b49` |
+| `app.js` | 345067 | `661b0f3173a75693cf8a15e8b3f0d79b7c908b1231a582cdbb221ccbc7644fe8` |
 | `bookshelf-v423.css` | 3432 | `078251c2ff6ef8186f95a35b72bac99282114ebc8043137ac36b006f6c83825b` |
 | `bookshelf-v424.css` | 2735 | `23c809bf825cd12c3e73675eaca74d9468a9c0e487e5e9827a3ae61121d7afe5` |
 | `features-v412.js` | 30458 | `c01a68bd9aea88697caf45c852c4f47513bfed3dcda118eb68e1463efdd17475` |
-| `index.html` | 43387 | `d105da1bdcdccb49914f0ce4e50261506cd5d5314ec8c9b6e994d43e2ae41934` |
+| `index.html` | 43395 | `d0ab411b30965b2d7e63228ca0b337cc79f9acf99104163b594365ea13734f4b` |
 | `manuscript-v41.js` | 7569 | `a37ad4fc97077aa3743044d2752ab1995ac299b6729fa1d81024b581203b7834` |
 | `maps-host-v420.css` | 374 | `6058e2445f9c8995d4e322c149e9ac39a3f8c576b769bfe76933f02d57446dfb` |
-| `maps-host-v420.js` | 3448 | `7c5b9912e58b4c5c1fc9846738983dd8925288061aadb86b8f6c0a13540ca8e1` |
+| `maps-host-v420.js` | 3450 | `4ef0470e6cca1e3701402484ec06dfe820f8ce0b0957d11b107f20b7821d6693` |
 | `mobile-v413.css` | 9965 | `15dff71b928a767700453645a8a3ac266c37626982fc8bbbca782e49a7f410e8` |
 | `mobile-v413.js` | 2397 | `8ebe665a34eaf526231d660141282332c2b50b4c4c5bb848ce2e560100bb55fc` |
 | `series-v41.js` | 21108 | `4ac80820bfc6eaa61478fe1b6fc7987d59d6ba59ec8e476129fa4b06d1178547` |
 | `styles.css` | 60230 | `307b7267ef574e32891d0ab2f87bf1cfe110ae8870569de510a7b5849dd6a639` |
-| `tests/QA_BROWSER_RESULTS.txt` | 600 | `d8b545cd15a1aae5ff171f603c5f493e08c3ead07eb431494e8fd9349a5701e1` |
-| `tests/QA_NODE_RESULTS.txt` | 9594 | `9337947ab60a2fc3069e6077c7b84198e29127c0851bbf2909e54ebce07b4972` |
-| `tests/browser-v43.py` | 9627 | `df2bb1ef69f4088751db45da92b29c0dd78684c16bea6d7710d1acd07487327f` |
+| `tests/QA_BROWSER_RESULTS.txt` | 845 | `1ce1365fbb207b9a83034c8eaeda738bc90e7a2783f632a007ce09b71c53833f` |
+| `tests/QA_NODE_RESULTS.txt` | 10322 | `78aeeb2507b52b2f1dbc24e0d393a52c8e84045e86a4ec0a3443c784e5e19dac` |
+| `tests/browser-v43.py` | 10449 | `f8b92c2f50ddf36494aae2b5ac7764b818cffdb9e95a57a51427bd0d224b951e` |
 | `tests/cancel-import-v428.test.mjs` | 754 | `831a2cd613a3e596737bad9ce3dee69af9ff90a0ec11630b96551e43c0a229e9` |
 | `tests/cover-title-v425.test.mjs` | 922 | `a8bedbde1e8efbd32dca5b6c53267bd070c6a30202354d3695ac010b97cd6281` |
+| `tests/geography-v431.test.mjs` | 1712 | `639732e15022a45b3d7f60a1e1686aeb1331932f6f38adfc0faa456a4036a829` |
 | `tests/geometry-v43.test.mjs` | 4739 | `281819c7bca1fce03368a99399cee1425c0958750f5c29c1ce4c2225b63e05a2` |
 | `tests/import-saved-maps-v427.test.mjs` | 4418 | `37abb48f806246be2e4e9a351aed805f8d30ccb45d3b8479eaa55078b1b55884` |
 | `tests/interactions-v423.test.mjs` | 3425 | `75a9a4e7a07ffcb312bf615c61519818fa20dbb44f2089c16f8576dd11ea356e` |
-| `tests/map-startup-v422.test.mjs` | 1110 | `c49418705416cdf81f3a7c41233b7af817c6f7f8f0ed7432fd581e95d3700d96` |
+| `tests/map-startup-v422.test.mjs` | 1116 | `51dee032a452b4de84775df3b4e527431344398f82f293f5597f8a66ab1d7331` |
 | `tests/maps-core-v421.test.mjs` | 2880 | `a7dea0bd84a37590e1f7b3ea80573f6922812b51c757563a9ad966f0b9b87687` |
-| `tests/visual-v425.test.mjs` | 2033 | `8b66695d9d587ea6d5e4b0d1094a49eeb5b939efd1f8fa95fe27f8027744a562` |
-| `tests/writer-discovery-v426.test.mjs` | 2022 | `a7a3a01babbdce79b19d5e6ef32e62cd64567e1f4ca571584485de43869a6367` |
+| `tests/visual-v425.test.mjs` | 2042 | `12ab45f7b69664b892c116c06a2b2a5f72862adbedd5fc0ec6e404478e591ddc` |
+| `tests/writer-discovery-v426.test.mjs` | 2031 | `8ee29336dc7748fa2623a14b71010409b7c36de588976db7fd9998b9b5420571` |
 | `tutorial-assets/bookshelf-compact-v425-qa.png` | 642810 | `67974867f2dd4a3e7596cec1c368416edf9d64fca4b4154c5027ed82098bfcb2` |
 | `tutorial-assets/bookshelf-covers-v424-qa.png` | 67825 | `77245aa3e207d8e90788fb64d4c8b668910bc5a7eaac85661463325ecc33b605` |
 | `tutorial-assets/bookshelf-spines-v424-qa.png` | 142146 | `0d02f972f0c788c9ab47b07d3403c77ef12e599b8bbdb529a696c0c88da88221` |
@@ -48,6 +50,8 @@ Paths relative to ZIP root. Total files (including manifest): 73
 | `tutorial-assets/bookshelf.png` | 324612 | `48f917eb6e754bd39df3300b1c46969e56d6379a33af201ee2f9817845301667` |
 | `tutorial-assets/character-questions-v412.png` | 46921 | `d3869f6e8c5a21a116562faf0404c65f4d74c4ace174f0b4396232fb38dda902` |
 | `tutorial-assets/character.png` | 94599 | `23b5d4e7d781db3242281001214a57304975e3d979dd7349c09c3b3b879a3af3` |
+| `tutorial-assets/coastline-v431-clusters.png` | 66786 | `cb1f644f1e7b836eb086aa04c616aa5e0bddfa734c2c356b4b556fa36b64389c` |
+| `tutorial-assets/coastline-v431-samples.png` | 490664 | `6e43dd79cd3b9f15dbe485535cd8c0d11a38d2ca9982407828d7e78f34b8f1c2` |
 | `tutorial-assets/manuscript-notes-v412.png` | 46307 | `7a50b604a0107f8f6408493ba6b156fc2d2ac5b90efffe7271d32eaadaeef629` |
 | `tutorial-assets/manuscript.png` | 102730 | `fb45250edd010e9014d6b2ec005f559b684f90bbd93bc0d3e2d45924e2031a25` |
 | `tutorial-assets/mobile-bookshelf-v413.png` | 99232 | `e6e651be81786f3b288d6615b31412f798c5fa290ed7ddfb4c10d7d85fe7b26f` |
@@ -65,14 +69,16 @@ Paths relative to ZIP root. Total files (including manifest): 73
 | `tutorial-assets/world-maps-v424-qa.png` | 70830 | `b96923b0d13007d419375bebcaf6416cf474ff96d5c6a5754e061ed5fb98a630` |
 | `tutorial-assets/world-maps-v43-qa.png` | 91277 | `103dbbbe74e4f1e8764017ac1a6a5bbb0b2712c4bcef85da31490d2da6ff3bdf` |
 | `tutorial-assets/world-maps-v43-tools-qa.png` | 96215 | `2da6fa7f27c99c8aecf7f163292c0ce85afb207b3b807f2e0df6f223472f3d77` |
-| `tutorial.html` | 39002 | `136dd63fd357dea49e455a1985d8d6a457ffa3ce2aef4e676a2973dd4bea5cf5` |
+| `tutorial-assets/world-maps-v431-qa.png` | 90852 | `01419e05d6246ef9353245b27097a8ee2e93410be37e0800b72fc7e4f62328c5` |
+| `tutorial-assets/world-maps-v431-tools-qa.png` | 97076 | `a0f5248f42f404c7ed7d49e433ec599d00be74438c3517d0f5f2ec1e001086c3` |
+| `tutorial.html` | 39185 | `1542327f4cfd676268bcee2a23e6ef4d66f938353c44dc928561f8c5f0778815` |
 | `ui-v414.css` | 2304 | `ec4ea230ae49a80e20fe0af60667924c1ec3f1ae8e6c9c992f283c9a309b0b2b` |
 | `ui-v414.js` | 2172 | `ba6b086be6dcec2910b61c20762b7754d288493058406e8d4244d7c38583c30b` |
-| `world-maps-core.mjs` | 4657 | `7051f24b2e9f09813801792482e197bc118ccec38aacdf98d6e75e41364103e9` |
-| `world-maps-geometry-v43.mjs` | 8346 | `af63b6fb595c978960f021342048d16ca79bd699e20e9e76f8dcbcd14d4ca20d` |
-| `world-maps-import-v427.mjs` | 4158 | `df19e7273f3bb0713635e8449b6ee96dcfad03e19dbd396a4d1c4d07c2b8ee71` |
+| `world-maps-core.mjs` | 4659 | `58c573d97064dba809e03d1f6944e5feab7afeaf06e6df6f80d0ad5b5fe6c313` |
+| `world-maps-geometry-v43.mjs` | 12695 | `c5ea4021ed202f36c91e8a4edf9b20697c93c34cdb7290c3525a2787bffffd85` |
+| `world-maps-import-v427.mjs` | 4160 | `bfc85ae13cccb660b11f191fe5c4531d97f385a85f1c3ce76e7decc7e4fb98c3` |
 | `world-maps-interactions-v423.mjs` | 1054 | `d4a143b5f09c161c4a4ab46844b0ef7589bb0959eabdbdc787e462c604893296` |
 | `world-maps.css` | 11403 | `e5035e1a816addcd1153d0ca353daf97ee3b52a61a2c1126bf9f304870effbd4` |
-| `world-maps.html` | 19256 | `cafa415339f07cb295942c6b0cb672e5449d06a8e440a60142de552cc83eb597` |
-| `world-maps.js` | 80917 | `2ff300574c16158aec79f8fe550484709683e218dda23eaa2e009296fb087dfb` |
+| `world-maps.html` | 19405 | `ca69ab5a68da2f6d39d2b5bd7bfee9c6a25ea5a0ba1b2d8b71ca92145fb92d79` |
+| `world-maps.js` | 81608 | `1a9c1697680417c4e48fd16fc7917ce81bb44d4577f6ff97b9c299f483d04521` |
 | `writer-discovery-v426.css` | 923 | `e714a31b7d3c4124b698b5d558a39871825a99960b0b804c3c3b8e514a93489c` |

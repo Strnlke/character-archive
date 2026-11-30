@@ -1,4 +1,4 @@
-import {generateRings, markExpanded, validateExpanded} from './world-maps-geometry-v43.mjs?v=4.3';
+import {generateRings, markExpanded, validateExpanded} from './world-maps-geometry-v43.mjs?v=4.3.1';
 /* Character Bookshelf World Maps — pure, dependency-free data helpers.
    Schema 1 is additive and does not alter any existing Bookshelf files. */
 export const SCHEMA = 1;

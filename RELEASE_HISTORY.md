@@ -1,5 +1,12 @@
 # Release History — Character Bookshelf
 
+## v4.3.1 — Natural Geography & Placement Update (QA candidate)
+
+- Replaced the radial irregular outline generator with locally computed elevation contours, uneven headlands, bays, variable coastline detail and unequal island clusters. No external assets or AI service.
+- New Map tools return to pan after each successful object placement; optional Repeat placement is unchecked by default and resets on exit. Measurement remains available while measuring.
+- Existing saved outlines remain unchanged. No additional schema migration. Existing town templates and road behavior retained apart from placement.
+- 54/54 Node checks and 24/24 isolated Chromium harness checks passed; 120 single outlines and 12 clusters reviewed. Real-device acceptance remains pending.
+
 ## v4.3 — World Maps Expansion (QA candidate)
 
 - Offline-capable procedural landmass and island geometry, varied shapes with preview/roughness/count controls, and geometric placement inside the editor.

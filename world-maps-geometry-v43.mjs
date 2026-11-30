@@ -28,12 +28,49 @@ export const BUILDING_NAMES={largeHouse:'Large house',lshape:'L-shaped',tshape:'
 export const buildingColor=a=>['park','sports'].includes(a)?'#79966c':['parking','bridge'].includes(a)?'#929ba0':['hospital','office','warehouse','apartments','police','tower'].includes(a)?'#a7b6bf':a==='fire'?'#b47a69':'#b7a18a';
 const round=n=>Math.round(n*10000)/10000;
 function random(seed){let n=seed>>>0;return ()=>{n=(n+0x6D2B79F5)>>>0;let t=Math.imul(n^(n>>>15),n|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}}
+// Synthetic elevation contours, not copied terrestrial outlines. The broad landform
+// and the local coastline texture are independent; no polar/radial harmonics.
+function noiseGrid(r,n){const a=Array.from({length:(n+1)*(n+1)},()=>r()*2-1);return (x,y)=>{x=Math.max(0,Math.min(n-1e-8,x*n));y=Math.max(0,Math.min(n-1e-8,y*n));const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,s=u*u*(3-2*u),t=v*v*(3-2*v),k=j*(n+1)+i;return (a[k]*(1-s)+a[k+1]*s)*(1-t)+(a[k+n+1]*(1-s)+a[k+n+2]*s)*t;};}
+function ringArea(p){return Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-a[1]*b[0]},0))/2;}
+function contour(field,N){const values=Array.from({length:N+1},(_,y)=>Array.from({length:N+1},(_,x)=>field(x/N,y/N))),nodes=new Map(),links=new Map();
+ const add=(a,b)=>{if(a===b)return;if(!links.has(a))links.set(a,[]);if(!links.has(b))links.set(b,[]);links.get(a).push(b);links.get(b).push(a);};
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const v=[values[y][x],values[y][x+1],values[y+1][x+1],values[y+1][x]],p=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],keys=[`h${x},${y}`,`v${x+1},${y}`,`h${x},${y+1}`,`v${x},${y}`],cross=[];
+  for(let e=0;e<4;e++){const f=(e+1)%4;if((v[e]>0)===(v[f]>0))continue;const k=keys[e],t=v[e]/(v[e]-v[f]);if(!nodes.has(k))nodes.set(k,[(p[e][0]+t*(p[f][0]-p[e][0]))/N,(p[e][1]+t*(p[f][1]-p[e][1]))/N]);cross.push(e);}
+  if(cross.length===2)add(keys[cross[0]],keys[cross[1]]);else if(cross.length===4){const center=v.reduce((s,a)=>s+a,0)>0;if(center===(v[0]>0)){add(keys[0],keys[1]);add(keys[2],keys[3]);}else{add(keys[0],keys[3]);add(keys[1],keys[2]);}}
+ }
+ const seen=new Set(),rings=[];for(const start of links.keys()){if(seen.has(start))continue;let k=start,prev=null,p=[],closed=false;while(k&&!seen.has(k)){seen.add(k);p.push(nodes.get(k));const next=links.get(k)?.find(a=>a!==prev);prev=k;k=next;if(k===start){closed=true;break;}}if(closed&&p.length>=3)rings.push(p);}return rings.sort((a,b)=>ringArea(b)-ringArea(a));
+}
+function naturalRing(r,rough){
+ for(let attempt=0;attempt<10;attempt++){
+  const a=r()*Math.PI,co=Math.cos(a),si=Math.sin(a),elong=.9+r()*1.6,bend=(r()-.5)*.24;
+  const lumps=[],cuts=[],n=3+Math.floor(r()*3),length=.18+r()*.16;
+  for(let i=0;i<n;i++){const t=i/(n-1)-.5,u=t*length*2+(r()-.5)*.09,v=bend*(t*t*4-.35)+(r()-.5)*.13;const x=.5+u*co-v*si,y=.5+u*si+v*co;const sx=.095+r()*.115,sy=(.09+r()*.12)/Math.sqrt(elong);lumps.push({x,y,sx,sy,a:a+(r()-.5)*1.6,w:.82+r()*.45});}
+  // An occasional narrow spur or offset headland, never evenly spaced around a center.
+  if(r()<.75){const sign=r()<.5?-1:1,u=(r()-.5)*.30,v=sign*(.15+r()*.10);lumps.push({x:.5+u*co-v*si,y:.5+u*si+v*co,sx:.07+r()*.075,sy:.07+r()*.05,a:a+sign*(.4+r()*1.1),w:.8+r()*.4});}
+  for(let i=0;i<1+Math.floor(r()*3);i++){const t=r()*Math.PI*2;cuts.push({x:.5+Math.cos(t)*(.18+r()*.12),y:.5+Math.sin(t)*(.18+r()*.12),sx:.045+r()*.08,sy:.045+r()*.07,a:r()*Math.PI,w:.4+r()*.55});}
+  const gauss=(x,y,b)=>{const dx=x-b.x,dy=y-b.y,c=Math.cos(b.a),s=Math.sin(b.a);return b.w*Math.exp(-.5*((dx*c+dy*s)**2/b.sx**2+(dy*c-dx*s)**2/b.sy**2));};
+  const low=noiseGrid(r,4),mid=noiseGrid(r,9),fine=noiseGrid(r,22),tiny=noiseGrid(r,45),texture=noiseGrid(r,3),warpX=noiseGrid(r,5),warpY=noiseGrid(r,5);
+  const field=(x,y)=>{if(x===0||y===0||x===1||y===1)return -2;const wx=.5+(x-.5)*1.32+.095*warpX(x,y),wy=.5+(y-.5)*1.32+.095*warpY(x,y);const z=lumps.map(b=>gauss(wx,wy,b)),peak=Math.max(...z),sum=z.reduce((s,v)=>s+v,0),edge=Math.min(x,y,1-x,1-y);const detail=.35+.65*(texture(x,y)+1)/2;
+   return peak+.15*(sum-peak)-.58-cuts.reduce((s,b)=>s+gauss(wx,wy,b),0)+.19*low(x,y)+(.065+.13*rough)*mid(x,y)+detail*(.025+.13*rough)*fine(x,y)+detail*rough*.045*tiny(x,y)-Math.max(0,.045-edge)*22;};
+  const p=contour(field,112)[0];if(!p)continue;const b=bounds(p),area=ringArea(p)/(b.w*b.h);if(b.w<.15||b.h<.15||area<.27||area>.82)continue;
+  // Drop sub-pixel duplicates without smoothing away meaningful bays.
+  const q=simplify(p,.0018);if(q.length>=24)return q.map(([x,y])=>[(x-b.x)/b.w,(y-b.y)/b.h]);
+ }
+ // A bounded fallback using a different deterministic seed is not needed under
+ // normal generation; retain a connected, non-radial asymmetric coastline.
+ return [[-.48,-.12],[-.43,-.31],[-.24,-.44],[-.1,-.36],[.13,-.48],[.31,-.32],[.43,-.12],[.35,.02],[.49,.18],[.28,.31],[.12,.28],[.06,.49],[-.17,.4],[-.23,.18],[-.44,.21]];
+}
 export function generateRings({seed=Date.now(),roughness=.5,count=1}={}){
- const r=random(seed),rough=Math.max(0,Math.min(1,roughness)),n=Math.max(1,Math.min(8,Math.round(count)));const rings=[],orientation=r()*Math.PI*2;
- for(let j=0;j<n;j++){
-  const phase=Array.from({length:6},()=>r()*Math.PI*2),lobes=2+Math.floor(r()*4),secondary=lobes+2+Math.floor(r()*3),major=.13+r()*.27,minor=.06+r()*.14,radial=n===1?0:.33,ang=orientation+j*2*Math.PI/n+(r()-.5)*.09;
-  const radius=n===1?.5:.33*Math.sin(Math.PI/n)*(.36+r()*.17),cx=Math.cos(ang)*radial,cy=Math.sin(ang)*radial;
-  const ring=Array.from({length:112},(_,i)=>{const a=i*2*Math.PI/112;const v=1+major*Math.sin(lobes*a+phase[0])+minor*Math.cos(secondary*a+phase[1])+rough*(.15*Math.sin(9*a+phase[2])+.09*Math.sin(15*a+phase[3])+.045*Math.sin(27*a+phase[4]));return [cx+radius*Math.cos(a)*v,cy+radius*Math.sin(a)*v]});rings.push(ring);
+ const r=random(seed),rough=Math.max(0,Math.min(1,roughness)),n=Math.max(1,Math.min(8,Math.round(count))),rings=[];
+ if(n===1)rings.push(naturalRing(r,rough));else{
+  // Pack unequal islands in an irregular two-dimensional chain. Non-overlapping
+  // bounding boxes leave water channels; no circular/equally spaced arrangement.
+  const boxes=[];for(let i=0;i<n;i++){const size=i===0?.36:.11+r()*.17,ratio=.6+r()*.75,w=size,h=size*ratio;let b;
+   for(let k=0;k<350;k++){const x=.10+r()*.80,y=.10+r()*.80;const candidate={x,y,w,h};if(boxes.every(q=>Math.abs(x-q.x)>(w+q.w)/2+.022||Math.abs(y-q.y)>(h+q.h)/2+.022)){b=candidate;break;}}
+   if(!b){const right=Math.max(...boxes.map(q=>q.x+q.w/2));b={x:right+w/2+.04,y:.15+r()*.7,w,h};}boxes.push(b);
+   rings.push(naturalRing(r,rough).map(([x,y])=>[b.x+x*b.w,b.y+y*b.h]));
+  }
  }
  const box=bounds(rings.flat());return rings.map(ring=>ring.map(([x,y])=>[round((x-box.x)/box.w),round((y-box.y)/box.h)]));
 }
