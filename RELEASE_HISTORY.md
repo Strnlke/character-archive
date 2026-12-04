@@ -1,5 +1,12 @@
 # Release History — Character Bookshelf
 
+## v4.3.2 — Shape Drag Placement Hotfix (QA candidate)
+
+- Click-and-drag placement with live preview and dimensions for geometric shapes, generated landmasses/islands and building templates.
+- Single-click preset placement remains; Shift constrains equal dimensions, Escape cancels, and Repeat placement retains the last dimensions.
+- No schema or geography-generator change; v4.3.1 remains the rollback baseline.
+- 54/54 Node checks and 37/37 isolated Chromium checks passed (24 existing plus 13 focused checks); real-device acceptance pending.
+
 ## v4.3.1 — Natural Geography & Placement Update (QA candidate)
 
 - Replaced the radial irregular outline generator with locally computed elevation contours, uneven headlands, bays, variable coastline detail and unequal island clusters. No external assets or AI service.

@@ -1,7 +1,7 @@
-import {MAX_POINTS,ROAD_STYLES,BUILDINGS,BUILDING_NAMES,buildingColor,generateRings,closedGeometry,simplify,pathFor,routeLength,rotatePoints,snapRoadPoint,expandedObject,markExpanded,bounds} from './world-maps-geometry-v43.mjs?v=4.3.1';
-import {SCHEMA,id,newMap,duplicateMap,compatible,combine,recoverMap,stripImageBytes,validate,STAMPS,SHAPES} from './world-maps-core.mjs?v=4.3.1';
-import {resizeAnnotation,copyAnnotation} from './world-maps-interactions-v423.mjs?v=4.3.1';
-import {discoverSavedMaps,discoverSavedMapJSON,prepareIndependentMap,verifySourceImage} from './world-maps-import-v427.mjs?v=4.3.1';
+import {MAX_POINTS,ROAD_STYLES,BUILDINGS,BUILDING_NAMES,buildingColor,generateRings,closedGeometry,simplify,pathFor,routeLength,rotatePoints,snapRoadPoint,expandedObject,markExpanded,bounds} from './world-maps-geometry-v43.mjs?v=4.3.2';
+import {SCHEMA,id,newMap,duplicateMap,compatible,combine,recoverMap,stripImageBytes,validate,STAMPS,SHAPES} from './world-maps-core.mjs?v=4.3.2';
+import {resizeAnnotation,copyAnnotation} from './world-maps-interactions-v423.mjs?v=4.3.2';
+import {discoverSavedMaps,discoverSavedMapJSON,prepareIndependentMap,verifySourceImage} from './world-maps-import-v427.mjs?v=4.3.2';
 /* World Maps: additive map data in current Bookshelf writer folder; no legacy migration. */
 const $ = x => document.getElementById(x);
 const NS='http://www.w3.org/2000/svg';
@@ -325,7 +325,7 @@ function updateObjectVisual(obj){
 /* Default navigation: drag empty space (or an unselected object) to pan.
    Double-click enables an object for moving; a blank click deselects it. */
 function pointerDown(e){
- if(!current||e.button!==0)return;
+ if(!current||e.button!==0||gesture?.type==='design-place')return;
  if(tool==='design'||tool==='edit-points'){designPointerDown(e);return;}
  if(tool==='erase'){
   const obj=eraseTarget(e);if(!obj)return;
@@ -348,6 +348,7 @@ function pointerDown(e){
 }
 function pointerMove(e){
  if(!current||!gesture)return;
+ if(gesture.type==='design-place'&&e.pointerId!==gesture.pointerId)return;
  if(gesture.type.startsWith('design-')){designPointerMove(e);return;}
  if(gesture.type==='pan'){
   if(!gesture.moved&&Math.hypot(e.clientX-gesture.px,e.clientY-gesture.py)<3)return;
@@ -373,6 +374,7 @@ function pointerMove(e){
 }
 function pointerUp(e){
  if(!gesture)return;
+ if(gesture.type==='design-place'&&e.pointerId!==gesture.pointerId)return;
  if(gesture.type.startsWith('design-')){designPointerUp(e);return;}
  if(e?.pointerId!=null&&$('stage').hasPointerCapture(e.pointerId))$('stage').releasePointerCapture(e.pointerId);
  let needsRender=false;
@@ -385,7 +387,7 @@ function pointerUp(e){
  // Keep SVG nodes stable across both clicks: replacing them here swallows native double-click events.
  if(needsRender)render();
 }
-function wheel(e){if(!current)return;e.preventDefault();const pointer=pos(e),scale=e.deltaY>0?1.15:.87;const nw=Math.max(current.canvas.width*.01,Math.min(current.canvas.width*10,pan.w*scale)),nh=pan.h*nw/pan.w;const rect=$('stage').getBoundingClientRect(),fx=(e.clientX-rect.left)/rect.width,fy=(e.clientY-rect.top)/rect.height;pan={x:pointer.x-fx*nw,y:pointer.y-fy*nh,w:nw,h:nh};render()}
+function wheel(e){if(!current)return;e.preventDefault();if(gesture?.type==='design-place')return;const pointer=pos(e),scale=e.deltaY>0?1.15:.87;const nw=Math.max(current.canvas.width*.01,Math.min(current.canvas.width*10,pan.w*scale)),nh=pan.h*nw/pan.w;const rect=$('stage').getBoundingClientRect(),fx=(e.clientX-rect.left)/rect.width,fy=(e.clientY-rect.top)/rect.height;pan={x:pointer.x-fx*nw,y:pointer.y-fy*nh,w:nw,h:nh};render()}
 function pasteAnnotation(offset){
  if(!current||!copiedAnnotation)return;
  if(current.objects.length>=15000)return notify("Map object safety limit reached.");
@@ -598,14 +600,14 @@ const generatedMode=m=>['landmass','islands','circle','rectangle','triangle'].in
 const numberIn=(key,min,max,fallback)=>{const n=Number($(key).value);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback};
 const selectedColor=()=> $('design-color').value;
 const unitNames={ft:'ft',m:'m',mi:'mi',km:'km'};
-function clearDesignDraft(){designPoints=[];measurePoints=[];skipDesignClick=false;if(gesture?.type.startsWith('design-')){if(gesture.type==='design-node'&&gesture.before)current=gesture.before;gesture=null;}$('design-finish').disabled=true;}
+function clearDesignDraft(){designPoints=[];measurePoints=[];skipDesignClick=false;if(gesture?.type.startsWith('design-')){if(gesture.type==='design-node'&&gesture.before)current=gesture.before;const g=gesture;gesture=null;if(g.type==='design-place'){restorePlacementFields(g);if($('stage').hasPointerCapture(g.pointerId))$('stage').releasePointerCapture(g.pointerId);}}$('design-finish').disabled=true;}
 function resetDesign(){clearDesignDraft();$('design-repeat').checked=false;tool='navigate';$('design-panel').classList.add('hidden');$('map-design').setAttribute('aria-expanded','false');$('stage').dataset.tool=tool;document.querySelectorAll('#toolbar [data-tool]').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false')});$('stamp-kind').classList.add('hidden');}
 function regenerateTerrain(newSeed=true){if(newSeed)designSeed=(designSeed+1)>>>0;const m=designMode();if(['landmass','islands'].includes(m))designRings=generateRings({seed:designSeed,roughness:numberIn('terrain-rough',0,100,50)/100,count:m==='islands'?numberIn('terrain-count',2,8,3):1});const p=$('terrain-preview');p.replaceChildren();const w=numberIn('terrain-width',5,12000,320),h=numberIn('terrain-height',5,12000,230),max=Math.max(w,h);const obj={kind:'shape',template:m,x:0,y:0,w:w/max,h:h/max,fill:selectedColor(),strokeWidth:1.3};if(m==='landmass'||m==='islands')obj.rings=designRings;p.append(makeShape(obj));}
 function updateBuildingPreview(){const a=$('building-asset').value,p=$('building-preview');p.replaceChildren();p.append(makeBuilding({asset:a,x:0,y:0,w:1,h:1,fill:selectedColor()}));}
 function setDesignColorForMode(){const m=designMode();$('design-color').value=m==='road'?ROAD_STYLES[$('road-style').value].color:m==='building'?buildingColor($('building-asset').value):m==='custom-building'?'#b7a18a':m==='custom-water'?'#507f97':'#638a77';}
 function updateDesignUI(){const m=designMode(),gen=generatedMode(m),road=m==='road',bld=m==='building',draw=customMode(m)||road,measure=['measure','calibrate'].includes(m);
  $('design-terrain').classList.toggle('hidden',!gen);$('design-road').classList.toggle('hidden',!road);$('design-building').classList.toggle('hidden',!bld);$('design-method').classList.toggle('hidden',!draw);$('design-color-label').classList.toggle('hidden',measure);$('terrain-count').parentElement.classList.toggle('hidden',m!=='islands');$('terrain-rough').parentElement.classList.toggle('hidden',!['landmass','islands'].includes(m));$('terrain-reroll').classList.toggle('hidden',!['landmass','islands'].includes(m));
- $('design-repeat-label').classList.toggle('hidden',measure);$('design-finish').classList.toggle('hidden',gen||bld);$('design-finish').disabled=designPoints.length<(customMode(m)?3:2);$('design-help').textContent=gen||bld?'Click the canvas to place.':m==='calibrate'?'Click two reference points, then enter their known distance.':m==='measure'?'Click along a route; Finish to measure, or Cancel to clear.':$('draw-method').value==='points'?'Click points, then Finish or Enter. Esc cancels.':'Drag to draw, release to finish. Esc cancels.';
+ $('design-repeat-label').classList.toggle('hidden',measure);$('design-finish').classList.toggle('hidden',gen||bld);$('design-finish').disabled=designPoints.length<(customMode(m)?3:2);$('design-help').textContent=gen||bld?'Click to place, or drag to size. Shift = equal proportions.':m==='calibrate'?'Click two reference points, then enter their known distance.':m==='measure'?'Click along a route; Finish to measure, or Cancel to clear.':$('draw-method').value==='points'?'Click points, then Finish or Enter. Esc cancels.':'Drag to draw, release to finish. Esc cancels.';
  if(gen)regenerateTerrain(false);if(bld)updateBuildingPreview();
 }
 function updateExpandedContext(){const o=selectedObject(),show=Boolean(o&&expandedObject(o)&&['navigate','edit-points'].includes(tool));$('expanded-context').classList.toggle('hidden',!show);if(!show)return;$('expanded-title').textContent=o.kind==='road'?'Selected road':o.kind==='building'?'Selected building':'Selected boundary';$('expanded-points').classList.toggle('hidden',!(o.rings||o.kind==='road'));$('expanded-points').textContent=tool==='edit-points'?'Done editing points':'Edit points';}
@@ -614,9 +616,22 @@ function addDesignObject(obj){if(!current)return false;if(current.objects.length
  const candidate={...current,objects:[...current.objects,obj]};markExpanded(candidate);try{validate(candidate)}catch(e){notify(e.message);return false;}
  checkpoint();current.objects.push(obj);markExpanded(current);changed();render();return true;}
 function afterDesignPlacement(obj){if(obj.kind==='shape'&&['landmass','islands'].includes(obj.template))designSeed=(designSeed+1)>>>0;if($('design-repeat').checked){designPoints=[];updateDesignUI();render();}else{selectedId=null;changeTool('navigate');}}
-function designClick(e){if(!current)return;if(skipDesignClick){skipDesignClick=false;return}const m=designMode(),p=pos(e),xy=[p.x,p.y],base={id:id(),x:p.x,y:p.y,source:null,rotation:0};
- if(generatedMode(m)){const obj={...base,kind:'shape',template:m,w:numberIn('terrain-width',5,12000,320),h:numberIn('terrain-height',5,12000,230),fill:selectedColor(),stroke:'#243d45',strokeWidth:2};if(['landmass','islands'].includes(m))obj.rings=structuredClone(designRings);if(addDesignObject(obj))afterDesignPlacement(obj);return;}
- if(m==='building'){const obj={...base,kind:'building',asset:$('building-asset').value,w:numberIn('building-width',2,12000,60),h:numberIn('building-height',2,12000,45),fill:selectedColor(),name:'',notes:''};if(addDesignObject(obj))afterDesignPlacement(obj);return;}
+// v4.3.2: placement commits only on pointerup, not the synthetic click.
+function placementMode(m){return generatedMode(m)||m==='building';}
+function placementFields(m){return m==='building'?['building-width','building-height']:['terrain-width','terrain-height'];}
+function restorePlacementFields(g){g.fields.forEach((key,i)=>$(key).value=g.originalFields[i]);}
+function placementObject(m,p){const base={id:id(),x:p.x,y:p.y,source:null,rotation:0};
+ if(m==='building')return {...base,kind:'building',asset:$('building-asset').value,w:numberIn('building-width',2,12000,60),h:numberIn('building-height',2,12000,45),fill:selectedColor(),name:'',notes:''};
+ const obj={...base,kind:'shape',template:m,w:numberIn('terrain-width',5,12000,320),h:numberIn('terrain-height',5,12000,230),fill:selectedColor(),stroke:'#243d45',strokeWidth:2};if(['landmass','islands'].includes(m))obj.rings=structuredClone(designRings);return obj;
+}
+function updatePlacement(g,e){const p=pos(e);if(!g.moved&&Math.hypot(e.clientX-g.px,e.clientY-g.py)<4)return;g.moved=true;
+ const min=g.mode==='building'?2:5,dx=p.x-g.start.x,dy=p.y-g.start.y;
+ let w=Math.max(min,Math.min(12000,Math.round(Math.abs(dx)))),h=Math.max(min,Math.min(12000,Math.round(Math.abs(dy))));
+ if(e.shiftKey)w=h=Math.max(w,h);
+ g.object={...g.base,x:g.start.x+(dx<0?-1:1)*w/2,y:g.start.y+(dy<0?-1:1)*h/2,w,h};
+ g.fields.forEach((key,i)=>$(key).value=String(i===0?w:h));
+}
+function designClick(e){if(!current)return;if(skipDesignClick){skipDesignClick=false;return}const m=designMode();if(placementMode(m))return;const p=pos(e),xy=[p.x,p.y];
  if((customMode(m)||m==='road')&&$('draw-method').value==='freehand')return;
  if(designPoints.length>=MAX_POINTS)return notify('Point limit reached; finish the current shape.');
  if(customMode(m)&&designPoints.length>=3&&Math.hypot(xy[0]-designPoints[0][0],xy[1]-designPoints[0][1])<pointRadius()*2){finishDesign();return;}
@@ -633,17 +648,18 @@ function finishDesign(){if(!current)return;const m=designMode(),pts=simplify(des
  if(addDesignObject(obj))afterDesignPlacement(obj);
 }
 function drawDesignOverlay(){if(!current)return;const stage=$('stage'),r=pointRadius();
+ if(tool==='design'&&gesture?.type==='design-place'&&gesture.moved){const g=svgEl('g',{'pointer-events':'none','data-placement-preview':'true'}),o=gesture.object;g.append(makeObject(o,true),svgEl('rect',{x:o.x-o.w/2,y:o.y-o.h/2,width:o.w,height:o.h,fill:'none',stroke:'#4777bd','stroke-width':r*.4,'stroke-dasharray':`${r} ${r*.6}`}));stage.append(g);}
  if(tool==='design'&&(designPoints.length||measurePoints.length)){const pts=designPoints.length?designPoints:measurePoints,m=designMode();const g=svgEl('g',{'pointer-events':'none','data-design-overlay':'true'});if(pts.length>1){g.append(svgEl('path',{d:pathFor(pts,customMode(m)&&pts.length>=3,$('draw-smooth').checked&&!['measure','calibrate'].includes(m)),fill:customMode(m)&&pts.length>=3?selectedColor():'none','fill-opacity':.35,stroke:m==='road'?selectedColor():'#4777bd','stroke-width':m==='road'?numberIn('road-width',1,1000,20):r*.55,'stroke-dasharray':m==='road'?null:`${r*1.4} ${r*.7}`,'stroke-linecap':'round','stroke-linejoin':'round'}));}for(const p of pts)g.append(svgEl('circle',{cx:p[0],cy:p[1],r:r*.58,fill:'#edf3ff',stroke:'#4777bd','stroke-width':r*.3}));if(m==='measure'&&pts.length>1){const c=current.canvas.calibration,len=routeLength(pts),p=pts.at(-1);g.append(svgEl('text',{x:p[0],y:p[1]-r*2,'font-size':r*3,fill:'#263f4b',stroke:'#fff','stroke-width':r*.45,'paint-order':'stroke'},c?`${(len*c.unitsPerPixel).toFixed(2)} ${c.unit}`:`${len.toFixed(1)} map units`));}stage.append(g);}
  if(tool==='edit-points'){const obj=selectedObject();if(!obj)return;const g=svgEl('g',{'data-design-overlay':'true'}),rings=obj.kind==='road'?[obj.points]:obj.rings||[];rings.forEach((ring,j)=>ring.forEach((p,i)=>{const q=pointToWorld(obj,p);g.append(svgEl('circle',{cx:q[0],cy:q[1],r:r*.72,fill:'#f2f6ff',stroke:'#4777bd','stroke-width':r*.35,class:'point-handle','data-ring':j,'data-point':i}));}));stage.append(g);}
 }
 function pointToWorld(obj,p){if(obj.kind==='road')return p;const a=(obj.rotation||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=p[0]*obj.w,y=p[1]*obj.h;return [obj.x+x*c-y*s,obj.y+x*s+y*c];}
 function worldToPoint(obj,p){if(obj.kind==='road')return [p.x,p.y];const a=(obj.rotation||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=p.x-obj.x,y=p.y-obj.y;return [(x*c+y*s)/obj.w,(-x*s+y*c)/obj.h];}
 function designPointerDown(e){if(tool==='edit-points'){const h=e.target.closest?.('[data-point]'),obj=selectedObject();if(!h||!obj)return;gesture={type:'design-node',ring:Number(h.dataset.ring),point:Number(h.dataset.point),before:structuredClone(current),moved:false};}
- else{const m=designMode();if(!(customMode(m)||m==='road')||$('draw-method').value!=='freehand')return;const p=pos(e);designPoints=[[p.x,p.y]];measurePoints=[];gesture={type:'design-freehand'};}
+ else{const m=designMode();if(placementMode(m)){const p=pos(e),fields=placementFields(m);gesture={type:'design-place',mode:m,pointerId:e.pointerId,start:p,px:e.clientX,py:e.clientY,fields,originalFields:fields.map(key=>$(key).value),base:placementObject(m,p),moved:false};e.preventDefault();$('stage').setPointerCapture(e.pointerId);return;}if(!(customMode(m)||m==='road')||$('draw-method').value!=='freehand')return;const p=pos(e);designPoints=[[p.x,p.y]];measurePoints=[];gesture={type:'design-freehand'};}
  e.preventDefault();$('stage').setPointerCapture(e.pointerId);render();}
-function designPointerMove(e){const p=pos(e);if(gesture.type==='design-freehand'){const prev=designPoints.at(-1);if(designPoints.length<MAX_POINTS&&Math.hypot(p.x-prev[0],p.y-prev[1])>=Math.max(.2,pointRadius()*.55)){designPoints.push([p.x,p.y]);$('stage').querySelector('[data-design-overlay]')?.remove();drawDesignOverlay();}}
+function designPointerMove(e){if(gesture.type==='design-place'){updatePlacement(gesture,e);$('stage').querySelector('[data-placement-preview]')?.remove();drawDesignOverlay();return;}const p=pos(e);if(gesture.type==='design-freehand'){const prev=designPoints.at(-1);if(designPoints.length<MAX_POINTS&&Math.hypot(p.x-prev[0],p.y-prev[1])>=Math.max(.2,pointRadius()*.55)){designPoints.push([p.x,p.y]);$('stage').querySelector('[data-design-overlay]')?.remove();drawDesignOverlay();}}
  else if(gesture.type==='design-node'){const o=selectedObject();if(!o)return;const q=worldToPoint(o,p),ring=o.kind==='road'?o.points:o.rings[gesture.ring];ring[gesture.point]=q;gesture.moved=true;render();}}
-function designPointerUp(e){const g=gesture;if(e?.pointerId!=null&&$('stage').hasPointerCapture(e.pointerId))$('stage').releasePointerCapture(e.pointerId);gesture=null;if(g.type==='design-freehand'){skipDesignClick=true;finishDesign();if(designPoints.length){designPoints=[];updateDesignUI();render();}setTimeout(()=>skipDesignClick=false,0);}
+function designPointerUp(e){const g=gesture;if(g.type==='design-place'){updatePlacement(g,e);gesture=null;if($('stage').hasPointerCapture(g.pointerId))$('stage').releasePointerCapture(g.pointerId);$('stage').querySelector('[data-placement-preview]')?.remove();const obj=g.moved?g.object:g.base;if(addDesignObject(obj))afterDesignPlacement(obj);else {restorePlacementFields(g);updateDesignUI();render();}return;}if(e?.pointerId!=null&&$('stage').hasPointerCapture(e.pointerId))$('stage').releasePointerCapture(e.pointerId);gesture=null;if(g.type==='design-freehand'){skipDesignClick=true;finishDesign();if(designPoints.length){designPoints=[];updateDesignUI();render();}setTimeout(()=>skipDesignClick=false,0);}
  else if(g.type==='design-node'&&g.moved){try{validate(current);history.push(g.before);if(history.length>35)history.shift();future=[];changed();}catch(err){current=g.before;notify(err.message);}render();}}
 function openProperties(){const o=selectedObject();if(!o||!expandedObject(o))return;$('prop-name').value=o.name||'';$('prop-notes').value=o.notes||'';$('prop-color').value=o.kind==='road'?(o.color||ROAD_STYLES[o.style].color):o.fill||'#638a77';$('prop-road-fields').classList.toggle('hidden',o.kind!=='road');$('prop-shape-fields').classList.toggle('hidden',o.kind==='road');$('prop-smooth-label').classList.toggle('hidden',!o.rings&&o.kind!=='road');$('prop-smooth').checked=Boolean(o.smooth);$('prop-layer').value='keep';if(o.kind==='road'){$('prop-style').value=o.style;$('prop-road-width').value=o.width;$('prop-markings').checked=Boolean(o.markings);}else{$('prop-width').value=o.w;$('prop-height').value=o.h;$('prop-rotation').value=o.rotation||0;}$('dlg-map-properties').showModal();}
 function saveProperties(e){e.preventDefault();const o=selectedObject();if(!o)return;const next=structuredClone(o);next.name=$('prop-name').value.trim();next.notes=$('prop-notes').value;next.smooth=$('prop-smooth').checked;if(o.kind==='road'){next.style=$('prop-style').value;next.width=numberIn('prop-road-width',.1,10000,o.width);next.color=$('prop-color').value;next.markings=$('prop-markings').checked;}else{next.w=numberIn('prop-width',.01,12000,o.w);next.h=numberIn('prop-height',.01,12000,o.h);next.rotation=numberIn('prop-rotation',-360,360,o.rotation||0);next.fill=$('prop-color').value;}let objects=current.objects.map(x=>x.id===o.id?next:x);const layer=$('prop-layer').value;if(layer!=='keep'){objects=objects.filter(x=>x.id!==o.id);layer==='front'?objects.push(next):objects.unshift(next)}try{validate({...current,objects});checkpoint();current.objects=objects;changed();$('dlg-map-properties').close();render();}catch(err){notify(err.message);}}
@@ -700,11 +716,12 @@ $('stage').addEventListener('dblclick',e=>{
 });
 $('draw-color').addEventListener('change',()=>{if(tool!=='navigate'||!selectedId||!current)return;const o=current.objects.find(x=>x.id===selectedId);if(!o)return;checkpoint();if(o.kind==='shape'||o.kind==='building')o.fill=$('draw-color').value;else if(o.kind==='road'||o.kind==='text'||o.kind==='stamp'||o.kind==='stroke')o.color=$('draw-color').value;changed();render()});
 $('toggle-grid').onclick=()=>{if(!current)return;checkpoint();current.canvas.grid=!current.canvas.grid;changed();render()};
-$('stage').addEventListener('pointerdown',pointerDown);$('stage').addEventListener('pointermove',pointerMove);$('stage').addEventListener('pointerup',pointerUp);$('stage').addEventListener('pointercancel',e=>{if(gesture?.type.startsWith('design-')){if(gesture.type==='design-node'&&gesture.before)current=gesture.before;clearDesignDraft();render();}else if(gesture?.type==='draw'){gesture=null;draft=null;render();}else pointerUp(e)});$('stage').addEventListener('wheel',wheel,{passive:false});
+$('stage').addEventListener('pointerdown',pointerDown);$('stage').addEventListener('pointermove',pointerMove);$('stage').addEventListener('pointerup',pointerUp);$('stage').addEventListener('lostpointercapture',e=>{if(gesture?.type==='design-place'&&gesture.pointerId===e.pointerId){clearDesignDraft();render();}});$('stage').addEventListener('pointercancel',e=>{if(gesture?.type==='design-place'&&gesture.pointerId!==e.pointerId)return;if(gesture?.type.startsWith('design-')){if(gesture.type==='design-node'&&gesture.before)current=gesture.before;clearDesignDraft();render();}else if(gesture?.type==='draw'){gesture=null;draft=null;render();}else pointerUp(e)});$('stage').addEventListener('wheel',wheel,{passive:false});
 window.addEventListener('resize',()=>{if(current)render()});
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 document.addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]'))return;
+ if(e.key==='Escape'&&gesture?.type==='design-place'){e.preventDefault();changeTool('navigate');return;}
  if(e.target?.closest?.('input, textarea, select, [contenteditable="true"]'))return;
  if(e.key==='Enter'&&tool==='design'&&designPoints.length){e.preventDefault();finishDesign();return;}
  if(e.key==='Escape'){
@@ -712,7 +729,7 @@ document.addEventListener('keydown',e=>{
   else if(selectedId){e.preventDefault();selectedId=null;render()}
   return;
  }
- if(!current||!(e.ctrlKey||e.metaKey)||e.altKey)return;
+ if(gesture?.type==='design-place'||!current||!(e.ctrlKey||e.metaKey)||e.altKey)return;
  const key=e.key.toLowerCase();
  if(key==='z'){e.preventDefault();e.shiftKey?redo():undo()}
  else if(key==='y'){e.preventDefault();redo()}

@@ -1,24 +1,19 @@
-# Character Bookshelf v4.3.1 — QA report
+# Character Bookshelf v4.3.2 — Shape Drag Placement Hotfix
 
-**Release candidate:** Natural Geography & Placement | November 29, 2026 | Base: complete v4.3
+**November 29, 2026 | QA candidate | Base: v4.3.1**
 
-## Results
+## Change and verification
+- Map tools: click at preset size or drag a live SVG outline from corner to corner; release commits exactly one object. Shift constrains equal width and height. Escape or pointer cancellation discards the preview and restores the original dimension fields. Repeat placement retains the last size; default returns to navigation.
+- The four-screen-pixel drag threshold preserves ordinary click placement. Width/height round to whole map units and obey existing limits. The preview is temporary and is not included in saved maps or exports. Geometry is committed through the existing validation, Undo, and save path.
+- No change to saved-map schema, geographic generation, road renderer, building templates, or legacy pencil/text/stamp tools. Version/cache-busting references and tutorial updated. v4.3.1 remains the rollback baseline.
 
-- **54/54 Node tests passed.** 51 retained checks (version assertions updated) plus three targeted geography and placement regressions. Full output: `tests/QA_NODE_RESULTS.txt`.
-- **24/24 isolated Chromium checks passed.** Actual editor markup and code loaded into an in-memory test document with simulated local folder/file handles and substitute digest when needed; not live deployment or physical storage testing. Full output: `tests/QA_BROWSER_RESULTS.txt`. Includes normal placement returning to navigation, no accidental extra placement, repeat mode and reset, roads/buildings/custom boundaries, saved-map reopening, scale, properties, undo/redo, node editing, PNG/SVG export, emergency file, 1,080-object render-only smoke fixture and zero page errors.
-- **Visual review:** 120 synthetic single contours (24 seeds at five roughness levels), 12 synthetic island clusters. Contact sheets in `tutorial-assets/coastline-v431-samples.png` and `coastline-v431-clusters.png`. Sampled polygon rings checked for validity with Shapely. No production writer data used. Reference silhouettes informed broad asymmetric geography, bays, peninsulas and uneven shoreline detail; no real outlines copied into the generator. Realism remains subjective, not a geological simulation.
+## Test results
+- JavaScript syntax checks passed for the editor and main app. 54/54 Node checks passed; the release-version assertions in three existing tests were updated to v4.3.2. No existing behavioral checks removed.
+- 37/37 in-memory Chromium browser checks passed, including 24 existing and 13 focused checks. See tests/QA_BROWSER_RESULTS.txt for the exact check names and tests/browser-v432.py for the harness. No page-level errors.
+- New checks: live preview and fields without saved object; rectangle geometry and single commit; Shift ellipse; reverse drag; exact preset click; stored landmass outline preserved; island cluster size; building repeat; repeated click; Escape; pointer cancellation; Undo/Redo; SVG excludes preview.
+- Regression checks include custom boundaries, roads, building editing, calibration, SVG/PNG export, map switching and emergency recovery. Existing 1,080-object render-only stress fixture passed; not a real-device benchmark.
 
-## Implementation decisions and limits
+## Limitations and acceptance
+Browser harness loads scripts into an isolated Chromium page with simulated folder handles and a deterministic hash substitute if WebCrypto is unavailable. This is not a test of live GitHub Pages, actual USB permissions, touch/mobile, the integrated Bookshelf iframe, full writer backup/restore, PDF printing, or the separate standalone executable. No physical hardware acceptance was performed. Actual drag ergonomics remain subject to Chief QA feedback. No new geographical or town design changes were attempted.
 
-- Synthetic two-dimensional elevation field replaces radial harmonics. Largest valid closed contour is normalized and stored using existing coordinate format; bounded retries with an asymmetric fallback. Roughness modifies local noise; clusters have unequal sizes and separate bounds. No runtime network dependency.
-- Successful object creation in Map tools exits to navigation unless Repeat placement is enabled. Repeat is unchecked by default and resets when leaving the strip. Calibration and measurement behavior, legacy pencil/text/stamps, and town rendering/templates otherwise unchanged.
-- Existing stored geometry is untouched; no additional schema change. v4.3 is the intended rollback baseline. Back up first; earlier versions still reject schema 2. No automatic conversion of prior saved shapes.
-- Town tools are awaiting user acceptance; prior limits remain, including road intersection cutouts for up to 64 roads / 12,000 road points, no routing graph, 2,048 points per ring/road and 200,000 expanded points per map. More detailed outlines consume more points.
-
-## Outstanding real-world verification
-
-Live GitHub Pages and integrated bookshelf host, physical USB, mobile, older hardware, full writer backup/restore and print/PDF, separate offline executable, and subjective geography acceptance. No public beta readiness claim. The browser harness does not establish actual hardware speed or storage integrity. No town functionality redesign in this release.
-
-## Chief QA acceptance
-
-Back up the writer library; preserve v4.3 ZIP. Deploy complete v4.3.1 code and hard-refresh Edge/Chrome; verify footer. Make a disposable map. Place an irregular landmass and verify pan returns; regenerate at several roughness settings, test island clusters and repeat mode (including roads/buildings), confirm closing tools resets repeat. Save/reopen and compare geometry. Check old maps remain unchanged. Test the town tools before requesting further revisions.
+Back up the writer library. Keep the complete v4.3.1 ZIP. Deploy all v4.3.2 files, hard-refresh, check the footer, and test click/drag, Shift, Escape, Repeat placement, save/reopen and Undo on a disposable map before using real work. Roll back code to v4.3.1 if needed; the map schema has not changed.

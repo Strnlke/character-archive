@@ -20,6 +20,19 @@ PASS SVG export / no editor handles
 PASS PNG export
 PASS map switching retains expanded content
 PASS emergency file retains geometry and scale
+PASS drag preview and live dimension fields; no saved object yet
+PASS rectangle drag commits once at expected center and returns to pan
+PASS Shift constrains ellipse to equal dimensions
+PASS reverse direction drag
+PASS preset click places centered with exact dimensions
+PASS landmass drag preserves preview rings
+PASS island cluster supports drag dimensions
+PASS building drag keeps repeat active and dimensions independent
+PASS repeat click uses last dragged dimensions without duplicate
+PASS Escape restores dimensions, cancels preview and adds nothing
+PASS pointer cancellation leaves no object or preview
+PASS drag and click are single undoable actions
+PASS dragged geometry exports without temporary preview
 PASS render-only 1,080-object stress fixture
 Stress DOM construction ms (harness only): 12
 PASS no browser page errors
