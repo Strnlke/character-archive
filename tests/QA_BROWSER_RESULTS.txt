@@ -1,9 +1,46 @@
+v4.4 isolated Chromium harness results
+
+Character Tree (26/26)
+PASS initial render of five cards and spouse drop target
+PASS drag onto partner midpoint prompts explicit confirmation
+PASS cancel leaves relationships and positions unchanged
+PASS shared link writes only missing parent and preserves notes
+PASS shared siblings render one children branch
+PASS relationship file verified on simulated storage
+PASS blank group name suggests partner names
+PASS group metadata saves with original layout
+PASS collapse hides members, preserves external member label
+PASS collapse leaves all relationship data unchanged
+PASS collapsed state persists on reopen
+PASS finder expands hidden member and focuses card
+PASS zoom out changes scale
+PASS zoom in restores scale
+PASS fit all visible characters
+PASS minimap toggle
+PASS full screen workspace
+PASS Escape exits fullscreen workspace
+PASS custom group title and color
+PASS export includes all characters when group collapsed
+PASS expanded group moves every member by same delta
+PASS collapsed group moves every hidden member
+PASS drag empty workspace pans scroll position
+PASS dissolve removes container only
+PASS 500 character / 499 relationship DOM fixture
+PASS no browser page errors
+
+World Maps (43/43)
 PASS startup / blank map
 PASS default returns to navigation
 PASS navigation does not place another object
 PASS unique landmasses / schema 2
 PASS point-drawn boundary
 PASS freehand closed water boundary
+PASS unfinished road has three points
+PASS draft Undo removes only last point
+PASS draft Redo restores last point
+PASS empty draft Undo leaves saved objects intact
+PASS redo after undo to zero restores first point
+PASS new draft point clears draft redo
 PASS road returns to navigation
 PASS building returns to navigation
 PASS roads intersect across intervening building
@@ -34,5 +71,6 @@ PASS pointer cancellation leaves no object or preview
 PASS drag and click are single undoable actions
 PASS dragged geometry exports without temporary preview
 PASS render-only 1,080-object stress fixture
-Stress DOM construction ms (harness only): 12
 PASS no browser page errors
+
+Both harnesses: no reported browser page errors. Synthetic fixtures and simulated storage.

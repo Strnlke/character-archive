@@ -1,12 +1,22 @@
-# Character Bookshelf v4.3.2 — Shape Drag Placement Hotfix
+# Character Bookshelf v4.4 — Character Tree Expansion
 
-**Date:** November 29, 2026. **Status:** QA candidate; real-device acceptance required. **Base:** complete v4.3.1 release. This is the browser/web release, not the separate standalone offline executable.
+**December 3, 2026 | QA candidate | Base: v4.3.2.**
 
-## Installation and first use
+## Installation
 
-1. Keep the entire original v4.3.1 ZIP and make a separate copy of your writer library, including `world-maps` and its source images. Test v4.3.2 with a disposable copy first.
-2. Publish all files from this ZIP over the application code (not the writer library). Preserve relative paths. Hard-refresh Edge/Chrome and confirm the Bookshelf footer is v4.3.2. Alternatively, serve the package from a compatible local HTTP/HTTPS origin; double-clicking `index.html` is not a supported installation procedure. No new network services or external assets are required by the map tools.
-3. Open World Maps from a novel or series, then select **Map tools** in the existing toolbar. Existing pencil, text, stamp and eraser tools are retained.
+Back up the writer library (including tree metadata, maps and images), retain the full v4.3.2 ZIP, and test a disposable library first. Publish every application file, preserving relative paths, over application code, not writer data. Hard-refresh Edge/Chrome and confirm the v4.4 footer. Use a compatible served origin; double-clicking index.html is unsupported.
+
+## Character Tree Expansion
+
+- Existing relationship records remain the source of truth. Drag a child by its handle onto the blue dot between spouses/partners and confirm to create only missing parent links. Existing links and notes remain intact; conflicting relationship types are not silently overwritten. Marriage never automatically implies parentage. Confirmed shared children render on a common branch; single-parent and other relationships remain individual.
+- Choose **+ Group**, select at least two characters and supply a custom group name, or leave it blank to suggest the selected spouse pair's names (otherwise a generic name). A surname is not required. Select a color. A character belongs to at most one visual group; nested groups are deferred. Click the group title to collapse or expand; use **Manage groups** to edit or dissolve without deleting profiles. Move a group with its handle. Collapse and group membership are saved in the existing tree metadata. External relationships remain associated with their actual members, and their names appear in collapsed-group labels where space permits. The full Edit connections list remains available.
+- Drag blank space to pan. Use +/-, Ctrl+wheel, Fit all, Find character, the minimap, or Full screen. Full screen is an in-app expanded workspace; Escape exits. The canvas grows with positions and supports negative coordinates through an origin offset. Zoom ranges from 8% to 200%. Find expands a collapsed group containing the selected character. Fit all fits the visible layout within the available zoom range. Existing saved positions are retained; Automatic layout remains an explicit action.
+- Relationship labels seek unoccupied positions and difficult links attempt alternate routing around cards and previously drawn lines. Label placement may omit a label if no collision-free position is found; the full connection editor remains available. Obstacle-routing search is bounded (250 visible nodes / 750 edges); larger diagrams use simpler paths. No guarantee of zero crossings for every arrangement.
+- Tree PNG/PDF exports show every character even when a group is collapsed. Group containers are presentation-only and not included in these exports. Relationship legend remains available. Favicon is the existing four-pointed star in a locally bundled SVG, not a new logo.
+
+## World Maps point-draft Undo
+
+While drawing point-to-point roads, custom boundaries or measurement routes, Undo removes the latest draft point and Redo restores it. A new point clears draft Redo. Undo on an empty draft cannot erase a saved map object; leave the tool to undo completed objects. Escape cancels the draft. Finished geometry still uses the original object-level Undo/Redo history. The v4.3.2 drag placement and v4.3.1 coastline generator are unchanged.
 
 ## Shape placement hotfix
 
@@ -23,13 +33,9 @@
 - **Edit:** leave Map tools and double-click a visible filled part of an expanded object or the road surface. Use Properties for name, notes, color, dimensions/rotation or road style/width/markings, smoothing and layer order; Edit points exposes draggable control points. Duplicate, Rotate and Remove are available in the contextual strip. The existing Object menu and copy/paste shortcuts still work. Road resize changes stroke width; route changes use Edit points. Names appear on the map; notes are not printed.
 - **Set scale:** click two reference points, then enter the known real-world distance and units (meters, feet, kilometers or miles). **Measure distance** accepts two or more points; click Finish to calculate. Scale is stored; measurement overlay is temporary and excluded from exports. Uncalibrated maps report map-coordinate units, not real-world distances. Clear scale is available in the calibration dialog. The scale assumes a flat, uniformly scaled map.
 
-## Compatibility and rollback — important
 
-The map index and ordinary writer/novel schemas remain unchanged. Existing schema-1 maps open as before; adding generated/custom geometry, roads, buildings or a scale promotes only that map to **schema 2**. New expanded maps cannot be opened in v4.2.8. The old validator refuses them rather than silently dropping geometry. The newer version reads both formats; map copies, imports and recovery retain the expanded data. No automatic migration of existing files occurs. Do not use older application code to edit expanded maps. v4.3.2 introduces no further schema change; v4.3.1 is the intended code rollback baseline. Back up before rollback. For rollback earlier than v4.3, use a separate pre-v4.3 library and preserve schema-2 files independently. Never overwrite the only copy of new work.
+## Compatibility and acceptance
 
-## Known boundaries
+No automatic data migration, character-profile schema change or new map schema. The tree metadata gains optional `groups` and can save negative positions. Old releases do not understand groups or the expanded coordinate space; use a separate pre-v4.4 library backup with v4.3.2 for rollback. Never replace your only copy of new work. Existing map schema-2 files remain incompatible with v4.2.8 and earlier. Back up first, deploy the whole ZIP, hard-refresh, and confirm the v4.4 footer. Real USB, live deployment, integrated host workflows, full writer backup/restore, PDF print, mobile and standalone executable remain unverified. This is the web release, not an offline executable package.
 
-- Roads share a transportation drawing layer anchored at the first road in the object's order. Road layer ordering is within that shared arrangement; road outlines and surfaces are rendered in passes for at-grade intersections. Lane marking masks are applied when the map has at most 64 roads and at most 12,000 road points; larger road collections retain markings without intersection cutouts. Bridges are placed assets, not automatically recognized grade-separated intersections. Snapping joins endpoints visually, not a persistent routing graph.
-- Geometry safety limits: 2,048 saved points per individual boundary ring/road and 200,000 expanded geometry points per map; the existing 15,000-object limit remains. Very detailed freehand input is sampled. The existing map JSON import limit remains 16 MiB. A map with large source images or a dense drawing still needs hardware testing.
-- No change to mobile pinch zoom/sidebar, writer reconciliation, desktop bookshelf appearance or standalone executable packaging. No AI generation or new external service is used.
-- See `QA_REPORT.pdf` and `QA_REPORT.md` for exact coverage. Local file/USB, live deployment, real mobile, integrated iframe, writer-wide backup/restore and PDF print acceptance remain outstanding for this release.
+See QA_REPORT.pdf and tests/QA_BROWSER_RESULTS.txt for measured coverage and limitations.

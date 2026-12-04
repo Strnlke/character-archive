@@ -1,7 +1,7 @@
-import {MAX_POINTS,ROAD_STYLES,BUILDINGS,BUILDING_NAMES,buildingColor,generateRings,closedGeometry,simplify,pathFor,routeLength,rotatePoints,snapRoadPoint,expandedObject,markExpanded,bounds} from './world-maps-geometry-v43.mjs?v=4.3.2';
-import {SCHEMA,id,newMap,duplicateMap,compatible,combine,recoverMap,stripImageBytes,validate,STAMPS,SHAPES} from './world-maps-core.mjs?v=4.3.2';
-import {resizeAnnotation,copyAnnotation} from './world-maps-interactions-v423.mjs?v=4.3.2';
-import {discoverSavedMaps,discoverSavedMapJSON,prepareIndependentMap,verifySourceImage} from './world-maps-import-v427.mjs?v=4.3.2';
+import {MAX_POINTS,ROAD_STYLES,BUILDINGS,BUILDING_NAMES,buildingColor,generateRings,closedGeometry,simplify,pathFor,routeLength,rotatePoints,snapRoadPoint,expandedObject,markExpanded,bounds} from './world-maps-geometry-v43.mjs?v=4.4';
+import {SCHEMA,id,newMap,duplicateMap,compatible,combine,recoverMap,stripImageBytes,validate,STAMPS,SHAPES} from './world-maps-core.mjs?v=4.4';
+import {resizeAnnotation,copyAnnotation} from './world-maps-interactions-v423.mjs?v=4.4';
+import {discoverSavedMaps,discoverSavedMapJSON,prepareIndependentMap,verifySourceImage} from './world-maps-import-v427.mjs?v=4.4';
 /* World Maps: additive map data in current Bookshelf writer folder; no legacy migration. */
 const $ = x => document.getElementById(x);
 const NS='http://www.w3.org/2000/svg';
@@ -137,8 +137,8 @@ async function saveNow(){
 }
 function changed(){if(!current)return;markExpanded(current);editVersion++;dirty=true;sessionRecovery.set(current.id,stripImageBytes(current));if(attachedBridge)void attachedBridge.registerPendingMap(stripImageBytes(current)).catch(e=>console.warn('Could not register unsaved map recovery snapshot',e));$('emergency-save').disabled=false;status('Unsaved changes • RAM snapshot available');clearTimeout(autosave);autosave=setTimeout(saveNow,900);updateMeta()}
 function checkpoint(){if(!current)return;history.push(structuredClone(current));if(history.length>35)history.shift();future=[];}
-function undo(){if(!history.length||!current)return;future.push(structuredClone(current));current=history.pop();changed();render();}
-function redo(){if(!future.length||!current)return;history.push(structuredClone(current));current=future.pop();changed();render();}
+function undo(){if(pointDraftMode()){if(designPoints.length){designRedo.push(designPoints.pop());updateDesignUI();render();}else notify('No unfinished points to undo. Finish or cancel this tool to undo saved objects.');return;}if(!history.length||!current)return;future.push(structuredClone(current));current=history.pop();changed();render();}
+function redo(){if(pointDraftMode()){if(designRedo.length){designPoints.push(designRedo.pop());updateDesignUI();render();}return;}if(!future.length||!current)return;history.push(structuredClone(current));current=future.pop();changed();render();}
 function svgEl(name,attrs={},text=null){const e=document.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs))if(v!==null&&v!==undefined)e.setAttribute(k,String(v));if(text!==null)e.textContent=String(text);return e}
 function viewState(){return `${pan.x} ${pan.y} ${pan.w} ${pan.h}`}
 function fit(){if(!current)return;const rect=$('stage-wrap').getBoundingClientRect();const cw=Math.max(1,rect.width),ch=Math.max(1,rect.height);const ratio=Math.max(current.canvas.width/cw,current.canvas.height/ch);const w=cw*ratio,h=ch*ratio;pan={x:(current.canvas.width-w)/2,y:(current.canvas.height-h)/2,w,h};render()}
@@ -592,7 +592,7 @@ async function deleteMap(){if(!current)return;if(!confirm(`Delete map "${current
   records=records.filter(r=>r.id!==m.id);await writeIndex();allMaps.delete(m.id);savedHashes.delete(name);current=null;history=[];future=[];await setImageUrl();render();renderList();notify('Map JSON removed from index. Source image/revisions retained for safety.');}
  catch(e){notify(e.message,10000)}}
 /* v4.3: explicit design session. Only committed objects enter persistent data/history. */
-let designPoints=[], designSeed=Math.floor(Math.random()*4294967296), designRings=[], measurePoints=[], scaleReference=0, skipDesignClick=false;
+let designPoints=[], designRedo=[], designSeed=Math.floor(Math.random()*4294967296), designRings=[], measurePoints=[], scaleReference=0, skipDesignClick=false;
 const selectedObject=()=>current?.objects.find(o=>o.id===selectedId);
 const designMode=()=>$('design-tool').value;
 const customMode=m=>['custom-land','custom-water','custom-building'].includes(m);
@@ -600,14 +600,15 @@ const generatedMode=m=>['landmass','islands','circle','rectangle','triangle'].in
 const numberIn=(key,min,max,fallback)=>{const n=Number($(key).value);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback};
 const selectedColor=()=> $('design-color').value;
 const unitNames={ft:'ft',m:'m',mi:'mi',km:'km'};
-function clearDesignDraft(){designPoints=[];measurePoints=[];skipDesignClick=false;if(gesture?.type.startsWith('design-')){if(gesture.type==='design-node'&&gesture.before)current=gesture.before;const g=gesture;gesture=null;if(g.type==='design-place'){restorePlacementFields(g);if($('stage').hasPointerCapture(g.pointerId))$('stage').releasePointerCapture(g.pointerId);}}$('design-finish').disabled=true;}
+function pointDraftMode(){return tool==='design'&&!gesture&&(designMode()==='measure'||designMode()==='calibrate'||((customMode(designMode())||designMode()==='road')&&$('draw-method').value==='points'));}
+function clearDesignDraft(){designPoints=[];designRedo=[];measurePoints=[];skipDesignClick=false;if(gesture?.type.startsWith('design-')){if(gesture.type==='design-node'&&gesture.before)current=gesture.before;const g=gesture;gesture=null;if(g.type==='design-place'){restorePlacementFields(g);if($('stage').hasPointerCapture(g.pointerId))$('stage').releasePointerCapture(g.pointerId);}}$('design-finish').disabled=true;}
 function resetDesign(){clearDesignDraft();$('design-repeat').checked=false;tool='navigate';$('design-panel').classList.add('hidden');$('map-design').setAttribute('aria-expanded','false');$('stage').dataset.tool=tool;document.querySelectorAll('#toolbar [data-tool]').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false')});$('stamp-kind').classList.add('hidden');}
 function regenerateTerrain(newSeed=true){if(newSeed)designSeed=(designSeed+1)>>>0;const m=designMode();if(['landmass','islands'].includes(m))designRings=generateRings({seed:designSeed,roughness:numberIn('terrain-rough',0,100,50)/100,count:m==='islands'?numberIn('terrain-count',2,8,3):1});const p=$('terrain-preview');p.replaceChildren();const w=numberIn('terrain-width',5,12000,320),h=numberIn('terrain-height',5,12000,230),max=Math.max(w,h);const obj={kind:'shape',template:m,x:0,y:0,w:w/max,h:h/max,fill:selectedColor(),strokeWidth:1.3};if(m==='landmass'||m==='islands')obj.rings=designRings;p.append(makeShape(obj));}
 function updateBuildingPreview(){const a=$('building-asset').value,p=$('building-preview');p.replaceChildren();p.append(makeBuilding({asset:a,x:0,y:0,w:1,h:1,fill:selectedColor()}));}
 function setDesignColorForMode(){const m=designMode();$('design-color').value=m==='road'?ROAD_STYLES[$('road-style').value].color:m==='building'?buildingColor($('building-asset').value):m==='custom-building'?'#b7a18a':m==='custom-water'?'#507f97':'#638a77';}
 function updateDesignUI(){const m=designMode(),gen=generatedMode(m),road=m==='road',bld=m==='building',draw=customMode(m)||road,measure=['measure','calibrate'].includes(m);
  $('design-terrain').classList.toggle('hidden',!gen);$('design-road').classList.toggle('hidden',!road);$('design-building').classList.toggle('hidden',!bld);$('design-method').classList.toggle('hidden',!draw);$('design-color-label').classList.toggle('hidden',measure);$('terrain-count').parentElement.classList.toggle('hidden',m!=='islands');$('terrain-rough').parentElement.classList.toggle('hidden',!['landmass','islands'].includes(m));$('terrain-reroll').classList.toggle('hidden',!['landmass','islands'].includes(m));
- $('design-repeat-label').classList.toggle('hidden',measure);$('design-finish').classList.toggle('hidden',gen||bld);$('design-finish').disabled=designPoints.length<(customMode(m)?3:2);$('design-help').textContent=gen||bld?'Click to place, or drag to size. Shift = equal proportions.':m==='calibrate'?'Click two reference points, then enter their known distance.':m==='measure'?'Click along a route; Finish to measure, or Cancel to clear.':$('draw-method').value==='points'?'Click points, then Finish or Enter. Esc cancels.':'Drag to draw, release to finish. Esc cancels.';
+ $('design-repeat-label').classList.toggle('hidden',measure);$('design-finish').classList.toggle('hidden',gen||bld);$('design-finish').disabled=designPoints.length<(customMode(m)?3:2);$('design-help').textContent=gen||bld?'Click to place, or drag to size. Shift = equal proportions.':m==='calibrate'?'Click two reference points, then enter their known distance.':m==='measure'?'Click along a route; Finish to measure, or Cancel to clear.':$('draw-method').value==='points'?'Click points, then Finish or Enter. Undo/Redo edits points; Esc cancels.':'Drag to draw, release to finish. Esc cancels.';
  if(gen)regenerateTerrain(false);if(bld)updateBuildingPreview();
 }
 function updateExpandedContext(){const o=selectedObject(),show=Boolean(o&&expandedObject(o)&&['navigate','edit-points'].includes(tool));$('expanded-context').classList.toggle('hidden',!show);if(!show)return;$('expanded-title').textContent=o.kind==='road'?'Selected road':o.kind==='building'?'Selected building':'Selected boundary';$('expanded-points').classList.toggle('hidden',!(o.rings||o.kind==='road'));$('expanded-points').textContent=tool==='edit-points'?'Done editing points':'Edit points';}
@@ -615,7 +616,7 @@ function addDesignObject(obj){if(!current)return false;if(current.objects.length
  // Validate the candidate before making any persistent change; schema 2 gates old clients.
  const candidate={...current,objects:[...current.objects,obj]};markExpanded(candidate);try{validate(candidate)}catch(e){notify(e.message);return false;}
  checkpoint();current.objects.push(obj);markExpanded(current);changed();render();return true;}
-function afterDesignPlacement(obj){if(obj.kind==='shape'&&['landmass','islands'].includes(obj.template))designSeed=(designSeed+1)>>>0;if($('design-repeat').checked){designPoints=[];updateDesignUI();render();}else{selectedId=null;changeTool('navigate');}}
+function afterDesignPlacement(obj){designRedo=[];if(obj.kind==='shape'&&['landmass','islands'].includes(obj.template))designSeed=(designSeed+1)>>>0;if($('design-repeat').checked){designPoints=[];updateDesignUI();render();}else{selectedId=null;changeTool('navigate');}}
 // v4.3.2: placement commits only on pointerup, not the synthetic click.
 function placementMode(m){return generatedMode(m)||m==='building';}
 function placementFields(m){return m==='building'?['building-width','building-height']:['terrain-width','terrain-height'];}
@@ -635,11 +636,11 @@ function designClick(e){if(!current)return;if(skipDesignClick){skipDesignClick=f
  if((customMode(m)||m==='road')&&$('draw-method').value==='freehand')return;
  if(designPoints.length>=MAX_POINTS)return notify('Point limit reached; finish the current shape.');
  if(customMode(m)&&designPoints.length>=3&&Math.hypot(xy[0]-designPoints[0][0],xy[1]-designPoints[0][1])<pointRadius()*2){finishDesign();return;}
- designPoints.push(xy);measurePoints=[];if(m==='calibrate'&&designPoints.length===2){finishDesign();return;}updateDesignUI();render();
+ designPoints.push(xy);designRedo=[];measurePoints=[];if(m==='calibrate'&&designPoints.length===2){finishDesign();return;}updateDesignUI();render();
 }
 function pointRadius(){const rect=$('stage').getBoundingClientRect();return Math.max(.2,pan.w/Math.max(1,rect.width)*5);}
 function finishDesign(){if(!current)return;const m=designMode(),pts=simplify(designPoints,Math.max(.15,pointRadius()*.25));
- if(m==='measure'||m==='calibrate'){if(pts.length<2)return notify('Choose at least two points.');const d=routeLength(pts);if(d<=0)return notify('Choose two different points.');if(m==='calibrate'){scaleReference=d;$('scale-distance').value=current.canvas.calibration?String(+(d*current.canvas.calibration.unitsPerPixel).toPrecision(8)):'100';if(current.canvas.calibration)$('scale-units').value=current.canvas.calibration.unit;designPoints=[];$('dlg-map-scale').showModal();}else{measurePoints=structuredClone(pts);designPoints=[];const c=current.canvas.calibration;notify(c?`Measured ${(d*c.unitsPerPixel).toLocaleString(undefined,{maximumFractionDigits:4})} ${unitNames[c.unit]}`:`Measured ${d.toFixed(1)} map units. Set scale for real-world units.`,12000);}updateDesignUI();render();return;}
+ if(m==='measure'||m==='calibrate'){if(pts.length<2)return notify('Choose at least two points.');const d=routeLength(pts);if(d<=0)return notify('Choose two different points.');if(m==='calibrate'){scaleReference=d;$('scale-distance').value=current.canvas.calibration?String(+(d*current.canvas.calibration.unitsPerPixel).toPrecision(8)):'100';if(current.canvas.calibration)$('scale-units').value=current.canvas.calibration.unit;designPoints=[];designRedo=[];$('dlg-map-scale').showModal();}else{measurePoints=structuredClone(pts);designPoints=[];designRedo=[];const c=current.canvas.calibration;notify(c?`Measured ${(d*c.unitsPerPixel).toLocaleString(undefined,{maximumFractionDigits:4})} ${unitNames[c.unit]}`:`Measured ${d.toFixed(1)} map units. Set scale for real-world units.`,12000);}updateDesignUI();render();return;}
  const base={id:id(),source:null,name:'',notes:'',smooth:$('draw-smooth').checked};let obj;try{
  if(customMode(m)){const b=closedGeometry(pts);obj={...base,...b,kind:m==='custom-building'?'building':'shape',...(m==='custom-building'?{asset:'custom'}:{template:'custom',stroke:'#243d45',strokeWidth:2}),fill:selectedColor(),rotation:0};}
  else if(m==='road'){if(pts.length<2||routeLength(pts)<1)throw Error('Draw a road with at least two different points.');if($('road-snap').checked){const roads=current.objects.filter(o=>o.kind==='road'),tol=pointRadius()*2;pts[0]=snapRoadPoint(pts[0],roads,tol);pts[pts.length-1]=snapRoadPoint(pts.at(-1),roads,tol);}if(routeLength(pts)<1)throw Error('Road endpoints are too close.');obj={...base,kind:'road',points:pts,style:$('road-style').value,width:numberIn('road-width',1,1000,20),color:selectedColor(),markings:$('road-markings').checked};}

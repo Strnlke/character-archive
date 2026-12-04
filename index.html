@@ -6,7 +6,10 @@
   <meta name="theme-color" content="#0b1018">
   <title>Character Bookshelf</title>
   <link rel="stylesheet" href="styles.css?v=4.2.3">
-  <script src="app.js?v=4.3.2" defer></script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=4.4">
+  <link rel="stylesheet" href="tree-v44.css?v=4.4">
+  <script src="tree-v44.js?v=4.4" defer></script>
+  <script src="app.js?v=4.4" defer></script>
   <script src="series-v41.js?v=4.2.3" defer></script>
   <script src="manuscript-v41.js?v=4.2.3" defer></script>
   <script src="features-v412.js?v=4.2.3" defer></script>
@@ -18,7 +21,7 @@
   <link rel="stylesheet" href="bookshelf-v423.css?v=4.2.3">
   <link rel="stylesheet" href="bookshelf-v424.css?v=4.2.5">
   <link rel="stylesheet" href="writer-discovery-v426.css?v=4.2.6">
-  <script src="maps-host-v420.js?v=4.3.2" defer></script>
+  <script src="maps-host-v420.js?v=4.4" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -187,10 +190,11 @@
             <p id="treeIntro">All characters appear automatically. Connect them through their relationship profiles, then arrange them here.</p></div>
           <div class="treeHeadingActions"><button id="exportTreePngBtn" class="quiet" type="button">↓ PNG</button><button id="exportTreePdfBtn" class="quiet" type="button">↓ PDF / Print</button><button id="treeAutoLayoutBtn" class="quiet" type="button">↻ Automatic layout</button></div>
         </div>
-        <div class="treeInstructions"><span class="treeDot"></span><span>Drag to move; drop a card onto another card to link them. Click a name to open its profile.</span><span id="treeSaveLabel" class="treeSaveLabel">Layout ready</span></div>
-        <div id="treeViewport" class="treeViewport" tabindex="0" aria-label="Scrollable character relationship tree">
-          <div id="treeStage" class="treeStage"><svg id="treeLines" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><div id="treeNodes"></div></div>
+        <div class="treeInstructions"><span class="treeDot"></span><span>Drag a card to move or link it; drop onto the dot between partners to link a child to both. Drag empty space to pan.</span><span id="treeSaveLabel" class="treeSaveLabel">Layout ready</span></div>
+        <div id="tree44Workspace" class="tree44Workspace"><div class="tree44Tools"><button id="tree44Minus" type="button">−</button><span id="tree44Zoom" class="tree44Zoom">100%</span><button id="tree44Plus" type="button">+</button><button id="tree44Fit" type="button">Fit all</button><button id="tree44Full" type="button">Full screen</button><select id="tree44Find" aria-label="Find character"><option value="">Find character…</option></select><button id="tree44NewGroup" type="button">+ Group</button><button id="tree44EditGroup" type="button">Manage groups</button><button id="tree44Collapse" type="button">Collapse all</button><button id="tree44Expand" type="button">Expand all</button><button id="tree44MiniToggle" type="button" aria-pressed="true">Minimap</button></div><div id="treeViewport" class="treeViewport" tabindex="0" aria-label="Character relationship workspace">
+          <div id="treeStage" class="treeStage"><svg id="treeLines" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><div id="treeNodes"></div><div id="treeGroups"></div></div>
         </div>
+        <svg id="tree44Mini" class="tree44Mini" aria-label="Tree overview; click to navigate" role="img"></svg></div>
         <details id="treeLegend" class="treeLegend"><summary>Relationship color legend <span class="legendHint">Show all relationship types</span></summary><div id="treeLegendItems" class="treeLegendItems"></div></details>
         <div class="treeEditPanel">
           <div class="treeEditTitle"><div><h2>Edit connections</h2><p>Connections from the character profiles appear automatically. Set what they mean here, or add and remove connections.</p></div></div>
@@ -360,6 +364,9 @@
       </div>
     </div>
   </dialog>
+  <dialog id="tree44GroupDialog" class="tree44Dialog"><form id="tree44GroupForm"><h2>Character group</h2><label>Group name <input id="tree44GroupName" type="text" maxlength="100" placeholder="Parents’ names or a custom name"></label><label>Color <input id="tree44GroupColor" type="color" value="#7397ba"></label><p class="muted">Choose members. A character can belong to one visual group. This does not change profiles or relationships.</p><div id="tree44Members" class="tree44Members"></div><div class="tree44Actions"><button id="tree44Dissolve" type="button">Dissolve group</button><button id="tree44GroupCancel" type="button">Cancel</button><button class="primary" type="submit">Save group</button></div></form></dialog>
+  <dialog id="tree44ManageDialog" class="tree44Dialog"><form method="dialog"><h2>Manage groups</h2><div id="tree44ManageList" class="tree44Members"></div><button type="submit">Close</button></form></dialog>
+  <dialog id="tree44SharedDialog" class="tree44Dialog"><form method="dialog"><h2>Link child to both parents?</h2><p id="tree44SharedText"></p><div class="tree44Actions"><button value="cancel">Cancel</button><button class="primary" value="link">Create relationships</button></div></form></dialog>
   <dialog id="treeDropDialog" class="treeDropDialog" aria-labelledby="treeDropTitle" aria-describedby="treeDropDescription">
     <div class="dialogBody">
       <h2 id="treeDropTitle">Link these characters?</h2>
@@ -415,11 +422,11 @@
   <dialog id="revisionHistoryDialog" class="revisionHistoryDialog" aria-labelledby="revisionHistoryHeading"><div class="dialogBody"><h2 id="revisionHistoryHeading">Character Revision History</h2><p class="helper">Saved snapshots from earlier editing sessions. Restoring a revision first backs up your current profile.</p><div id="revisionHistoryList" class="revisionHistoryList"></div><div class="dialogActions"><button id="closeRevisionsBtn" type="button" class="quiet">Close</button></div></div></dialog>
   <footer class="appFooter" id="appFooter">
     <div class="footerBrand"><span class="footerSymbol" aria-hidden="true">✦</span> Character Bookshelf</div>
-    <div class="footerLinks"><button id="footerStorageBtn" type="button" class="footerLink">Storage status</button><button id="releaseNotesBtn" type="button" class="footerLink">Release notes</button><button id="footerTutorialBtn" type="button" class="footerLink">Tutorial</button><span id="footerVersion" class="footerVersion">v4.3.2</span></div>
+    <div class="footerLinks"><button id="footerStorageBtn" type="button" class="footerLink">Storage status</button><button id="releaseNotesBtn" type="button" class="footerLink">Release notes</button><button id="footerTutorialBtn" type="button" class="footerLink">Tutorial</button><span id="footerVersion" class="footerVersion">v4.4</span></div>
   </footer>
   <dialog id="tutorialDialog" class="tutorialDialog" aria-labelledby="tutorialDialogTitle">
     <div class="tutorialDialogBar"><strong id="tutorialDialogTitle">Getting Started · Character Bookshelf</strong><div><button id="tutorialPopBtn" type="button" class="quiet">↗ Pop out</button><button id="tutorialCloseBtn" type="button" class="primary">Close</button></div></div>
-    <iframe id="tutorialFrame" title="Character Bookshelf illustrated tutorial" loading="lazy" src="tutorial.html?v=4.3.2"></iframe>
+    <iframe id="tutorialFrame" title="Character Bookshelf illustrated tutorial" loading="lazy" src="tutorial.html?v=4.4"></iframe>
   </dialog>
   <dialog id="releaseHistoryDialog" class="releaseHistoryDialog" aria-labelledby="releaseHistoryTitle"><div class="dialogBody"><div class="releaseHistoryHeading"><div><p class="pageKicker">APPLICATION HISTORY</p><h2 id="releaseHistoryTitle">Release notes</h2></div><button id="closeReleaseHistoryBtn" type="button" class="quiet">Close</button></div><p class="helper">The evolution of Character Bookshelf, beginning with its first working USB release.</p><div id="releaseHistoryList" class="releaseHistoryList"></div></div></dialog>
   <!-- Dedicated in-app page: not a dialog. The writer's authorized directory handle remains in the parent tab. -->

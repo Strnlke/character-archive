@@ -1,5 +1,11 @@
 # Release History — Character Bookshelf
 
+## v4.4 — Character Tree Expansion (QA candidate)
+
+- Shared parent drop targets, explicit family branches, collision-aware routing and labels. Collapsible named/color-coded groups, pan/zoom, fit, full-screen workspace, finder and minimap. Optional group metadata; original links intact.
+- Map point-draft Undo/Redo, local star favicon. No new map schema or terrain changes.
+- 65/65 Node checks; 26/26 tree and 43/43 map isolated Chromium checks. Real-device acceptance pending. Retain v4.3.2 and a separate pre-update library backup.
+
 ## v4.3.2 — Shape Drag Placement Hotfix (QA candidate)
 
 - Click-and-drag placement with live preview and dimensions for geometric shapes, generated landmasses/islands and building templates.

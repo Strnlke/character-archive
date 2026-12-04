@@ -1,19 +1,17 @@
-# Character Bookshelf v4.3.2 — Shape Drag Placement Hotfix
+# Character Bookshelf v4.4 — Character Tree Expansion — QA report
 
-**November 29, 2026 | QA candidate | Base: v4.3.1**
+**December 3, 2026 | QA candidate | Base: v4.3.2**
 
-## Change and verification
-- Map tools: click at preset size or drag a live SVG outline from corner to corner; release commits exactly one object. Shift constrains equal width and height. Escape or pointer cancellation discards the preview and restores the original dimension fields. Repeat placement retains the last size; default returns to navigation.
-- The four-screen-pixel drag threshold preserves ordinary click placement. Width/height round to whole map units and obey existing limits. The preview is temporary and is not included in saved maps or exports. Geometry is committed through the existing validation, Undo, and save path.
-- No change to saved-map schema, geographic generation, road renderer, building templates, or legacy pencil/text/stamp tools. Version/cache-busting references and tutorial updated. v4.3.1 remains the rollback baseline.
+## Results
+- Node: 65/65 passing checks (54 existing plus 11 focused tree checks). Existing version assertions updated. New checks cover shared family derivation, missing/conflicting parentage, group projection, label placement, detour routing, and synthetic graphs of 10, 50, 100, 250 and 500 characters.
+- Character Tree: 26/26 isolated Chromium checks, including actual drag to partner junction, confirmation/cancellation, simulated relationship and tree metadata writes/readback, branch rendering, group creation/collapse/reopen, external links, finder, zoom, fit, minimap toggle, full-screen exit, custom title/color, move expanded/collapsed group, pan, dissolve and export SVG data. 500-character/499-edge render-only DOM fixture passed.
+- World Maps: 43/43 isolated Chromium checks, including previous 37 checks and six additional point-draft checks. Road Undo/Redo, no saved object removed on empty draft, Redo reset, map save/reopen, recovery export, and drag placement covered. Existing 1,080-object render-only fixture passed.
+- No page errors reported in the final runs. These are checks within harnesses, not a complete production acceptance suite. The map harness uses a deterministic hash substitute if WebCrypto is unavailable; tree harness uses in-memory file handles and a UUID substitute if needed.
 
-## Test results
-- JavaScript syntax checks passed for the editor and main app. 54/54 Node checks passed; the release-version assertions in three existing tests were updated to v4.3.2. No existing behavioral checks removed.
-- 37/37 in-memory Chromium browser checks passed, including 24 existing and 13 focused checks. See tests/QA_BROWSER_RESULTS.txt for the exact check names and tests/browser-v432.py for the harness. No page-level errors.
-- New checks: live preview and fields without saved object; rectangle geometry and single commit; Shift ellipse; reverse drag; exact preset click; stored landmass outline preserved; island cluster size; building repeat; repeated click; Escape; pointer cancellation; Undo/Redo; SVG excludes preview.
-- Regression checks include custom boundaries, roads, building editing, calibration, SVG/PNG export, map switching and emergency recovery. Existing 1,080-object render-only stress fixture passed; not a real-device benchmark.
+## Scope and limits
+The graph and groups are a visual layer. Explicit parent relationships remain in original character JSON. New group metadata/negative positions are not understood visually by older releases. Preserve the pre-update library for safe rollback. No map schema change. Routing and label collision handling are best-effort; routing search is capped at 250 visible nodes / 750 edges. Labels with no safe space may be omitted on canvas, but remain in Edit connections. Group membership is exclusive; no nested groups. Tree exports include all characters rather than a collapsed group snapshot, and do not include group containers. Zoom 8–200%; Fit all is limited by that range. Real-device performance is not inferred from synthetic renders.
 
-## Limitations and acceptance
-Browser harness loads scripts into an isolated Chromium page with simulated folder handles and a deterministic hash substitute if WebCrypto is unavailable. This is not a test of live GitHub Pages, actual USB permissions, touch/mobile, the integrated Bookshelf iframe, full writer backup/restore, PDF printing, or the separate standalone executable. No physical hardware acceptance was performed. Actual drag ergonomics remain subject to Chief QA feedback. No new geographical or town design changes were attempted.
+Not tested: physical USB or real permission prompts, live GitHub Pages, integrated Bookshelf/World Maps host end-to-end, real mobile/touch, standalone executable, full writer backup/restore or PDF printing. The favicon is present in HTML as a local SVG; live browser-tab cache behavior is unverified. No new work on terrain realism or town tools apart from point-draft Undo. No deployment performed.
 
-Back up the writer library. Keep the complete v4.3.1 ZIP. Deploy all v4.3.2 files, hard-refresh, check the footer, and test click/drag, Shift, Escape, Repeat placement, save/reopen and Undo on a disposable map before using real work. Roll back code to v4.3.1 if needed; the map schema has not changed.
+## Acceptance
+Back up the library, retain the v4.3.2 ZIP, deploy all files, hard-refresh, and test with disposable novels/maps. Test shared parentage with one already linked parent, cancellation, conflicting relationship, group move/collapse and saved layout after reopening. Test an expanded cast with your own hardware, compare an export, test road-point Undo, and verify backup/restore before trusting production work. For rollback use a separate pre-v4.4 library backup; do not overwrite newer work. Exact browser check names in tests/QA_BROWSER_RESULTS.txt; harness source and Node tests included.

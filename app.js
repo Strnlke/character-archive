@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.3.2';
+const APP_VERSION = '4.4';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.4','Character Tree Expansion',['Shared parent drop targets, family branches, collapsible named groups and navigable canvas','Point-draft Undo/Redo and locally bundled star favicon']],
   ['4.3.2','Shape Drag Placement Hotfix',['Click at preset dimensions or drag to size; Shift constrains proportions','Escape cancels; Repeat placement optional; no map schema changes']],
   ['4.3.1','Natural Geography & Placement',['New elevation-based irregular coastlines and unequal island clusters','Return to navigation after placement; optional repeat placement; existing map geometry unchanged']],
   ['4.3','World Maps Expansion',['Procedural landmasses and custom boundaries; editable roads and top-down town assets','Optional distance calibration and measurement; expanded maps use schema 2 and cannot be opened in v4.2.8']],
@@ -2458,7 +2459,7 @@ function treeLayout(connections) {
   const positions={};let y=65;
   for(const [rank,members] of [...rankMembers.entries()].sort((a,b)=>a[0]-b[0])){
     let maxRow=0;
-    members.forEach((c,i)=>{const row=Math.floor(i/5),col=i%5;
+    members.forEach((c,i)=>{const row=Math.floor(i/Math.max(5,Math.min(18,Math.ceil(Math.sqrt(chars.length))))),col=i%Math.max(5,Math.min(18,Math.ceil(Math.sqrt(chars.length))));
       positions[c.id]={x:70+col*220,y:y+row*153};maxRow=Math.max(maxRow,row);});
     y+=(maxRow+1)*153+75;
   }
@@ -2469,52 +2470,36 @@ function treePositions(connections) {
   for(const c of state.characters){
     const pos=state.treeMeta?.positions?.[c.id];
     out[c.id]=pos && Number.isFinite(pos.x) && Number.isFinite(pos.y) ?
-      {x:Math.max(10,pos.x),y:Math.max(12,pos.y)} : auto[c.id];
+      {x:pos.x,y:pos.y} : auto[c.id];
   }
   return out;
 }
 const svgEl = name => document.createElementNS('http://www.w3.org/2000/svg',name);
-function drawTreeLines(connections, positions, width, height) {
-  const svg=$('treeLines');svg.replaceChildren();
-  svg.setAttribute('width',width);svg.setAttribute('height',height);
-  svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
-  for(const c of connections){
-    const a=positions[c.from],b=positions[c.to];if(!a||!b)continue;
-    const hierarchy=['parent','child','grandparent','grandchild','step-parent','step-child','adoptive-parent','adopted-child','aunt-uncle','niece-nephew'].includes(c.type);
-    // Start/end at the actual card borders, rather than disappearing beneath them.
-    const parentReverse=['child','grandchild','step-child','adopted-child','niece-nephew'].includes(c.type);
-    const upper=parentReverse?b:a,lower=parentReverse?a:b;
-    let startX,startY,endX,endY,pathData;
-    if(hierarchy && lower.y>upper.y+90){
-      startX=upper.x+90;startY=upper.y+95;endX=lower.x+90;endY=lower.y;
-      const mid=(startY+endY)/2;
-      pathData=`M ${startX} ${startY} V ${mid} H ${endX} V ${endY}`;
-    }else{
-      const aCenter={x:a.x+90,y:a.y+48},bCenter={x:b.x+90,y:b.y+48};
-      if(Math.abs(aCenter.x-bCenter.x)>Math.abs(aCenter.y-bCenter.y)){
-        startX=aCenter.x+(aCenter.x<bCenter.x?90:-90);startY=aCenter.y;
-        endX=bCenter.x+(aCenter.x<bCenter.x?-90:90);endY=bCenter.y;
-      }else{
-        startX=aCenter.x;startY=aCenter.y+(aCenter.y<bCenter.y?47:-47);
-        endX=bCenter.x;endY=bCenter.y+(aCenter.y<bCenter.y?-47:47);
-      }
-      const mx=(startX+endX)/2;
-      pathData=`M ${startX} ${startY} C ${mx} ${startY}, ${mx} ${endY}, ${endX} ${endY}`;
-    }
-    const color=treeColor(c.type);
-    const glow=svgEl('path');glow.setAttribute('d',pathData);glow.setAttribute('class','treeEdgeGlow');glow.setAttribute('stroke',color);svg.append(glow);
-    const path=svgEl('path');path.setAttribute('d',pathData);
-    path.setAttribute('class','treeEdge'+(c.type==='connected'?' treeEdgeOther':''));path.setAttribute('stroke',color);svg.append(path);
-    const label=treeTypeName(c.type).replace(/ →$/,'').replace(/ of$/,'');
-    const lx=(startX+endX)/2,ly=(startY+endY)/2-10;
-    const labelWidth=Math.max(52,Math.min(220,label.length*6.6+18));
-    const back=svgEl('rect');back.setAttribute('x',lx-labelWidth/2);back.setAttribute('y',ly-15);
-    back.setAttribute('width',labelWidth);back.setAttribute('height',21);back.setAttribute('rx',6);
-    back.setAttribute('class','treeEdgeLabelBacking');back.setAttribute('stroke',color);svg.append(back);
-    const text=svgEl('text');text.setAttribute('class','treeEdgeLabel');text.setAttribute('fill',color);text.setAttribute('x',lx);text.setAttribute('y',ly);
-    text.setAttribute('text-anchor','middle');text.textContent=label;svg.append(text);
-  }
+// v4.4: visual graph projection, without rewriting character relationship records.
+let tree44Zoom=1, tree44Origin={x:0,y:0}, tree44Scene=null, tree44Novel=null, tree44GroupEdit=null;
+function tree44Groups(){return Tree44.groups(state.treeMeta?.groups,new Set(state.characters.map(c=>c.id)));}
+function tree44Label(type){return treeTypeName(type).replace(/ →$/,'').replace(/ of$/,'');}
+function tree44Svg(name,attrs){const e=svgEl(name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;}
+function drawTreeLines(connections,positions,width,height){
+ const svg=$('treeLines');svg.replaceChildren();svg.setAttribute('width',width);svg.setAttribute('height',height);svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+ const scene=Tree44.project(state.characters,connections,positions,tree44Groups());const routed=Tree44.routes(scene);tree44Scene={...scene,...routed,width,height};
+ for(const r of routed.routes){const color=treeColor(r.type),path=tree44Svg('path',{d:r.path,class:'treeEdge'+(r.type==='connected'?' treeEdgeOther':''),stroke:color});const title=svgEl('title');title.textContent=(r.tag?r.tag+' · ':'')+(r.label||tree44Label(r.type));path.append(title);svg.append(tree44Svg('path',{d:r.path,class:'treeEdgeGlow',stroke:color}),path);}
+ for(const l of Tree44.labels(routed.routes,scene.nodes,width,height,tree44Label)){const color=treeColor(l.type);svg.append(tree44Svg('rect',{x:l.x,y:l.y,width:l.w,height:l.h,rx:6,class:'treeEdgeLabelBacking',stroke:color}));const t=tree44Svg('text',{x:l.x+l.w/2,y:l.y+15,class:'treeEdgeLabel',fill:color,'text-anchor':'middle'});t.textContent=l.text.length>43?l.text.slice(0,40)+'…':l.text;svg.append(t);}
+ for(const [i,j] of routed.junctions.entries())svg.append(tree44Svg('circle',{cx:j.x,cy:j.y,r:5,class:'tree44Junction','data-junction':i}));
+ tree44MiniRender();
 }
+function tree44MiniRender(){const m=$('tree44Mini'),v=$('treeViewport');if(!tree44Scene||!m)return;const {nodes,width,height}=tree44Scene;m.replaceChildren();m.setAttribute('viewBox',`0 0 ${width} ${height}`);for(const p of Object.values(nodes))m.append(tree44Svg('rect',{x:p.x,y:p.y,width:p.w,height:p.h,rx:5,fill:'#7595b4'}));m.append(tree44Svg('rect',{x:v.scrollLeft/tree44Zoom,y:v.scrollTop/tree44Zoom,width:v.clientWidth/tree44Zoom,height:v.clientHeight/tree44Zoom,stroke:'#d9e8f7','stroke-width':Math.max(5,width/155),fill:'#4777bd22'}));}
+function tree44SetZoom(z,fit=false){const v=$('treeViewport'),stage=$('treeStage');if(!tree44Scene)return;const x=(v.scrollLeft+v.clientWidth/2)/tree44Zoom,y=(v.scrollTop+v.clientHeight/2)/tree44Zoom;tree44Zoom=Math.max(.08,Math.min(2,z));stage.style.zoom=tree44Zoom;$('tree44Zoom').textContent=Math.round(tree44Zoom*100)+'%';if(fit){v.scrollLeft=0;v.scrollTop=0;}else{v.scrollLeft=x*tree44Zoom-v.clientWidth/2;v.scrollTop=y*tree44Zoom-v.clientHeight/2;}tree44MiniRender();}
+function tree44Fit(){const v=$('treeViewport');if(!tree44Scene)return;const ps=Object.values(tree44Scene.nodes);if(!ps.length)return;const minX=Math.min(...ps.map(p=>p.x))-35,minY=Math.min(...ps.map(p=>p.y))-55,maxX=Math.max(...ps.map(p=>p.x+p.w))+35,maxY=Math.max(...ps.map(p=>p.y+p.h))+35;tree44SetZoom(Math.min(1,v.clientWidth/(maxX-minX),v.clientHeight/(maxY-minY)),true);v.scrollLeft=Math.max(0,minX*tree44Zoom);v.scrollTop=Math.max(0,minY*tree44Zoom);tree44MiniRender();}
+function tree44RememberMeta(label,before){queueTreeSave();rememberUndo(label,async()=>{state.treeMeta.positions=structuredClone(before.positions);if(before.groups===undefined)delete state.treeMeta.groups;else state.treeMeta.groups=structuredClone(before.groups);queueTreeSave();if(!(await flushTree()))return false;if(!$('treeView').classList.contains('hidden'))renderTree();return true;});}
+function tree44ChangeGroups(next,label){if(JSON.stringify(next)===JSON.stringify(tree44Groups()))return;const before=structuredClone(state.treeMeta);state.treeMeta.groups=next;tree44RememberMeta(label,before);renderTree();}
+function tree44Toggle(id){tree44ChangeGroups(tree44Groups().map(g=>g.id===id?{...g,collapsed:!g.collapsed}:g),'Toggle character group');}
+function tree44OpenGroup(group=null,preset=[]){tree44GroupEdit=group?.id||null;const gs=tree44Groups(),excluded=new Set(gs.filter(g=>g.id!==group?.id).flatMap(g=>g.members));const members=new Set(group?.members||preset);$('tree44GroupName').value=group?.name||'';$('tree44GroupColor').value=group?.color||'#7397ba';$('tree44Dissolve').hidden=!group;const list=$('tree44Members');list.replaceChildren();for(const c of state.characters){const lab=el('label'),input=el('input');input.type='checkbox';input.value=c.id;input.checked=members.has(c.id);input.disabled=excluded.has(c.id);lab.append(input,el('span','',c.name+(input.disabled?' (already grouped)':'')));list.append(lab);}$('tree44GroupDialog').showModal();}
+function tree44Manage(){const list=$('tree44ManageList');list.replaceChildren();for(const g of tree44Groups()){const b=el('button','',g.name+' · '+g.members.length+' characters');b.type='button';b.onclick=()=>{$('tree44ManageDialog').close();tree44OpenGroup(g);};list.append(b);}if(!list.children.length)list.append(el('p','muted','No groups yet. Choose + Group to create one.'));$('tree44ManageDialog').showModal();}
+async function tree44Shared(child,parents){const chars=parents.map(id=>state.characters.find(c=>c.id===id));if(chars.some(c=>!c))return;const test=Tree44.sharedTargets(child.id,parents,treeConnections());if(test.error){toast(test.error,true);return;}if(!test.wanted.length){toast('Both parental links already exist.');return;}const d=$('tree44SharedDialog');$('tree44SharedText').textContent=`Link ${child.name} as a child of ${chars.map(c=>c.name).join(' and ')}? Only missing links will be created.`;d.returnValue='cancel';const result=await new Promise(resolve=>{d.addEventListener('close',()=>resolve(d.returnValue),{once:true});d.showModal();});if(result!=='link')return;const next=Tree44.sharedTargets(child.id,parents,treeConnections());if(next.error){toast(next.error,true);return;}if(next.wanted.length)await addTreeConnections(child.id,next.wanted,'child');}
+function tree44BindTools(){const v=$('treeViewport');if(v.dataset.tree44Bound)return;v.dataset.tree44Bound='1';$('tree44Minus').onclick=()=>tree44SetZoom(tree44Zoom/1.25);$('tree44Plus').onclick=()=>tree44SetZoom(tree44Zoom*1.25);$('tree44Fit').onclick=tree44Fit;$('tree44Full').onclick=()=>{$('tree44Workspace').classList.toggle('tree44Full');tree44MiniRender();};$('tree44MiniToggle').onclick=()=>{const m=$('tree44Mini');m.toggleAttribute('hidden');$('tree44MiniToggle').setAttribute('aria-pressed',String(!m.hasAttribute('hidden')));};$('tree44NewGroup').onclick=()=>tree44OpenGroup();$('tree44EditGroup').onclick=tree44Manage;$('tree44Collapse').onclick=()=>tree44ChangeGroups(tree44Groups().map(g=>({...g,collapsed:true})),'Collapse groups');$('tree44Expand').onclick=()=>tree44ChangeGroups(tree44Groups().map(g=>({...g,collapsed:false})),'Expand groups');$('tree44GroupCancel').onclick=()=>$('tree44GroupDialog').close();$('tree44Dissolve').onclick=()=>{if(confirm('Dissolve this group? Characters and relationships will remain.')){$('tree44GroupDialog').close();tree44ChangeGroups(tree44Groups().filter(g=>g.id!==tree44GroupEdit),'Dissolve group');}};
+ $('tree44GroupForm').onsubmit=e=>{e.preventDefault();const members=[...$('tree44Members').querySelectorAll('input:checked:not(:disabled)')].map(x=>x.value);if(members.length<2){toast('Choose at least two characters.',true);return;}const gs=tree44Groups(),old=gs.find(g=>g.id===tree44GroupEdit),pair=treeConnections().find(e=>e.type==='partner'&&members.includes(e.from)&&members.includes(e.to));const auto=pair?[pair.from,pair.to].map(id=>state.characters.find(c=>c.id===id)?.name).join(' & '):'Character group';const g={id:old?.id||crypto.randomUUID(),name:$('tree44GroupName').value.trim()||auto,color:$('tree44GroupColor').value,members,collapsed:old?.collapsed||false};$('tree44GroupDialog').close();tree44ChangeGroups([...gs.filter(x=>x.id!==g.id),g],old?'Edit group':'Create group');};
+ $('tree44Find').onchange=()=>{const id=$('tree44Find').value;if(!id)return;const group=tree44Groups().find(g=>g.collapsed&&g.members.includes(id));if(group)tree44Toggle(group.id);const p=tree44Scene?.nodes[id];if(!p)return;v.scrollLeft=(p.x+p.w/2)*tree44Zoom-v.clientWidth/2;v.scrollTop=(p.y+p.h/2)*tree44Zoom-v.clientHeight/2;const card=[...$('treeNodes').children].find(n=>n.dataset.nodeId===id);card?.querySelector('.treeNodeOpen')?.focus({preventScroll:true});$('tree44Find').value='';};v.addEventListener('scroll',tree44MiniRender);v.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();tree44SetZoom(tree44Zoom*(e.deltaY>0?.85:1.18));}},{passive:false});v.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.treeNode,button'))return;e.preventDefault();const x=e.clientX,y=e.clientY,l=v.scrollLeft,t=v.scrollTop;v.setPointerCapture(e.pointerId);v.classList.add('panning');const move=f=>{v.scrollLeft=l+x-f.clientX;v.scrollTop=t+y-f.clientY;};const end=()=>{v.classList.remove('panning');v.removeEventListener('pointermove',move);v.removeEventListener('pointerup',end);v.removeEventListener('pointercancel',end);};v.addEventListener('pointermove',move);v.addEventListener('pointerup',end);v.addEventListener('pointercancel',end);});$('tree44Mini').addEventListener('click',e=>{if(!tree44Scene)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('tree44Mini').getScreenCTM().inverse());v.scrollLeft=p.x*tree44Zoom-v.clientWidth/2;v.scrollTop=p.y*tree44Zoom-v.clientHeight/2;});document.addEventListener('keydown',e=>{if(e.key==='Escape')$('tree44Workspace').classList.remove('tree44Full');});}
 function addTypes(select,selected='connected') {
   for(const [value,label] of TREE_TYPES) select.add(new Option(label,value));
   select.value=treeType(selected);
@@ -2616,96 +2601,23 @@ async function removeTreeConnection(edge){
   if(success && changed.length)rememberLinksUndo(changed,before,'Remove relationship');
   renderTree();
 }
-function renderTree() {
-  if(!state.novel)return;
-  const edges=treeConnections(),positions=treePositions(edges),container=$('treeNodes');
-  container.replaceChildren();
-  const width=Math.max(940,...Object.values(positions).map(p=>Math.ceil(p.x+230)));
-  const height=Math.max(340,...Object.values(positions).map(p=>Math.ceil(p.y+175)));
-  $('treeStage').style.width=width+'px';$('treeStage').style.height=height+'px';
-  drawTreeLines(edges,positions,width,height);
-  for(const character of state.characters){
-    const p=positions[character.id];
-    const card=el('div','treeNode');card.dataset.nodeId=character.id;card.style.left=p.x+'px';card.style.top=p.y+'px';
-    const head=el('div','treeNodeHead');
-    const role=el('span','treeNodeRole',character.story?.role||'Character');
-    const drag=el('button','treeNodeHandle','⠿');drag.type='button';
-    drag.title='Drag to reposition '+character.name;
-    drag.setAttribute('aria-label','Drag to reposition '+character.name);
-    head.append(role,drag);
-    const open=el('button','treeNodeOpen',character.name);open.type='button';
-    open.addEventListener('click',()=>void chooseCharacter(character.id));
-    card.append(head,open,el('span','treeNodeCaption','Open profile ↗'));
-    container.append(card);
-    drag.addEventListener('pointerdown',event=>{
-      if(event.button!==0)return;
-      event.preventDefault();drag.setPointerCapture(event.pointerId);
-      const startX=event.clientX,startY=event.clientY,original={...positions[character.id]};
-      const previousManual=state.treeMeta?.positions?.[character.id];
-      const undoPosition=previousManual?{...previousManual}:null;
-      let moved=false;
-      const highlightTarget=()=>{
-        const p=positions[character.id];
-        let candidate=null,best=0;
-        for(const c of state.characters){
-          if(c.id===character.id)continue;
-          const q=positions[c.id];if(!q)continue;
-          const overlapX=Math.max(0,Math.min(p.x+180,q.x+180)-Math.max(p.x,q.x));
-          const overlapY=Math.max(0,Math.min(p.y+94,q.y+94)-Math.max(p.y,q.y));
-          const intersection=overlapX*overlapY;
-          if(intersection>1500 && intersection>best){best=intersection;candidate=c;}
-        }
-        container.querySelectorAll('.treeNode').forEach(n=>n.classList.remove('linkTarget'));
-        if(candidate)container.querySelector(`[data-node-id="${candidate.id}"]`)?.classList.add('linkTarget');
-        return candidate;
-      };
-      const move=e=>{
-        if(e.pointerId!==event.pointerId)return;
-        moved ||= Math.hypot(e.clientX-startX,e.clientY-startY)>5;
-        positions[character.id]={x:Math.max(10,original.x+e.clientX-startX),y:Math.max(12,original.y+e.clientY-startY)};
-        const next=positions[character.id];card.style.left=next.x+'px';card.style.top=next.y+'px';
-        drawTreeLines(edges,positions,width,height);
-        highlightTarget();
-      };
-      const finish=e=>{
-        if(e.pointerId!==event.pointerId)return;
-        drag.removeEventListener('pointermove',move);
-        drag.removeEventListener('pointerup',finish);
-        drag.removeEventListener('pointercancel',finish);
-        const next=positions[character.id];
-        if(e.type==='pointercancel' || !moved){
-          positions[character.id]=original;card.style.left=original.x+'px';card.style.top=original.y+'px';
-          drawTreeLines(edges,positions,width,height);
-          container.querySelectorAll('.linkTarget').forEach(n=>n.classList.remove('linkTarget'));
-          return;
-        }
-        const target=highlightTarget();
-        container.querySelectorAll('.linkTarget').forEach(n=>n.classList.remove('linkTarget'));
-        if(target){
-          // A card-to-card drop is a link gesture, not an overlapping saved position.
-          positions[character.id]=original;card.style.left=original.x+'px';card.style.top=original.y+'px';
-          drawTreeLines(edges,positions,width,height);
-          const edge=edges.find(c=>c.key===[character.id,target.id].sort().join('|'));
-          void (async()=>{
-            const type=await askTreeDrop(character,target,edge);
-            if(type===null)return;
-            if(edge)await setTreeConnectionType(edge,type);
-            else await addTreeConnections(character.id,[target.id],type);
-          })();
-        }else if(next.x!==original.x||next.y!==original.y){
-          state.treeMeta.positions[character.id]={...next};queueTreeSave();
-          rememberUndo('Move character card',async()=>{
-            if(undoPosition)state.treeMeta.positions[character.id]={...undoPosition};
-            else delete state.treeMeta.positions[character.id];
-            queueTreeSave();if(!(await flushTree()))return false;
-            if(!$('treeView').classList.contains('hidden'))renderTree();
-            return true;
-          });
-        }
-      };
-      drag.addEventListener('pointermove',move);drag.addEventListener('pointerup',finish);drag.addEventListener('pointercancel',finish);
-    });
-  }
+function renderTree(){
+ if(!state.novel)return;tree44BindTools();const v=$('treeViewport'),stage=$('treeStage'),edges=treeConnections(),world=treePositions(edges),container=$('treeNodes'),groupLayer=$('treeGroups');
+ const novelKey=state.novelDir;if(tree44Novel!==novelKey){tree44Novel=novelKey;tree44Zoom=1;tree44Origin={x:0,y:0};v.scrollLeft=0;v.scrollTop=0;}
+ const all=Object.values(world),oldOrigin=tree44Origin;tree44Origin={x:Math.max(0,80-Math.min(80,...all.map(p=>p.x))),y:Math.max(0,80-Math.min(80,...all.map(p=>p.y)))};
+ const positions=Object.fromEntries(Object.entries(world).map(([id,p])=>[id,{x:p.x+tree44Origin.x,y:p.y+tree44Origin.y}]));
+ let width=Math.max(1200,...Object.values(positions).map(p=>p.x+550)),height=Math.max(750,...Object.values(positions).map(p=>p.y+450));
+ const resize=()=>{stage.style.width=Math.ceil(width)+'px';stage.style.height=Math.ceil(height)+'px';stage.style.zoom=tree44Zoom;};resize();v.scrollLeft+=(tree44Origin.x-oldOrigin.x)*tree44Zoom;v.scrollTop+=(tree44Origin.y-oldOrigin.y)*tree44Zoom;$('tree44Zoom').textContent=Math.round(tree44Zoom*100)+'%';
+ container.replaceChildren();groupLayer.replaceChildren();drawTreeLines(edges,positions,width,height);const scene=tree44Scene,groups=tree44Groups();
+ function updateGraphics(){const projection=Tree44.project(state.characters,edges,positions,groups);for(const n of container.children){const p=projection.nodes[n.dataset.nodeId];if(p){n.style.left=p.x+'px';n.style.top=p.y+'px';}}for(const g of projection.boxes){const n=[...groupLayer.children].find(e=>e.dataset.groupId===g.id);if(n)Object.assign(n.style,{left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px'});}drawTreeLines(edges,positions,width,height);}
+ function dragBind(handle,ids,character=null){handle.addEventListener('pointerdown',event=>{if(event.button!==0)return;event.preventDefault();event.stopPropagation();handle.setPointerCapture(event.pointerId);const original=Object.fromEntries(ids.map(id=>[id,{...positions[id]}])),before=structuredClone(state.treeMeta),startX=event.clientX,startY=event.clientY,startScrollX=v.scrollLeft,startScrollY=v.scrollTop;let moved=false,target=null,pair=null;
+ const highlight=(ev)=>{target=null;pair=null;container.querySelectorAll('.linkTarget').forEach(n=>n.classList.remove('linkTarget'));if(!character)return;const p=positions[character.id],cx=p.x+90,cy=p.y+48;let best=Infinity;for(const j of tree44Scene.junctions){if(j.parents.includes(character.id))continue;const rect=stage.getBoundingClientRect(),px=(ev.clientX-rect.left)/tree44Zoom,py=(ev.clientY-rect.top)/tree44Zoom;const center=Math.hypot(cx-j.x,cy-j.y),pointer=Math.hypot(px-j.x,py-j.y);const d=Math.min(center,pointer);if((center<42||pointer<Math.max(16,16/tree44Zoom))&&d<best){best=d;pair=j;}}if(pair){const index=tree44Scene.junctions.indexOf(pair);$('treeLines').querySelector(`[data-junction="${index}"]`)?.classList.add('active');return;}let overlap=1500;for(const c of state.characters){if(c.id===character.id||!tree44Scene.nodes[c.id])continue;const q=positions[c.id],n=Math.max(0,Math.min(p.x+180,q.x+180)-Math.max(p.x,q.x))*Math.max(0,Math.min(p.y+96,q.y+96)-Math.max(p.y,q.y));if(n>overlap){overlap=n;target=c;}}if(target)[...container.children].find(n=>n.dataset.nodeId===target.id)?.classList.add('linkTarget');};
+ const move=e=>{if(e.pointerId!==event.pointerId)return;const dx=(e.clientX-startX+v.scrollLeft-startScrollX)/tree44Zoom,dy=(e.clientY-startY+v.scrollTop-startScrollY)/tree44Zoom;moved ||= Math.hypot(e.clientX-startX,e.clientY-startY)>5;if(!moved)return;for(const id of ids)positions[id]={x:original[id].x+dx,y:original[id].y+dy};const maxX=Math.max(...ids.map(id=>positions[id].x+550)),maxY=Math.max(...ids.map(id=>positions[id].y+450));if(maxX>width||maxY>height){width=Math.max(width,maxX);height=Math.max(height,maxY);resize();}updateGraphics();highlight(e);};
+ const finish=e=>{if(e.pointerId!==event.pointerId)return;handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',finish);handle.removeEventListener('pointercancel',finish);if(e.type==='pointercancel'||!moved){renderTree();return;}highlight(e);const j=pair,t=target;if(j||t){renderTree();if(j){void tree44Shared(character,j.parents);return;}const edge=edges.find(c=>c.key===Tree44.key(character.id,t.id));void(async()=>{const type=await askTreeDrop(character,t,edge);if(type===null)return;if(edge)await setTreeConnectionType(edge,type);else await addTreeConnections(character.id,[t.id],type);})();return;}
+ for(const id of ids){const p=positions[id];state.treeMeta.positions[id]={x:p.x-tree44Origin.x,y:p.y-tree44Origin.y};}tree44RememberMeta(character?'Move character card':'Move character group',before);renderTree();};handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',finish);handle.addEventListener('pointercancel',finish);});}
+ for(const c of state.characters){const p=scene.nodes[c.id];if(!p)continue;const card=el('div','treeNode');card.dataset.nodeId=c.id;card.style.left=p.x+'px';card.style.top=p.y+'px';const head=el('div','treeNodeHead'),role=el('span','treeNodeRole',c.story?.role||'Character'),drag=el('button','treeNodeHandle','⠿');drag.type='button';drag.title='Drag to reposition '+c.name;drag.setAttribute('aria-label',drag.title);head.append(role,drag);const open=el('button','treeNodeOpen',c.name);open.type='button';open.title=c.name;open.onclick=()=>void chooseCharacter(c.id);card.append(head,open,el('span','treeNodeCaption','Open profile ↗'));container.append(card);dragBind(drag,[c.id],c);}
+ for(const g of groups){if(g.collapsed){const p=scene.nodes['group:'+g.id],card=el('div','treeNode tree44GroupCard');card.dataset.nodeId='group:'+g.id;card.style.setProperty('--group-color',g.color);card.style.left=p.x+'px';card.style.top=p.y+'px';const head=el('div','treeNodeHead'),drag=el('button','treeNodeHandle','⠿');drag.type='button';drag.title='Move group';head.append(el('span','treeNodeRole',g.members.length+' characters'),drag);const open=el('button','treeNodeOpen',g.name);open.type='button';open.title=g.name;open.onclick=()=>tree44Toggle(g.id);card.append(head,open,el('span','treeNodeCaption','Expand group ↗'));container.append(card);dragBind(drag,g.members);}else{const box=scene.boxes.find(x=>x.id===g.id),frame=el('div','tree44GroupFrame');frame.dataset.groupId=g.id;frame.style.setProperty('--group-color',g.color);Object.assign(frame.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});const head=el('div','tree44GroupHead'),move=el('button','tree44GroupDrag','⠿');move.type='button';move.title='Move group';const collapse=el('button','',g.name+' ▾');collapse.type='button';collapse.title='Collapse '+g.name;collapse.onclick=()=>tree44Toggle(g.id);const edit=el('button','','Edit');edit.type='button';edit.onclick=()=>tree44OpenGroup(g);head.append(move,collapse,edit);frame.append(head);groupLayer.append(frame);dragBind(move,g.members);}}
+ const finder=$('tree44Find');finder.replaceChildren(new Option('Find character…',''));for(const c of state.characters)finder.add(new Option(c.name,c.id));
   const list=$('treeConnectionList');list.replaceChildren();
   if(!edges.length)list.append(el('p','muted','No connections yet. All characters are shown above. You can connect them using the controls below or their profile relationships.'));
   for(const edge of edges){
@@ -3391,15 +3303,12 @@ async function removeManuscript(){
 
 /* v3.6: complete tree export, including offscreen manually arranged nodes. */
 function exportTreeSVG(){
-  const connections=treeConnections(),positions=treePositions(connections);
+  const connections=treeConnections(),positions=treePositions(connections);const ps=Object.values(positions),ox=Math.max(0,40-Math.min(40,...ps.map(p=>p.x))),oy=Math.max(0,40-Math.min(40,...ps.map(p=>p.y)));for(const p of ps){p.x+=ox;p.y+=oy;}
   const w=Math.max(940,...Object.values(positions).map(p=>Math.ceil(p.x+240)));
   const nodeHeight=Math.max(340,...Object.values(positions).map(p=>Math.ceil(p.y+150)));
   const h=nodeHeight+(connections.length?85+connections.length*25:40);
-  const lines=connections.map(edge=>{
-    const a=positions[edge.from],b=positions[edge.to];if(!a||!b)return '';
-    const x1=a.x+90,y1=a.y+48,x2=b.x+90,y2=b.y+48;
-    return `<path d="M${x1} ${y1} C${(x1+x2)/2} ${y1},${(x1+x2)/2} ${y2},${x2} ${y2}" stroke="${treeColor(edge.type)}" stroke-width="3.5" fill="none"/>`;
-  }).join('');
+  const projected=Tree44.project(state.characters,connections,positions,[]),routes=Tree44.routes(projected).routes;
+  const lines=routes.map(r=>`<path d="${r.path}" stroke="${treeColor(r.type)}" stroke-width="2.8" fill="none"/>`).join('')+Tree44.labels(routes,projected.nodes,w,nodeHeight,tree44Label).map(l=>`<rect x="${l.x}" y="${l.y}" width="${l.w}" height="${l.h}" rx="5" fill="#132237" stroke="${treeColor(l.type)}"/><text x="${l.x+l.w/2}" y="${l.y+15}" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="${treeColor(l.type)}">${safeXml(l.text)}</text>`).join('');
   const nodes=state.characters.map(c=>{
     const p=positions[c.id];if(!p)return '';
     return `<g transform="translate(${p.x} ${p.y})"><rect width="180" height="96" rx="12" fill="#20364e" stroke="#7d9fc7" stroke-width="2"/><text x="14" y="35" fill="#f7faff" font-size="15" font-family="Arial,sans-serif" font-weight="bold">${safeXml(c.name.slice(0,65))}</text><text x="14" y="62" fill="#b8cee5" font-size="12" font-family="Arial,sans-serif">${safeXml((c.story?.role||'Character').slice(0,65))}</text></g>`;
