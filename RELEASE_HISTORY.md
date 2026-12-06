@@ -1,5 +1,15 @@
 # Release History — Character Bookshelf
 
+## v4.5 — Character Profile Expansion (QA candidate)
+
+- Add optional **Year born** and **Year died** to Basic Information for both existing and new profiles, directly below Full name and Age / ages. The fields are text, supporting approximate dates, BCE and fictional calendars. Blank means not specified; no inferred living status, age-at-death calculation, date validation or timeline events. Existing Age / Ages, development prompts, notes and relationships remain independent.
+- Character Tree displays the supplied lifespan in place of the Open profile caption (the name remains the profile button). A single supplied year reads Born or Died; neither supplied leaves the original caption. Long captions are shortened visually, with full text in the on-screen tooltip and full profile exports. Tree export includes lifespan when provided. Groups, workspace, positions and relationship routing are unchanged.
+- Search labels, reviewed JSON import fields, revision comparison and PDF/DOCX profile export field models include the two new properties (`basic.yearBorn`, `basic.yearDied`). Generic disk serialization, series copy and backup mechanisms remain unchanged. No schema bump or bulk migration. Legacy profiles are unchanged on open; only edits write fields.
+- Multi-window functionality remains a separate future release, as do additional profile improvements, terrain refinement and permanent branding.
+
+- 65/65 Node regression checks; 21/21 focused profile, 26/26 existing tree and 43/43 existing map Chromium harness checks. Real-device acceptance pending. Retain v4.4.
+
+
 ## v4.4 — Character Tree Expansion (QA candidate)
 
 - Shared parent drop targets, explicit family branches, collision-aware routing and labels. Collapsible named/color-coded groups, pan/zoom, fit, full-screen workspace, finder and minimap. Optional group metadata; original links intact.

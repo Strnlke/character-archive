@@ -1,6 +1,27 @@
-v4.4 isolated Chromium harness results
+=== Profile v4.5 ===
+PASS legacy profile opens with both years blank
+PASS opening legacy record does not change disk
+PASS new profiles have blank optional year fields
+PASS years persist via existing save path
+PASS age, legacy beliefs, notes and custom metadata remain intact
+PASS revision snapshot preserves original record
+PASS reopen displays both saved dates
+PASS search uses friendly year labels and existing field keys
+PASS profile PDF and DOCX export section model includes both years
+PASS actual DOCX export contains both years and original age
+PASS reviewed import accepts numeric and fictional years
+PASS missing imported years are not proposed for deletion
+PASS reviewed comparison retains existing year values
+PASS unknown, BCE, and fictional years have non-inferred lifespan labels
+PASS tree displays years on existing card
+PASS tree export includes lifespan
+PASS fictional year saves without coercion
+PASS Undo restores preceding date and preserves born year
+PASS clear death year saves blank, not alive or a guessed value
+PASS both year inputs remain visible on mobile viewport
+PASS no browser page errors
 
-Character Tree (26/26)
+=== Tree v4.4 regression ===
 PASS initial render of five cards and spouse drop target
 PASS drag onto partner midpoint prompts explicit confirmation
 PASS cancel leaves relationships and positions unchanged
@@ -26,9 +47,10 @@ PASS collapsed group moves every hidden member
 PASS drag empty workspace pans scroll position
 PASS dissolve removes container only
 PASS 500 character / 499 relationship DOM fixture
+Render-only fixture ms: 149
 PASS no browser page errors
 
-World Maps (43/43)
+=== World Maps v4.4 regression ===
 PASS startup / blank map
 PASS default returns to navigation
 PASS navigation does not place another object
@@ -71,6 +93,5 @@ PASS pointer cancellation leaves no object or preview
 PASS drag and click are single undoable actions
 PASS dragged geometry exports without temporary preview
 PASS render-only 1,080-object stress fixture
+Stress DOM construction ms (harness only): 17
 PASS no browser page errors
-
-Both harnesses: no reported browser page errors. Synthetic fixtures and simulated storage.

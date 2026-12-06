@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.4';
+const APP_VERSION = '4.5';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.5','Character Profile Expansion',['Optional Year born and Year died fields with freeform calendar support','Lifespan captions on Character Tree cards and integration with profile search, import, revision comparison and exports']],
   ['4.4','Character Tree Expansion',['Shared parent drop targets, family branches, collapsible named groups and navigable canvas','Point-draft Undo/Redo and locally bundled star favicon']],
   ['4.3.2','Shape Drag Placement Hotfix',['Click at preset dimensions or drag to size; Shift constrains proportions','Escape cancels; Repeat placement optional; no map schema changes']],
   ['4.3.1','Natural Geography & Placement',['New elevation-based irregular coastlines and unequal island clusters','Return to navigation after placement; optional repeat placement; existing map geometry unchanged']],
@@ -1459,7 +1460,7 @@ function blankCharacter(name) {
   const now = dateNow();
   return {
     schema: 1, id: randomId(), name, createdAt: now, updatedAt: now, portraitFile: null,
-    basic: { fullName: name, age: '', aliases: '', occupation: '', appearance: '', notes: '' },
+    basic: { fullName: name, age: '', yearBorn: '', yearDied: '', aliases: '', occupation: '', appearance: '', notes: '' },
     developmentPrompts: 2, tags: [],
     personality: { traits: '', fears: '', lie: '', truth: '', want: '', need: '', notes: '' },
     background: { history: '', experiences: '', formativeExperience: '', startingCircumstances: '', notes: '' },
@@ -1811,7 +1812,7 @@ async function chooseCharacter(id) {
   status('Saved to folder');
 }
 const sections = [
-  { key: 'basic', title: 'Basic Information', fields: [['fullName','Full name'],['age','Age / ages'],['aliases','Aliases & nicknames (comma-separated)',true],['occupation','Occupation'],['appearance','Physical appearance',true]] },
+  { key: 'basic', title: 'Basic Information', fields: [['fullName','Full name'],['age','Age / ages'],['yearBorn','Year born'],['yearDied','Year died'],['aliases','Aliases & nicknames (comma-separated)',true],['occupation','Occupation'],['appearance','Physical appearance',true]] },
   { key: 'personality', title: 'Personality', fields: [['traits','Personality traits',true],['fears','Fears',true],['beliefs','Beliefs',true],['motivations','Motivations',true]] },
   { key: 'background', title: 'Background', fields: [['history','Personal history',true],['experiences','Significant experiences',true]] },
   { key: 'relationships', title: 'Relationships', fields: [] },
@@ -1849,6 +1850,11 @@ function makeField(label, value, update, long = false, undoInfo = null) {
   });
   container.append(lab, input);
   return container;
+}
+// Optional display only: preserve raw writer-entered years; never infer age or living status.
+function characterLifespan(character){
+  const born=String(character.basic?.yearBorn??'').trim(), died=String(character.basic?.yearDied??'').trim();
+  return born&&died?born+' – '+died:born?'Born '+born:died?'Died '+died:'';
 }
 function formatMoment(value) {
   const d = value && new Date(value);
@@ -1921,7 +1927,12 @@ function renderEditor() {
           }
           queueSave();
         }, !!long, {character,section:section.key,key});
-        fieldRow.dataset.section=section.key;fieldRow.dataset.field=key;grid.append(fieldRow);
+        fieldRow.dataset.section=section.key;fieldRow.dataset.field=key;
+        if(section.key==='basic' && (key==='yearBorn'||key==='yearDied')) {
+          const input=fieldRow.querySelector('input');
+          input.placeholder=key==='yearBorn'?'e.g. 1954, c. 300 BCE':'Optional — leave blank if unknown';
+        }
+        grid.append(fieldRow);
       }
       body.append(grid);
     }
@@ -2615,7 +2626,7 @@ function renderTree(){
  const move=e=>{if(e.pointerId!==event.pointerId)return;const dx=(e.clientX-startX+v.scrollLeft-startScrollX)/tree44Zoom,dy=(e.clientY-startY+v.scrollTop-startScrollY)/tree44Zoom;moved ||= Math.hypot(e.clientX-startX,e.clientY-startY)>5;if(!moved)return;for(const id of ids)positions[id]={x:original[id].x+dx,y:original[id].y+dy};const maxX=Math.max(...ids.map(id=>positions[id].x+550)),maxY=Math.max(...ids.map(id=>positions[id].y+450));if(maxX>width||maxY>height){width=Math.max(width,maxX);height=Math.max(height,maxY);resize();}updateGraphics();highlight(e);};
  const finish=e=>{if(e.pointerId!==event.pointerId)return;handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',finish);handle.removeEventListener('pointercancel',finish);if(e.type==='pointercancel'||!moved){renderTree();return;}highlight(e);const j=pair,t=target;if(j||t){renderTree();if(j){void tree44Shared(character,j.parents);return;}const edge=edges.find(c=>c.key===Tree44.key(character.id,t.id));void(async()=>{const type=await askTreeDrop(character,t,edge);if(type===null)return;if(edge)await setTreeConnectionType(edge,type);else await addTreeConnections(character.id,[t.id],type);})();return;}
  for(const id of ids){const p=positions[id];state.treeMeta.positions[id]={x:p.x-tree44Origin.x,y:p.y-tree44Origin.y};}tree44RememberMeta(character?'Move character card':'Move character group',before);renderTree();};handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',finish);handle.addEventListener('pointercancel',finish);});}
- for(const c of state.characters){const p=scene.nodes[c.id];if(!p)continue;const card=el('div','treeNode');card.dataset.nodeId=c.id;card.style.left=p.x+'px';card.style.top=p.y+'px';const head=el('div','treeNodeHead'),role=el('span','treeNodeRole',c.story?.role||'Character'),drag=el('button','treeNodeHandle','⠿');drag.type='button';drag.title='Drag to reposition '+c.name;drag.setAttribute('aria-label',drag.title);head.append(role,drag);const open=el('button','treeNodeOpen',c.name);open.type='button';open.title=c.name;open.onclick=()=>void chooseCharacter(c.id);card.append(head,open,el('span','treeNodeCaption','Open profile ↗'));container.append(card);dragBind(drag,[c.id],c);}
+ for(const c of state.characters){const p=scene.nodes[c.id];if(!p)continue;const card=el('div','treeNode');card.dataset.nodeId=c.id;card.style.left=p.x+'px';card.style.top=p.y+'px';const head=el('div','treeNodeHead'),role=el('span','treeNodeRole',c.story?.role||'Character'),drag=el('button','treeNodeHandle','⠿');drag.type='button';drag.title='Drag to reposition '+c.name;drag.setAttribute('aria-label',drag.title);head.append(role,drag);const open=el('button','treeNodeOpen',c.name);open.type='button';open.title=c.name;open.onclick=()=>void chooseCharacter(c.id);const lifespan=characterLifespan(c),caption=el('span','treeNodeCaption'+(lifespan?' treeLifespan':''),lifespan||'Open profile ↗');if(lifespan)caption.title=lifespan;open.setAttribute('aria-label','Open profile: '+c.name);card.append(head,open,caption);container.append(card);dragBind(drag,[c.id],c);}
  for(const g of groups){if(g.collapsed){const p=scene.nodes['group:'+g.id],card=el('div','treeNode tree44GroupCard');card.dataset.nodeId='group:'+g.id;card.style.setProperty('--group-color',g.color);card.style.left=p.x+'px';card.style.top=p.y+'px';const head=el('div','treeNodeHead'),drag=el('button','treeNodeHandle','⠿');drag.type='button';drag.title='Move group';head.append(el('span','treeNodeRole',g.members.length+' characters'),drag);const open=el('button','treeNodeOpen',g.name);open.type='button';open.title=g.name;open.onclick=()=>tree44Toggle(g.id);card.append(head,open,el('span','treeNodeCaption','Expand group ↗'));container.append(card);dragBind(drag,g.members);}else{const box=scene.boxes.find(x=>x.id===g.id),frame=el('div','tree44GroupFrame');frame.dataset.groupId=g.id;frame.style.setProperty('--group-color',g.color);Object.assign(frame.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});const head=el('div','tree44GroupHead'),move=el('button','tree44GroupDrag','⠿');move.type='button';move.title='Move group';const collapse=el('button','',g.name+' ▾');collapse.type='button';collapse.title='Collapse '+g.name;collapse.onclick=()=>tree44Toggle(g.id);const edit=el('button','','Edit');edit.type='button';edit.onclick=()=>tree44OpenGroup(g);head.append(move,collapse,edit);frame.append(head);groupLayer.append(frame);dragBind(move,g.members);}}
  const finder=$('tree44Find');finder.replaceChildren(new Option('Find character…',''));for(const c of state.characters)finder.add(new Option(c.name,c.id));
   const list=$('treeConnectionList');list.replaceChildren();
@@ -2874,7 +2885,7 @@ function collectSearchableParts(profile,lookup){
           if(lookup.has(link.id))parts.push({label:'Related character',value:lookup.get(link.id),section:'relationships',key:'links',priority:2});
           if(link.notes)parts.push({label:'Relationship notes',value:link.notes,section:'relationships',key:'links',priority:3});
         }
-      }else if(typeof value==='string')parts.push({label:section.title+' / '+key,value,section:section.key,key,priority:key==='fullName'?0:section.key==='story'?2:3});
+      }else if(typeof value==='string')parts.push({label:section.title+' / '+(key==='yearBorn'?'Year born':key==='yearDied'?'Year died':key),value,section:section.key,key,priority:key==='fullName'?0:section.key==='story'?2:3});
     }
   }
   return parts;
@@ -3311,7 +3322,7 @@ function exportTreeSVG(){
   const lines=routes.map(r=>`<path d="${r.path}" stroke="${treeColor(r.type)}" stroke-width="2.8" fill="none"/>`).join('')+Tree44.labels(routes,projected.nodes,w,nodeHeight,tree44Label).map(l=>`<rect x="${l.x}" y="${l.y}" width="${l.w}" height="${l.h}" rx="5" fill="#132237" stroke="${treeColor(l.type)}"/><text x="${l.x+l.w/2}" y="${l.y+15}" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="${treeColor(l.type)}">${safeXml(l.text)}</text>`).join('');
   const nodes=state.characters.map(c=>{
     const p=positions[c.id];if(!p)return '';
-    return `<g transform="translate(${p.x} ${p.y})"><rect width="180" height="96" rx="12" fill="#20364e" stroke="#7d9fc7" stroke-width="2"/><text x="14" y="35" fill="#f7faff" font-size="15" font-family="Arial,sans-serif" font-weight="bold">${safeXml(c.name.slice(0,65))}</text><text x="14" y="62" fill="#b8cee5" font-size="12" font-family="Arial,sans-serif">${safeXml((c.story?.role||'Character').slice(0,65))}</text></g>`;
+    return `<g transform="translate(${p.x} ${p.y})"><rect width="180" height="96" rx="12" fill="#20364e" stroke="#7d9fc7" stroke-width="2"/><text x="14" y="35" fill="#f7faff" font-size="15" font-family="Arial,sans-serif" font-weight="bold">${safeXml(c.name.slice(0,65))}</text><text x="14" y="62" fill="#b8cee5" font-size="12" font-family="Arial,sans-serif">${safeXml((c.story?.role||'Character').slice(0,65))}</text>${characterLifespan(c)?`<text x="14" y="82" fill="#b8cee5" font-size="11" font-family="Arial,sans-serif"><title>${safeXml(characterLifespan(c))}</title>${safeXml(characterLifespan(c).length>22?characterLifespan(c).slice(0,21)+'…':characterLifespan(c))}</text>`:''}</g>`;
   }).join('');
   const legend=connections.length?
     `<line x1="22" x2="${w-22}" y1="${nodeHeight+8}" y2="${nodeHeight+8}" stroke="#547394" stroke-width="1"/><text x="24" y="${nodeHeight+33}" fill="#e3f0ff" font-family="Arial,sans-serif" font-size="17" font-weight="bold">Relationships</text>`+
@@ -3557,7 +3568,7 @@ async function exportDocx(scope) {
 let pendingImport = null;
 const IMPORT_MAX_BYTES = 1024 * 1024;
 const IMPORT_FIELDS = [
-  ['basic','Basic Information', [['fullName','Full name'],['age','Age / ages'],['aliases','Aliases & nicknames (comma-separated)',true],['occupation','Occupation'],['appearance','Physical appearance'],['notes','Additional notes']]],
+  ['basic','Basic Information', [['fullName','Full name'],['age','Age / ages'],['yearBorn','Year born'],['yearDied','Year died'],['aliases','Aliases & nicknames (comma-separated)',true],['occupation','Occupation'],['appearance','Physical appearance'],['notes','Additional notes']]],
   ['personality','Personality', [['traits','Personality traits'],['fears','Fears'],['beliefs','Beliefs'],['motivations','Motivations'],['lie','The Lie'],['truth','The Truth'],['want','The Want'],['need','The Need'],['notes','Additional notes']]],
   ['background','Background', [['history','Personal history'],['experiences','Significant experiences'],['formativeExperience','Formative experience'],['startingCircumstances','Starting circumstances'],['notes','Additional notes']]],
   ['relationships','Relationships', [['notes','Relationship notes']]],
@@ -3688,7 +3699,7 @@ function addImportFieldGrid(host,model,proposal,editable=true) {
       const row=el('div',editable?'importFieldPair':'importFieldSingle');
       const existing=el('label','importFieldCell');
       existing.append(el('span','importFieldName',label));
-      const input=el(key==='fullName'||key==='age'||key==='occupation'||key==='role'?'input':'textarea','importExistingInput');
+      const input=el(['fullName','age','yearBorn','yearDied','occupation','role'].includes(key)?'input':'textarea','importExistingInput');
       if (input.tagName==='TEXTAREA') input.rows=3;
       input.value=model[section]?.[key] ?? '';
       input.addEventListener('input',()=>{

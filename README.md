@@ -1,10 +1,17 @@
-# Character Bookshelf v4.4 — Character Tree Expansion
+# Character Bookshelf v4.5 — Character Profile Expansion
 
-**December 3, 2026 | QA candidate | Base: v4.3.2.**
+**December 6, 2026 | QA candidate | Base: v4.4.**
 
 ## Installation
 
-Back up the writer library (including tree metadata, maps and images), retain the full v4.3.2 ZIP, and test a disposable library first. Publish every application file, preserving relative paths, over application code, not writer data. Hard-refresh Edge/Chrome and confirm the v4.4 footer. Use a compatible served origin; double-clicking index.html is unsupported.
+Back up the writer library (including tree metadata, maps and images), retain the full v4.4 ZIP, and test a disposable library first. Publish every application file, preserving relative paths, over application code, not writer data. Hard-refresh Edge/Chrome and confirm the v4.5 footer. Use a compatible served origin; double-clicking index.html is unsupported.
+
+## Character Profile Expansion
+
+- Add optional **Year born** and **Year died** to Basic Information for both existing and new profiles, directly below Full name and Age / ages. The fields are text, supporting approximate dates, BCE and fictional calendars. Blank means not specified; no inferred living status, age-at-death calculation, date validation or timeline events. Existing Age / Ages, development prompts, notes and relationships remain independent.
+- Character Tree displays the supplied lifespan in place of the Open profile caption (the name remains the profile button). A single supplied year reads Born or Died; neither supplied leaves the original caption. Long captions are shortened visually, with full text in the on-screen tooltip and full profile exports. Tree export includes lifespan when provided. Groups, workspace, positions and relationship routing are unchanged.
+- Search labels, reviewed JSON import fields, revision comparison and PDF/DOCX profile export field models include the two new properties (`basic.yearBorn`, `basic.yearDied`). Generic disk serialization, series copy and backup mechanisms remain unchanged. No schema bump or bulk migration. Legacy profiles are unchanged on open; only edits write fields.
+- Multi-window functionality remains a separate future release, as do additional profile improvements, terrain refinement and permanent branding.
 
 ## Character Tree Expansion
 
@@ -36,6 +43,6 @@ While drawing point-to-point roads, custom boundaries or measurement routes, Und
 
 ## Compatibility and acceptance
 
-No automatic data migration, character-profile schema change or new map schema. The tree metadata gains optional `groups` and can save negative positions. Old releases do not understand groups or the expanded coordinate space; use a separate pre-v4.4 library backup with v4.3.2 for rollback. Never replace your only copy of new work. Existing map schema-2 files remain incompatible with v4.2.8 and earlier. Back up first, deploy the whole ZIP, hard-refresh, and confirm the v4.4 footer. Real USB, live deployment, integrated host workflows, full writer backup/restore, PDF print, mobile and standalone executable remain unverified. This is the web release, not an offline executable package.
+No automatic data migration or new schema version. The two character properties are additive. v4.4 does not display or compare the new fields; preserve a v4.5 library backup before rolling back, and do not assume complete backward compatibility. The tree metadata gains optional `groups` and can save negative positions. Old releases do not understand groups or the expanded coordinate space; use a separate pre-v4.4 library backup with v4.3.2 for rollback. Never replace your only copy of new work. Existing map schema-2 files remain incompatible with v4.2.8 and earlier. Back up first, deploy the whole ZIP, hard-refresh, and confirm the v4.5 footer. Real USB, live deployment, integrated host workflows, full writer backup/restore, PDF print, mobile and standalone executable remain unverified. This is the web release, not an offline executable package.
 
 See QA_REPORT.pdf and tests/QA_BROWSER_RESULTS.txt for measured coverage and limitations.

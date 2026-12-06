@@ -2,3 +2,6 @@
 .tree44Tools button{border:1px solid #35475d;border-radius:7px;background:#1a2839;color:#dbe6f5;padding:7px 9px;font-weight:600}.tree44Tools button:hover{background:#293b52}.tree44Tools select{padding:6px 8px}.tree44Workspace .treeNode{width:180px}.tree44GroupHead button{border:1px solid #465f78;background:#192d44;color:#dbe6f5;border-radius:6px}.tree44GroupHead button:hover{background:#293b52}.tree44Dialog .tree44Actions button{border:1px solid #35475d;border-radius:8px;padding:8px 12px}.tree44Dialog{max-height:90vh;overflow:auto}.tree44Dialog form{min-width:0}.tree44Dialog .tree44Members label{font-size:13px}.tree44Workspace .treeNodeOpen{min-height:24px}.tree44Full .tree44Mini{bottom:20px;right:20px}
 /* Group boundaries sit behind connections; labels stay readable over outlines. */
 #treeGroups{z-index:0}.tree44Workspace #treeLines{z-index:1}.tree44Workspace #treeNodes{z-index:2}
+
+/* v4.5: year captions stay inside the existing card geometry. */
+.treeLifespan{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
