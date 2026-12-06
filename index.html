@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1018">
   <title>Character Bookshelf</title>
-  <link rel="stylesheet" href="styles.css?v=4.2.3">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=4.5">
-  <link rel="stylesheet" href="tree-v44.css?v=4.5">
-  <script src="tree-v44.js?v=4.5" defer></script>
-  <script src="app.js?v=4.5" defer></script>
+  <link rel="stylesheet" href="styles.css?v=4.5.1">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=4.5.1">
+  <link rel="stylesheet" href="tree-v44.css?v=4.5.1">
+  <script src="tree-v44.js?v=4.5.1" defer></script>
+  <script src="app.js?v=4.5.1" defer></script>
   <script src="series-v41.js?v=4.2.3" defer></script>
   <script src="manuscript-v41.js?v=4.2.3" defer></script>
   <script src="features-v412.js?v=4.2.3" defer></script>
@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="bookshelf-v423.css?v=4.2.3">
   <link rel="stylesheet" href="bookshelf-v424.css?v=4.2.5">
   <link rel="stylesheet" href="writer-discovery-v426.css?v=4.2.6">
-  <script src="maps-host-v420.js?v=4.5" defer></script>
+  <script src="maps-host-v420.js?v=4.5.1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -405,15 +405,25 @@
   </dialog>
   <dialog id="recoveryDialog" class="backupDialog" aria-labelledby="recoveryHeading">
     <div class="dialogBody"><h2 id="recoveryHeading">Storage recovery</h2>
-      <p id="recoveryReason" class="errorText"></p>
-      <p class="helper">Emergency Save copies available files from this tab's memory into a NEW recovery folder. It does not overwrite or reconnect the original library. If a full snapshot is unavailable, only the current writer's recoverable files are copied. Imported manuscript copies and World Maps source images are never included in RAM recovery; re-import/re-link originals or use a regular writer ZIP backup.</p>
-      <p class="helper">Do not reload the browser until the recovery is saved somewhere safe. An incomplete recovery is not a backup.</p>
-      <p id="recoverySaveStatus" role="status" class="recoverySaveStatus"></p>
-      <div class="dialogActions recoveryActions">
-        <button id="downloadRecoveryReportBtn" type="button" class="quiet hidden">↓ Download recovery report</button>
-        <button id="closeRecoveryDialogBtn" type="button" class="quiet">Keep working</button>
-        <button id="saveRecoveryElsewhereBtn" type="button" class="primary">Save to another location</button><button id="openRecoveredLibraryBtn" type="button" class="quiet hidden">Open recovered copy</button>
+      <p id="recoveryReason"></p>
+      <div id="recoveryFolderHelp" class="recoveryHelp">
+        <p id="recoveryFolderRejected" class="hidden">Some folders, including Documents, may need a separate folder inside them.</p>
+        <p>If you already have a <strong>Character Bookshelf Back-up</strong> folder on a working drive, choose it again. Previous recoveries will not be overwritten.</p>
+        <p>Otherwise, choose a place such as Documents and:</p>
+        <ol><li>Click <strong>New folder</strong>.</li><li>Give it this name:</li></ol>
+        <div class="recoveryNameRow"><input id="recoveryFolderName" aria-label="Suggested folder name" value="Character Bookshelf Back-up" readonly><button id="copyRecoveryFolderBtn" class="quiet" type="button">Copy</button></div>
+        <span id="recoveryCopyFeedback" class="helper" role="status"></span>
+        <p>3. Open your new folder and click <strong>Select Folder</strong>.</p>
       </div>
+      <p id="recoverySaveStatus" role="status" class="recoverySaveStatus"></p>
+      <p class="helper"><strong>Keep Character Bookshelf open until recovery is complete.</strong> Only work available in this tab can be recovered. Imported manuscript copies and map source images are not included; some other files may be missing.</p>
+      <div class="dialogActions recoveryActions">
+        <button id="saveRecoveryElsewhereBtn" type="button" class="primary">Choose new location</button>
+        <button id="openRecoveredLibraryBtn" type="button" class="primary hidden">Continue working</button>
+        <button id="retryRecoveryOriginalBtn" type="button" class="quiet">Try original location again</button>
+        <button id="closeRecoveryDialogBtn" type="button" class="quiet">Close for now</button>
+      </div>
+      <details class="recoveryOtherOptions"><summary>Other recovery options</summary><p class="helper">If you cannot choose a folder, download a ZIP instead. You will need to extract it before opening the recovered library.</p><button id="downloadRecoveryZipBtn" type="button" class="quiet">Download emergency ZIP</button> <button id="downloadRecoveryReportBtn" type="button" class="quiet hidden">Download recovery report</button><p id="recoveryTechnical" class="helper"></p></details>
     </div>
   </dialog>
   <dialog id="backupDialog" class="backupDialog" aria-labelledby="backupDialogTitle"><div class="dialogBody"><h2 id="backupDialogTitle">Backup &amp; restore</h2><p class="helper">Writer ZIPs include all books, character JSON, pictures, timelines, trees, and revision files. They stay on your computer.</p><div class="backupActions"><button id="exportWriterZipBtn" class="primary" type="button">↓ Export selected writer ZIP</button><button id="restoreWriterZipBtn" class="quiet" type="button">↑ Restore writer from ZIP</button><button id="copyLibraryFolderBtn" class="quiet" type="button">▣ Copy full library to another folder (legacy backup)</button></div><p id="backupDialogStatus" class="helper" role="status"></p><div class="dialogActions"><button id="closeBackupBtn" class="quiet" type="button">Close</button></div></div></dialog>
@@ -422,11 +432,11 @@
   <dialog id="revisionHistoryDialog" class="revisionHistoryDialog" aria-labelledby="revisionHistoryHeading"><div class="dialogBody"><h2 id="revisionHistoryHeading">Character Revision History</h2><p class="helper">Saved snapshots from earlier editing sessions. Restoring a revision first backs up your current profile.</p><div id="revisionHistoryList" class="revisionHistoryList"></div><div class="dialogActions"><button id="closeRevisionsBtn" type="button" class="quiet">Close</button></div></div></dialog>
   <footer class="appFooter" id="appFooter">
     <div class="footerBrand"><span class="footerSymbol" aria-hidden="true">✦</span> Character Bookshelf</div>
-    <div class="footerLinks"><button id="footerStorageBtn" type="button" class="footerLink">Storage status</button><button id="releaseNotesBtn" type="button" class="footerLink">Release notes</button><button id="footerTutorialBtn" type="button" class="footerLink">Tutorial</button><span id="footerVersion" class="footerVersion">v4.5</span></div>
+    <div class="footerLinks"><button id="footerStorageBtn" type="button" class="footerLink">Storage status</button><button id="releaseNotesBtn" type="button" class="footerLink">Release notes</button><button id="footerTutorialBtn" type="button" class="footerLink">Tutorial</button><span id="footerVersion" class="footerVersion">v4.5.1</span></div>
   </footer>
   <dialog id="tutorialDialog" class="tutorialDialog" aria-labelledby="tutorialDialogTitle">
     <div class="tutorialDialogBar"><strong id="tutorialDialogTitle">Getting Started · Character Bookshelf</strong><div><button id="tutorialPopBtn" type="button" class="quiet">↗ Pop out</button><button id="tutorialCloseBtn" type="button" class="primary">Close</button></div></div>
-    <iframe id="tutorialFrame" title="Character Bookshelf illustrated tutorial" loading="lazy" src="tutorial.html?v=4.5"></iframe>
+    <iframe id="tutorialFrame" title="Character Bookshelf illustrated tutorial" loading="lazy" src="tutorial.html?v=4.5.1"></iframe>
   </dialog>
   <dialog id="releaseHistoryDialog" class="releaseHistoryDialog" aria-labelledby="releaseHistoryTitle"><div class="dialogBody"><div class="releaseHistoryHeading"><div><p class="pageKicker">APPLICATION HISTORY</p><h2 id="releaseHistoryTitle">Release notes</h2></div><button id="closeReleaseHistoryBtn" type="button" class="quiet">Close</button></div><p class="helper">The evolution of Character Bookshelf, beginning with its first working USB release.</p><div id="releaseHistoryList" class="releaseHistoryList"></div></div></dialog>
   <!-- Dedicated in-app page: not a dialog. The writer's authorized directory handle remains in the parent tab. -->

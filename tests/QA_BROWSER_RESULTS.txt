@@ -1,4 +1,35 @@
-=== Profile v4.5 ===
+=== Recovery ===
+PASS initial dialog suggests reusable folder
+PASS copy button present and explicit keep-open warning
+PASS failed retry leaves memory intact
+PASS cancel preserves original and pending work
+PASS protected folder refusal shows plain-language retry
+PASS folder picker uses read/write and Documents starting location
+PASS original folder rejected without writes
+PASS original subfolder rejected without writes
+PASS permission denial does not discard work
+PASS failed copy retains memory and prevents continue
+PASS readback mismatch prevents continue
+PASS successful direct recovery enables continue
+PASS unsaved character text preserved
+PASS pending writes included in output
+PASS prior attempts left untouched and separate dated folder created
+PASS repeated recovery creates separate copy
+PASS earlier recovery still has original recovered bytes
+PASS reopen verification failure retains original RAM
+PASS fallback ZIP contains pending and unsaved work
+PASS ZIP is stored without compression
+PASS ZIP request does not claim saved or switch location
+PASS continue connects recovered folder
+PASS recovered profile reopens with unsaved edits
+PASS same backup parent works after switching libraries
+PASS partial snapshot clearly labelled
+PASS second incident new edits saved in separate copy
+PASS partial recovery can be deliberately reopened
+PASS no browser page errors
+
+
+=== Profile ===
 PASS legacy profile opens with both years blank
 PASS opening legacy record does not change disk
 PASS new profiles have blank optional year fields
@@ -21,7 +52,8 @@ PASS clear death year saves blank, not alive or a guessed value
 PASS both year inputs remain visible on mobile viewport
 PASS no browser page errors
 
-=== Tree v4.4 regression ===
+
+=== Tree ===
 PASS initial render of five cards and spouse drop target
 PASS drag onto partner midpoint prompts explicit confirmation
 PASS cancel leaves relationships and positions unchanged
@@ -47,10 +79,11 @@ PASS collapsed group moves every hidden member
 PASS drag empty workspace pans scroll position
 PASS dissolve removes container only
 PASS 500 character / 499 relationship DOM fixture
-Render-only fixture ms: 149
+Render-only fixture ms: 169
 PASS no browser page errors
 
-=== World Maps v4.4 regression ===
+
+=== Maps ===
 PASS startup / blank map
 PASS default returns to navigation
 PASS navigation does not place another object
@@ -93,5 +126,5 @@ PASS pointer cancellation leaves no object or preview
 PASS drag and click are single undoable actions
 PASS dragged geometry exports without temporary preview
 PASS render-only 1,080-object stress fixture
-Stress DOM construction ms (harness only): 17
+Stress DOM construction ms (harness only): 15
 PASS no browser page errors

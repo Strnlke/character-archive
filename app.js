@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.5';
+const APP_VERSION = '4.5.1';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.5.1','Emergency Recovery Hotfix',['Clear folder recovery instructions with a reusable Character Bookshelf Back-up folder','Verified direct copies in separate dated folders; optional emergency ZIP download','Cancelled or failed recovery attempts keep available work in memory']],
   ['4.5','Character Profile Expansion',['Optional Year born and Year died fields with freeform calendar support','Lifespan captions on Character Tree cards and integration with profile search, import, revision comparison and exports']],
   ['4.4','Character Tree Expansion',['Shared parent drop targets, family branches, collapsible named groups and navigable canvas','Point-draft Undo/Redo and locally bundled star favicon']],
   ['4.3.2','Shape Drag Placement Hotfix',['Click at preset dimensions or drag to size; Shift constrains proportions','Escape cancels; Repeat placement optional; no map schema changes']],
@@ -232,7 +233,7 @@ async function captureRecoverySnapshot() {
     renderStorageStatus();
   }
 }
-function beginVolatileRecovery() {
+function beginVolatileRecovery(seed=null) {
   memoryRecovery.scanId++;
   memoryRecovery.files.clear();memoryRecovery.pending.clear();memoryRecovery.versions.clear();
   memoryRecovery.handles=new WeakMap();memoryRecovery.bytes=0;
@@ -240,7 +241,16 @@ function beginVolatileRecovery() {
   memoryRecovery.partialReason='Loading library into RAM';
   memoryRecovery.lastVerified=null;memoryRecovery.lastFailure=null;
   memoryRecovery.disconnected=false;memoryRecovery.active=true;
-  void captureRecoverySnapshot();
+  // On a verified recovery switch, keep the recovered bytes in RAM rather
+  // than discarding them while a second drive is being read. Normal library
+  // selection still scans from scratch.
+  if(seed){
+    memoryRecovery.files=new Map(seed.files);
+    memoryRecovery.bytes=[...seed.files.values()].reduce((total,bytes)=>total+bytes.byteLength,0);
+    memoryRecovery.complete=seed.full;
+    memoryRecovery.partialReason=seed.reason||'Recovered reference data';
+    renderStorageStatus();
+  }else void captureRecoverySnapshot();
 }
 async function rememberRead(handle,bytes) {
   if(!memoryRecovery.active || !state.root)return;
@@ -304,91 +314,194 @@ function memorySnapshotForRecovery() {
   files.set('character-archive-manifest.json',encoder.encode(JSON.stringify(manifest,null,2)+'\n'));
   return {files,full,retained,originalWriters:state.manifest?.writers?.length||0,pending:memoryRecovery.pending.size,reason:memoryRecovery.partialReason};
 }
+// v4.5.1: keep the recovery destination independent of the failed library.
+let recoveryBusy=false;
+const RECOVERY_FOLDER_SUGGESTION='Character Bookshelf Back-up';
+function recoveryControls(busy){
+  recoveryBusy=busy;
+  for(const id of ['saveRecoveryElsewhereBtn','closeRecoveryDialogBtn','retryRecoveryOriginalBtn','downloadRecoveryZipBtn','openRecoveredLibraryBtn'])$(id).disabled=busy;
+}
 function recoveryOffer(message='The original storage location could not be accessed.') {
-  $('recoveryReason').textContent=message+' The tab can save the information currently in memory to a different folder. Do not reload or close the page yet.';
-  $('recoverySaveStatus').textContent='No files have been copied to a new location.';
+  if(recoveryBusy)return;
+  $('recoveryHeading').textContent='Storage recovery';
+  $('recoveryReason').textContent='Character Bookshelf could not access or safely save to your original location. You can save your available work somewhere else.';
+  $('recoveryTechnical').textContent=message;
+  $('recoverySaveStatus').textContent='No recovery copy saved yet. Keep Character Bookshelf open.';
+  $('recoveryFolderHelp').classList.remove('hidden');
+  $('retryRecoveryOriginalBtn').classList.remove('hidden');
+  $('recoveryFolderRejected').classList.add('hidden');
+  $('saveRecoveryElsewhereBtn').classList.remove('hidden');
+  $('saveRecoveryElsewhereBtn').textContent='Choose new location';
   $('openRecoveredLibraryBtn').classList.add('hidden');
+  $('downloadRecoveryReportBtn').classList.add('hidden');
+  memoryRecovery.lastRecoveryHandle=null;memoryRecovery.lastReport=null;
   if(!$('recoveryDialog').open)$('recoveryDialog').showModal();
 }
 function downloadRecoveryReport() {
   if(!memoryRecovery.lastReport)return;
   downloadBlob(new Blob([JSON.stringify(memoryRecovery.lastReport,null,2)+'\n'],{type:'application/json'}),'Character-Bookshelf-Recovery-Report.json');
 }
+async function copyRecoveryFolderName(){
+  try{await navigator.clipboard.writeText(RECOVERY_FOLDER_SUGGESTION);$('recoveryCopyFeedback').textContent='Copied.';}
+  catch{$('recoveryFolderName').focus();$('recoveryFolderName').select();$('recoveryCopyFeedback').textContent='Select and copy the name above.';}
+}
+// Wait only for existing writes, not new writes to the damaged drive. The
+// modal prevents editing during the copy; pending editor state is captured.
+async function settleRecoveryWrites(){
+  clearTimeout(state.saveTimer);state.saveTimer=null;
+  clearTimeout(state.treeTimer);state.treeTimer=null;
+  await Promise.allSettled([state.saving,state.treeSaving].filter(Boolean));
+}
+async function newRecoveryFolder(target){
+  const stamp=new Date().toISOString().replace('T',' ').replace(/[:.]/g,'-').replace('Z',' UTC');
+  // A random suffix also protects same-millisecond attempts in different tabs.
+  for(let attempt=0;attempt<20;attempt++){
+    const suffix=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');
+    const name='Character Bookshelf Recovery '+stamp+' '+suffix;
+    let exists=false;
+    for await(const [entry] of target.entries()){if(entry.toLowerCase()===name.toLowerCase()){exists=true;break;}}
+    if(!exists)return await target.getDirectoryHandle(name,{create:true});
+  }
+  throw Error('Could not find an unused recovery folder name.');
+}
+async function verifyRecoveryWrite(handle,bytes){
+  // Do not use writeHandle here: that function updates the original library's
+  // pending writes, last verified save and connection state.
+  const stream=await handle.createWritable();
+  try{await stream.write(bytes);await stream.close();}
+  catch(error){try{await stream.abort();}catch{}throw error;}
+  const actual=new Uint8Array(await (await handle.getFile()).arrayBuffer());
+  if(!sameBytes(actual,bytes))throw Error('The saved file did not pass verification.');
+}
+function recoveryReport(recovery,folder,copied,errors){
+  return {type:'character-bookshelf-recovery-report',createdAt:dateNow(),folder,
+    completeLibrary:errors.length===0&&recovery.full,writersIncluded:recovery.retained.map(w=>w.name),
+    originalWriterCount:recovery.originalWriters,filesExpected:recovery.files.size,filesWritten:copied,
+    pendingEditsIncluded:recovery.pending,reason:recovery.reason||null,
+    excludedReferences:'Imported manuscript copies and World Maps source images are not included.',errors};
+}
 async function emergencySaveElsewhere() {
-  const button=$('saveRecoveryElsewhereBtn');button.disabled=true;
-  memoryRecovery.lastReport=null;memoryRecovery.lastRecoveryHandle=null;
-  $('downloadRecoveryReportBtn').classList.add('hidden');$('openRecoveredLibraryBtn').classList.add('hidden');
-  let targetName=null,copied=0,failed=[];
+  if(recoveryBusy)return;
+  recoveryControls(true);
+  $('recoveryFolderRejected').classList.add('hidden');
+  let target=null,output=null,recovery=null,copied=0,path='',phase='picker';
   try {
     if(typeof window.showDirectoryPicker!=='function')throw Error('Folder selection is unavailable in this browser.');
-    const recovery=memorySnapshotForRecovery();
-    const target=await window.showDirectoryPicker({mode:'readwrite'});
+    // Picker must be invoked directly from the user gesture, before async work.
+    target=await window.showDirectoryPicker({mode:'readwrite',id:'cb-emergency-recovery',startIn:'documents'});
     if(typeof target.queryPermission==='function'&&await target.queryPermission({mode:'readwrite'})!=='granted'){
-      if(await target.requestPermission({mode:'readwrite'})!=='granted')throw Error('Write access was denied.');
+      if(await target.requestPermission({mode:'readwrite'})!=='granted')throw new DOMException('Write access was denied.','NotAllowedError');
     }
-    // A failed/removable USB handle can throw even on equality checks. Never
-    // require successful access to the missing drive to save to a NEW target.
+    phase='copy';
+    await settleRecoveryWrites();
+    recovery=memorySnapshotForRecovery();
+    // A failing original drive may throw on equality or ancestry checks.
     try{
       if(state.root && typeof state.root.isSameEntry==='function' && await state.root.isSameEntry(target))
-        throw Error('Select a different destination from the original library.');
+        throw Error('Choose a folder outside your original library.');
       if(state.root && typeof state.root.resolve==='function' && await state.root.resolve(target)!==null)
-        throw Error('The recovery location must not be inside the original library.');
-    }catch(error){
-      if(!['NotFoundError','NotReadableError','NotAllowedError'].includes(error.name))throw error;
-    }
-    const base='Character Bookshelf Recovery '+dateNow().replace(/[:.]/g,'-');
-    let name=base,idx=2;
-    while(true){try{await target.getDirectoryHandle(name);name=base+'-'+idx++;}
-      catch(error){if(error.name==='NotFoundError')break;throw error;}}
-    const output=await target.getDirectoryHandle(name,{create:true});targetName=name;
-    // Empty writer folders are part of a complete library too.
+        throw Error('Choose a folder outside your original library.');
+    }catch(error){if(!['NotFoundError','NotReadableError','NotAllowedError'].includes(error.name))throw error;}
+    output=await newRecoveryFolder(target);
     for(const writer of recovery.retained)await output.getDirectoryHandle(writer.folder,{create:true});
-    $('recoverySaveStatus').textContent='Copying '+recovery.files.size+' recoverable files…';
-    for(const [path,bytes] of recovery.files){
-      try{
-        const segments=path.split('/'),filename=segments.pop();let dir=output;
-        for(const segment of segments)dir=await dir.getDirectoryHandle(segment,{create:true});
-        const handle=await dir.getFileHandle(filename,{create:true});
-        await writeHandle(handle,bytes);copied++;
-      }catch(e){failed.push({path,error:e.message});break;}
+    // Manifest last: incomplete attempts should not look like usable libraries.
+    const entries=[...recovery.files].sort(([a],[b])=>Number(a==='character-archive-manifest.json')-Number(b==='character-archive-manifest.json'));
+    for(const [key,bytes] of entries){
+      path=key;
+      const segments=key.split('/'),filename=segments.pop();let dir=output;
+      if([...segments,filename].some(x=>!x||x==='.'||x==='..'||x.includes('\\')))throw Error('Invalid recovery file name.');
+      for(const segment of segments)dir=await dir.getDirectoryHandle(segment,{create:true});
+      const handle=await dir.getFileHandle(filename,{create:true});
+      $('recoverySaveStatus').textContent='Saving and checking your work… '+copied+' of '+recovery.files.size+' files.';
+      await verifyRecoveryWrite(handle,bytes);copied++;
     }
-    const success=failed.length===0;
-    const report={type:'character-bookshelf-recovery-report',createdAt:dateNow(),folder:targetName,
-      completeLibrary:success&&recovery.full, writersIncluded:recovery.retained.map(w=>w.name),
-      originalWriterCount:recovery.originalWriters,filesExpected:recovery.files.size,filesWritten:copied,
-      pendingEditsIncluded:recovery.pending,reason:recovery.reason||null,errors:failed};
-    memoryRecovery.lastReport=report;
-    memoryRecovery.lastRecoveryFolder=targetName;
-    $('downloadRecoveryReportBtn').classList.remove('hidden');
-    if(!success)throw Error('Only '+copied+' files copied. See the recovery report; the destination may be incomplete.');
+    memoryRecovery.lastReport=recoveryReport(recovery,output.name,copied,[]);
+    memoryRecovery.lastRecoveryFolder=output.name;
     memoryRecovery.lastRecoveryHandle=output;
+    $('downloadRecoveryReportBtn').classList.remove('hidden');
     $('openRecoveredLibraryBtn').classList.remove('hidden');
-    $('recoverySaveStatus').textContent='Recovery saved in '+targetName+': '+copied+' files; '+recovery.retained.length+' writer(s). '+(recovery.full?'Full snapshot':'PARTIAL RECOVERY — other data may be missing')+'. Save the report and inspect the files before relying on them.';
-    toast('Recovery copy saved. It was not switched into the live application.');
+    $('saveRecoveryElsewhereBtn').classList.add('hidden');
+    $('recoveryFolderHelp').classList.add('hidden');
+    $('retryRecoveryOriginalBtn').classList.add('hidden');
+    $('recoveryHeading').textContent=recovery.full?'Recovery saved':'Partial recovery saved';
+    $('recoveryReason').textContent=recovery.full?'Your available library has been saved and checked.':'Your available files for the current writer have been saved and checked. Some other files or writers may be missing.';
+    $('recoverySaveStatus').textContent='Saved to '+target.name+' / '+output.name+' ('+copied+' files checked). Select Continue working to open this copy.';
   }catch(error){
-    if(error.name!=='AbortError'){
-      $('recoverySaveStatus').textContent='Recovery was not completed: '+error.message;
-      toast('Emergency save: '+error.message,true);
+    memoryRecovery.lastRecoveryHandle=null;
+    $('openRecoveredLibraryBtn').classList.add('hidden');
+    $('retryRecoveryOriginalBtn').classList.remove('hidden');
+    if(phase==='picker'){
+      $('recoveryHeading').textContent='Choose another folder';
+      $('recoveryReason').textContent='No folder was selected or your browser could not open it. Your available work is still being held.';
+      $('recoveryFolderRejected').classList.remove('hidden');
+      $('saveRecoveryElsewhereBtn').textContent='Choose another folder';
+      $('recoverySaveStatus').textContent='Nothing was saved. You can try again.';
+    }else{
+      $('recoveryHeading').textContent='Recovery not finished';
+      $('recoveryReason').textContent='We could not finish saving and checking your recovery. Your available work is still being held. Try another folder on a working drive.';
+      $('recoverySaveStatus').textContent=(output?'An unfinished copy remains in '+output.name+'. Do not use it. ':'')+'Your work has not been switched to a new location.';
+      if(recovery){memoryRecovery.lastReport=recoveryReport(recovery,output?.name||null,copied,[{path,error:error.message}]);$('downloadRecoveryReportBtn').classList.remove('hidden');}
     }
-  }finally{button.disabled=false;renderStorageStatus();}
+    $('recoveryTechnical').textContent=String(error?.message||error);
+  }finally{recoveryControls(false);renderStorageStatus();}
+}
+async function emergencyDownloadRecoveryZip(){
+  if(recoveryBusy)return;recoveryControls(true);
+  try{
+    await settleRecoveryWrites();const recovery=memorySnapshotForRecovery();
+    const report=recoveryReport(recovery,null,0,[]);report.filesWritten=null;report.completeLibrary=false;report.delivery='ZIP download requested; not verified on disk';
+    const entries=[...recovery.files];
+    for(const writer of recovery.retained)entries.push([writer.folder+'/',new Uint8Array()]);
+    entries.push(['Character-Bookshelf-Recovery-Report.json',JSON.stringify(report,null,2)]);
+    if(entries.length>65535)throw Error('Too many files for emergency ZIP.');
+    downloadBlob(new Blob([zipBytes(entries)],{type:'application/zip'}),'Character-Bookshelf-Recovery-'+dateNow().replace(/[:.]/g,'-')+'.zip');
+    $('recoverySaveStatus').textContent='Download requested. Check that the ZIP is saved on a working drive before closing this page. Extract it to a folder before opening the library. Your available work is still being held.';
+  }catch(error){$('recoverySaveStatus').textContent='Could not prepare the download. Your available work is still being held.';$('recoveryTechnical').textContent=error.message;}
+  finally{recoveryControls(false);}
+}
+async function retryRecoveryOriginal(){
+  if(recoveryBusy)return;recoveryControls(true);
+  try{
+    if(await refreshCurrentView()){$('recoveryDialog').close();return;}
+    $('recoverySaveStatus').textContent='The original location still cannot be used safely. Choose another folder to save your work.';
+  }finally{recoveryControls(false);}
 }
 async function openRecoveredLibrary() {
-  const root=memoryRecovery.lastRecoveryHandle;if(!root)return;
-  const writerId=state.writer?.id;
+  const root=memoryRecovery.lastRecoveryHandle;if(!root||recoveryBusy)return;
+  recoveryControls(true);
+  const writerId=state.writer?.id,novelId=state.novel?.id,characterId=state.active?.id,view=pageType();
   try {
-    const manifest=await readJSON(await root.getFileHandle('character-archive-manifest.json'));
+    // Read without rememberRead so preflight cannot modify original RAM data.
+    const manifest=JSON.parse(await (await (await root.getFileHandle('character-archive-manifest.json')).getFile()).text());
     validateManifest(manifest);
-    // This is a deliberate switch, NOT a retry against the missing original.
+    for(const writer of manifest.writers)await root.getDirectoryHandle(writer.folder);
+    // Recheck every expected file before releasing the original RAM snapshot.
+    const snapshot=memorySnapshotForRecovery();
+    for(const [path,bytes] of snapshot.files){const parts=path.split('/');let dir=root;for(const segment of parts.slice(0,-1))dir=await dir.getDirectoryHandle(segment);const actual=new Uint8Array(await (await (await dir.getFileHandle(parts.at(-1))).getFile()).arrayBuffer());if(!sameBytes(actual,bytes))throw Error('Recovery copy no longer matches the available work. Save a new recovery copy.');}
     clearRootState();
     state.root=root;state.selectedLocation=root;state.manifest=manifest;
-    beginVolatileRecovery();
+    beginVolatileRecovery(snapshot);
     $('folderName').textContent=root.name+' (recovered copy)';
     $('retrySaveBtn').classList.add('hidden');$('downloadUnsavedBtn').classList.add('hidden');
     renderWriterCards();setStage('writer');
     $('recoveryDialog').close();
-    if(writerId&&manifest.writers.some(w=>w.id===writerId))await chooseWriter(writerId);
-    toast('Recovered library opened. This is a separate copy; your original USB files were not changed.');
-  }catch(error){toast('Could not open recovery copy: '+error.message,true);}
+    if(writerId&&manifest.writers.some(w=>w.id===writerId)){
+      await chooseWriter(writerId);
+      if(novelId&&state.novels.some(n=>n.id===novelId)&&!['bookshelf','search','series','writers'].includes(view)){
+        await chooseNovel(novelId);
+        if(view==='editor'&&characterId&&state.characters.some(c=>c.id===characterId))await chooseCharacter(characterId);
+        else if(view==='tree')await showTree();else if(view==='timeline')await showTimeline();else if(view==='manuscript')await showManuscript();
+      }
+    }
+    toast('Recovered library opened. Your original storage was not changed.');
+  }catch(error){
+    $('recoverySaveStatus').textContent='We could not open the recovered copy. Please save another recovery copy.';
+    $('openRecoveredLibraryBtn').classList.add('hidden');
+    $('retryRecoveryOriginalBtn').classList.remove('hidden');
+    $('recoveryTechnical').textContent=error.message;
+    $('saveRecoveryElsewhereBtn').classList.remove('hidden');$('saveRecoveryElsewhereBtn').textContent='Choose another folder';$('recoveryFolderHelp').classList.remove('hidden');
+    toast('Could not open recovery copy: '+error.message,true);
+  }finally{recoveryControls(false);}
 }
 const BACKUP_REMINDER_KEY='character-bookshelf-backup-reminder-v39';
 const reminderShown=new Set();
@@ -563,10 +676,12 @@ async function refreshCurrentView() {
     void captureRecoverySnapshot(); // reconcile other writers/files when possible
     status('Current view refreshed from USB');
     toast('Current view refreshed from USB. Undo for reloaded files was cleared.');
+    return true;
   } catch (error) {
     storageFailed(error);
     toast('Could not refresh this view: ' + error.message,true);
     recoveryOffer('Refresh could not access or safely update the original storage: '+error.message);
+    return false;
   } finally { memoryRecovery.refreshing=false;refreshBtn.disabled = false; }
 }
 function rememberFieldUndo(character,section,key,original,group,label) {
@@ -3930,7 +4045,11 @@ function init() {
   $('closeStorageStatusBtn').onclick=()=>$('storageStatusDialog').close();
   $('backupReminderDays').onchange=event=>{setBackupReminderDays(Number(event.target.value));renderReminderSettings();};
   $('saveRecoveryElsewhereBtn').onclick=()=>void emergencySaveElsewhere();
-  $('closeRecoveryDialogBtn').onclick=()=>$('recoveryDialog').close();
+  $('closeRecoveryDialogBtn').onclick=()=>{if(!recoveryBusy)$('recoveryDialog').close();};
+  $('recoveryDialog').addEventListener('cancel',e=>{if(recoveryBusy)e.preventDefault();});
+  $('copyRecoveryFolderBtn').onclick=()=>void copyRecoveryFolderName();
+  $('retryRecoveryOriginalBtn').onclick=()=>void retryRecoveryOriginal();
+  $('downloadRecoveryZipBtn').onclick=()=>void emergencyDownloadRecoveryZip();
   $('downloadRecoveryReportBtn').onclick=downloadRecoveryReport;
   $('openRecoveredLibraryBtn').onclick=()=>void openRecoveredLibrary();
   const switchWriter = async () => {
@@ -3992,7 +4111,7 @@ function init() {
   $('exportPdfNovelBtn').onclick = () => void exportPdf('novel');
   $('exportDocxNovelBtn').onclick = () => void exportDocx('novel');
   window.addEventListener('beforeunload', event => {
-    if (memoryRecovery.pending.size || memoryRecovery.lastFailure || hasUnsaved() || !!state.saving || treeUnsaved() || !!state.treeSaving || !!pendingImport || !!pendingWriterRestore || writerFolderBusy) { event.preventDefault(); event.returnValue = ''; }
+    if (recoveryBusy || memoryRecovery.pending.size || memoryRecovery.lastFailure || hasUnsaved() || !!state.saving || treeUnsaved() || !!state.treeSaving || !!pendingImport || !!pendingWriterRestore || writerFolderBusy) { event.preventDefault(); event.returnValue = ''; }
   });
   setStage('folder');
 }
