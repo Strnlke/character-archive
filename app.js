@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.5.1';
+const APP_VERSION = '4.5.2';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.5.2','Timeline Workspace Expansion',['Standard Timeline remains default; optional graph and hourly views','Shared day timeline, optional expandable character lanes, times, durations, colors and SVG export','Existing Character Creator timeline interface and storage recovery unchanged']],
   ['4.5.1','Emergency Recovery Hotfix',['Clear folder recovery instructions with a reusable Character Bookshelf Back-up folder','Verified direct copies in separate dated folders; optional emergency ZIP download','Cancelled or failed recovery attempts keep available work in memory']],
   ['4.5','Character Profile Expansion',['Optional Year born and Year died fields with freeform calendar support','Lifespan captions on Character Tree cards and integration with profile search, import, revision comparison and exports']],
   ['4.4','Character Tree Expansion',['Shared parent drop targets, family branches, collapsible named groups and navigable canvas','Point-draft Undo/Redo and locally bundled star favicon']],
@@ -1623,6 +1624,7 @@ function renderCharacterList() {
   $('newCharacterBtn').disabled = !state.novel;
 }
 function hideMainViews() {
+  tlExitFull();
   if(!$('manuscriptView').classList.contains('hidden'))releaseManuscriptResources();
   hideBookshelfTooltip();
   for (const id of ['bookshelfView', 'novelNotesView', 'seriesView', 'novelView', 'treeView', 'timelineView', 'librarySearchView', 'manuscriptView', 'emptyView', 'editor']) $(id).classList.add('hidden');
@@ -2788,21 +2790,72 @@ async function resetTreeLayout() {
   rememberUndo('Reset tree layout',async()=>{state.treeMeta.positions=structuredClone(before);queueTreeSave();if(!(await flushTree()))return false;if(!$('treeView').classList.contains('hidden'))renderTree();return true;});
 }
 
+/* v4.5.2: optional timeline projections. All mutations use writeTimeline/putJSON. */
+const TL_COLORS={default:'#658dbb',blue:'#658dbb',green:'#5c9b82',purple:'#a58acb',amber:'#c8a260',rose:'#cf8b9a',teal:'#62aab3'};
+const tlView={mode:'standard',spacing:'chronological',dayType:'story',storyDay:1,date:'',interval:60,zoom:1,lanesOpen:false,lanes:new Set(),unplacedOpen:false,svg:null,scrollReset:true};
+const tlMin=(v)=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?Number(v.slice(0,2))*60+Number(v.slice(3)):null;
+function tlDateValid(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v)||v.startsWith('0000'))return false;const d=new Date(v+'T00:00:00Z');return !Number.isNaN(d.valueOf())&&d.toISOString().slice(0,10)===v;}
+function tlStoryValid(v){return Number.isSafeInteger(v)&&v>=1&&v<=999999;}
+function tlShiftDate(v,delta){if(!tlDateValid(v))return '';const d=new Date(v+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+delta);const result=d.toISOString().slice(0,10);return tlDateValid(result)?result:'';}
+function tlTimeText(m){return `${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;}
+function tlTiming(event){const t=event?.timing;if(!t||typeof t!=='object'||Array.isArray(t))return {};return t;}
+function tlDayKey(t){return t.dayType==='date'&&tlDateValid(t.date)?'date:'+t.date:t.dayType==='story'&&tlStoryValid(t.storyDay)?'story:'+t.storyDay:'';}
+function tlDayLabel(t){const k=tlDayKey(t);return k.startsWith('date:')?k.slice(5):k.startsWith('story:')?'Story Day '+k.slice(6):'';}
+function tlEventLabel(e){const t=tlTiming(e),start=tlMin(t.start),end=tlMin(t.end);return [tlDayLabel(t),start===null?'':tlTimeText(start)+(end===null?'':' – '+tlTimeText(end)+(t.nextDay?' (+1 day)':''))].filter(Boolean).join(' · ');}
+function tlDaySelected(){return tlView.dayType==='date'?(tlDateValid(tlView.date)?'date:'+tlView.date:''):'story:'+tlView.storyDay;}
+function tlPreviousKey(key){if(key.startsWith('date:')){const v=tlShiftDate(key.slice(5),-1);return v?'date:'+v:'';}if(key.startsWith('story:')&&Number(key.slice(6))>1)return 'story:'+(Number(key.slice(6))-1);return '';}
+function tlSegment(e,key){const t=tlTiming(e),own=tlDayKey(t),start=tlMin(t.start),end=tlMin(t.end);if(!own||!key||start===null)return null;const validEnd=end!==null&&(t.nextDay||end>start);if(own===key)return {event:e,start,end:validEnd?(t.nextDay?1440:end):null,continuation:false};if(t.nextDay&&validEnd&&end>0&&own===tlPreviousKey(key))return {event:e,start:0,end,continuation:true};return null;}
+function tlColor(e){const c=tlTiming(e).color;return Object.hasOwn(TL_COLORS,c)?TL_COLORS[c]:TL_COLORS.default;}
+function tlReset(){tlView.mode='standard';tlView.spacing='chronological';tlView.interval=60;tlView.zoom=1;tlView.lanesOpen=false;tlView.lanes.clear();tlView.unplacedOpen=false;tlView.scrollReset=true;tlView.svg=null;const timed=sortedTimelineEvents(state.timelineEvents).find(e=>tlDayKey(tlTiming(e)));const t=tlTiming(timed);tlView.dayType=t.dayType==='date'?'date':'story';tlView.date=tlDateValid(t.date)?t.date:'';tlView.storyDay=tlStoryValid(t.storyDay)?t.storyDay:1;}
+function tlPrecisionFields(event){const p=$('tlTimingFields'),origin=$('timelineEventDialog').dataset.origin;const enabled=origin==='timeline';p.hidden=!enabled;p.open=enabled&&!!Object.keys(tlTiming(event)).length;const t=tlTiming(event);$('tlDayType').value=['date','story'].includes(t.dayType)?t.dayType:'none';$('tlEventDate').value=tlDateValid(t.date)?t.date:'';$('tlEventStoryDay').value=tlStoryValid(t.storyDay)?t.storyDay:'';$('tlStartTime').value=tlMin(t.start)===null?'':t.start;$('tlEndTime').value=tlMin(t.end)===null?'':t.end;$('tlNextDay').checked=!!t.nextDay;$('tlEventColor').value=Object.hasOwn(TL_COLORS,t.color)?t.color:'default';$('tlPrecisionError').textContent='';tlPrecisionVisibility();}
+function tlPrecisionVisibility(){const enabled=!$('tlTimingFields').hidden;const type=$('tlDayType').value;$('tlDateWrap').hidden=type!=='date';$('tlStoryWrap').hidden=type!=='story';for(const id of ['tlDayType','tlEventDate','tlEventStoryDay','tlStartTime','tlEndTime','tlNextDay','tlEventColor'])$(id).disabled=!enabled||(id==='tlEventDate'&&type!=='date')||(id==='tlEventStoryDay'&&type!=='story');}
+function tlReadPrecision(original,year){if($('tlTimingFields').hidden)return {timing:original?.timing,year};const type=$('tlDayType').value,date=$('tlEventDate').value,day=$('tlEventStoryDay').value,start=$('tlStartTime').value,end=$('tlEndTime').value,nextDay=$('tlNextDay').checked,color=$('tlEventColor').value;const fail=message=>{ $('tlPrecisionError').textContent=message;$('tlTimingFields').open=true;throw Error(message);};if(type==='date'&&!tlDateValid(date))fail('Choose a valid calendar date.');if(type==='story'&&!tlStoryValid(Number(day)))fail('Enter a story day from 1 to 999999.');if(type==='date'){const actual=Number(date.slice(0,4));if(year!==null&&year!==actual)fail('The calendar date and year must agree. Change the year or leave it blank.');year=actual;}if(end&&!start)fail('Enter a start time before an end time.');if(nextDay&&!end)fail('Enter an end time for an overnight event.');if(end&&((!nextDay&&tlMin(end)<=tlMin(start))||(nextDay&&tlMin(end)>=tlMin(start))))fail('End time must follow the start time. For an overnight event shorter than 24 hours, select Ends next day.');const old=tlTiming(original);const timing={...old,dayType:type,date:type==='date'?date:'',storyDay:type==='story'?Number(day):null,start,end,nextDay:!!(end&&nextDay),color};return {year,timing:type==='none'&&!start&&!end&&color==='default'&&!Object.keys(old).length?undefined:timing};}
+function tlSVG(tag,attrs={},value){const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));if(value!==undefined)node.textContent=String(value);return node;}
+function tlText(parent,x,y,text,attrs={}){parent.append(tlSVG('text',{x,y,fill:'#dce8f6','font-size':13,...attrs},text));}
+function tlLine(parent,x1,y1,x2,y2,attrs={}){parent.append(tlSVG('line',{x1,y1,x2,y2,stroke:'#304358',...attrs}));}
+function tlCanvas(width,height,title){const svg=tlSVG('svg',{width,height,viewBox:`0 0 ${width} ${height}`,'font-family':'system-ui, sans-serif',role:'group','aria-label':title});svg.append(tlSVG('title',{},title),tlSVG('rect',{width,height,fill:'#101923'}));return svg;}
+function tlCut(text,max){const chars=Array.from(String(text||''));return chars.length>max?chars.slice(0,Math.max(1,max-1)).join('')+'…':chars.join('');}
+function tlEventGroup(e){const g=tlSVG('g',{class:'tlSvgEvent',tabindex:0,role:'button','data-event-id':e.id,'aria-label':`${e.title}, ${tlEventLabel(e)||e.dateText||e.year||'date unspecified'}. Edit event`});g.append(tlSVG('title',{},[e.title,tlEventLabel(e),e.dateText,e.characterIds?.map(id=>state.characters.find(c=>c.id===id)?.name).filter(Boolean).join(' · '),e.notes].filter(Boolean).join('\n')));g.addEventListener('click',()=>openTimelineEventDialog(e.id));g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openTimelineEventDialog(e.id);}});return g;}
+function tlGraphPosition(e){const t=tlTiming(e);if(tlDateValid(t.date)&&t.dayType==='date'&&Number(t.date.slice(0,4))===e.year){const d=new Date(t.date+'T00:00:00Z'),start=new Date(t.date.slice(0,4)+'-01-01T00:00:00Z');const next=new Date(start);next.setUTCFullYear(next.getUTCFullYear()+1);return e.year+(d-start+(tlMin(t.start)??0)*60000)/(next-start);}return Number.isFinite(e.year)?e.year:null;}
+function tlGraph(events){const known=events.filter(e=>tlGraphPosition(e)!==null),unknown=events.filter(e=>tlGraphPosition(e)===null);const positioned=tlView.spacing==='chronological'?[...known].sort((a,b)=>tlGraphPosition(a)-tlGraphPosition(b)||a.order-b.order):known;const count=positioned.length;const width=Math.max(950,tlView.spacing==='sequential'?300+Math.min(40000,count*82):1100);const left=290,right=width-45,top=86,row=44,axis=51;const min=count?Math.min(...positioned.map(tlGraphPosition)):0,max=count?Math.max(...positioned.map(tlGraphPosition)):0;const span=max-min||1;const height=top+Math.max(1,count)*row+40+unknown.length*38;const svg=tlCanvas(width,height,'Timeline graph — '+state.novel.name);tlText(svg,16,25,'Timeline graph · '+state.novel.name,{'font-size':17,'font-weight':650});tlText(svg,left,25,tlView.spacing==='chronological'?'Actual year spacing':'Even event spacing',{'font-size':12,fill:'#a8bbd3'});const xFor=(e,i)=>tlView.spacing==='sequential'?(count<=1?(left+right)/2:left+i*(right-left)/(count-1)):min===max?(left+right)/2:left+(tlGraphPosition(e)-min)/span*(right-left);tlLine(svg,left,axis,right,axis,{stroke:'#7695b7','stroke-width':2});if(count&&tlView.spacing==='chronological'){const low=Math.floor(min),high=Math.ceil(max);let step=Math.max(1,Math.ceil((high-low)/7));const unit=10**Math.floor(Math.log10(step));step=Math.ceil(step/unit)*unit;const ticks=[];if(low===high)ticks.push(low);else for(let v=Math.ceil(low/step)*step;v<=high;v+=step)if(v>=min&&v<=max)ticks.push(v);for(const v of ticks){const x=min===max?(left+right)/2:left+(v-min)/span*(right-left);tlLine(svg,x,axis,x,top+count*row);tlText(svg,x,axis-8,v,{'font-size':11,'text-anchor':'middle',fill:'#abc3dd'});}}positioned.forEach((e,i)=>{const y=top+i*row,x=xFor(e,i),g=tlEventGroup(e);g.append(tlSVG('rect',{x:8,y:y-19,width:width-16,height:38,rx:5,fill:i%2?'#162333':'#142030',stroke:'#26394d'}));tlText(g,18,y-2,tlCut(e.title,35),{'font-weight':600});tlText(g,18,y+13,tlCut([String(e.year),tlEventLabel(e)||e.dateText].filter(Boolean).join(' · '),43),{'font-size':10,fill:'#a9bfd6'});tlLine(g,left,y,right,y,{stroke:'#31465d'});tlLine(g,x,y-13,x,y+13,{stroke:tlColor(e),'stroke-width':2});g.append(tlSVG('circle',{cx:x,cy:y,r:5.5,fill:tlColor(e)}));tlText(g,x+(x>right-65?-9:9),y-6,e.year,{'font-size':10,'text-anchor':x>right-65?'end':'start',fill:'#e4efff'});svg.append(g);});if(!count)tlText(svg,18,top+8,'No events with a known year. Assign a year to place an event on the graph.',{fill:'#a9bfd6'});if(unknown.length){const y0=top+Math.max(1,count)*row+8;tlText(svg,18,y0,'Relative / unknown year — not placed on the axis',{'font-weight':650,fill:'#b5cbe2'});unknown.forEach((e,i)=>{const y=y0+13+i*38,g=tlEventGroup(e);g.append(tlSVG('rect',{x:10,y,width:width-20,height:32,rx:5,fill:'#1a2a3d',stroke:'#344b65'}));tlText(g,20,y+21,tlCut(e.title+' · '+(tlEventLabel(e)||e.dateText||'Date unspecified'),115));svg.append(g);});}return svg;}
+/* Pack overlapping visual blocks into separate columns; no fake duration for point events. */
+function tlPack(segments,pxPerMinute){const sorted=[...segments].sort((a,b)=>a.start-b.start||(b.end??b.start)-(a.end??a.start)||a.event.order-b.event.order);const minMinutes=34/pxPerMinute;const ends=[];return sorted.map(s=>{const finish=Math.max(s.end??s.start,s.start+minMinutes);let lane=ends.findIndex(end=>end<=s.start);if(lane<0)lane=ends.length;ends[lane]=finish;return {...s,lane,lanes:ends.length};}).map(s=>({...s,lanes:Math.max(1,ends.length)}));}
+function tlHourly(events){const key=tlDaySelected(),segments=events.map(e=>tlSegment(e,key)).filter(Boolean);const px=({15:2.1,30:1.4,60:0.9,120:0.6})[tlView.interval]||.9;const top=85,axis=86,dayHeight=1440*px;const selectedChars=tlView.lanesOpen?state.characters.filter(c=>tlView.lanes.has(c.id)):[];const tracks=[{name:'All events',segments},...selectedChars.map(c=>({name:c.name,segments:segments.filter(s=>s.event.characterIds.includes(c.id))}))];let width=axis+12;for(const t of tracks){t.x=width;t.packed=tlPack(t.segments,px);t.columns=Math.max(1,...t.packed.map(s=>s.lanes));t.width=Math.max(t===tracks[0]?(selectedChars.length?740:Math.max(740,($('timelineVisual')?.clientWidth||0)-130)):300,t.columns*210+12);width+=t.width+8;}const undated=events.filter(e=>{const t=tlTiming(e);return !tlDayKey(t)||tlDayKey(t)===key&&tlMin(t.start)===null;});const appendixY=top+dayHeight+52,height=appendixY+32+undated.length*38;const svg=tlCanvas(width,height,'Hourly timeline — '+state.novel.name);tlText(svg,14,25,state.novel.name+' · '+(key.startsWith('date:')?key.slice(5):'Story Day '+key.slice(6)),{'font-size':17,'font-weight':650});tlText(svg,14,45,'24-hour view · Click an event to edit · Point events have a minimum display height',{'font-size':11,fill:'#abc0d8'});for(const track of tracks){svg.append(tlSVG('rect',{x:track.x,y:58,width:track.width,height:dayHeight+27,fill:'#132131',stroke:'#32465c',rx:4}));tlText(svg,track.x+10,76,tlCut(track.name,42),{'font-size':13,'font-weight':650});}for(let m=0;m<=1440;m+=tlView.interval){const y=top+m*px;tlLine(svg,axis,y,width-8,y,{stroke:m%60===0?'#40566e':'#273b50','stroke-width':m%60===0?1:.7});tlText(svg,axis-8,y+4,m===1440?'24:00':tlTimeText(m),{'font-size':11,'text-anchor':'end',fill:'#abc0d8'});}for(const track of tracks){for(const s of track.packed){const e=s.event,slot=(track.width-12)/s.lanes,x=track.x+6+s.lane*slot,y=top+s.start*px;const actual=s.end===null?0:(s.end-s.start)*px,h=Math.max(32,actual),w=slot-6,g=tlEventGroup(e),color=tlColor(e);g.append(tlSVG('rect',{x,y,width:w,height:h,rx:5,fill:'#23374d',stroke:color,'stroke-width':1.1}),tlSVG('rect',{x,y,width:4,height:h,rx:2,fill:color}));const time=s.continuation?'00:00 (continued) – '+tlTimeText(s.end):tlTimeText(s.start)+(s.end===null?' · point event':s.end===1440?' – 24:00 (continues)':' – '+tlTimeText(s.end));tlText(g,x+10,y+12,time,{'font-size':10,fill:'#c4d8ee'});tlText(g,x+10,y+25,tlCut(e.title,Math.max(8,Math.floor((w-20)/7))),{'font-size':12,'font-weight':650});svg.append(g);}}if(!segments.length)tlText(svg,axis+25,top+26,'No timed events on this day. Add an event or assign a time to an existing one.',{fill:'#a8bfd9'});tlText(svg,14,appendixY,'Unscheduled / no exact time — available to edit, not placed on the grid',{'font-size':13,'font-weight':650,fill:'#b5cbe2'});undated.forEach((e,i)=>{const y=appendixY+10+i*38,g=tlEventGroup(e);g.append(tlSVG('rect',{x:10,y,width:width-20,height:32,rx:5,fill:'#1b2c40',stroke:'#344b65'}));tlText(g,20,y+21,tlCut(e.title+' · '+(tlEventLabel(e)||e.dateText||'No exact day/time'),110));svg.append(g);});return {svg,segments,undated};}
+function tlButton(text,fn){const b=el('button','quiet',text);b.type='button';b.onclick=fn;return b;}
+function tlSelect(values,value,fn,label){const s=el('select');s.setAttribute('aria-label',label);for(const [v,name] of values)s.add(new Option(name,v));s.value=String(value);s.onchange=()=>fn(s.value);return s;}
+function tlLabel(text,input){const l=el('label','',text);l.append(input);return l;}
+function tlUpdate(fn,reset=false){fn();if(reset)tlView.scrollReset=true;renderTimeline();}
+function tlChangeMode(mode){if(!['standard','graph','hourly'].includes(mode))return;tlExitFull();tlView.mode=mode;tlView.zoom=1;tlView.scrollReset=true;renderTimeline();}
+function tlExitFull(){const host=$('timelineVisual');if(document.fullscreenElement===host)void document.exitFullscreen().catch(()=>{});host?.classList.remove('tlFallbackFull');const b=$('tlFullBtn');if(b)b.textContent='Full screen';}
+async function tlToggleFull(){const host=$('timelineVisual');if(host.classList.contains('tlFallbackFull')){tlExitFull();return;}host.classList.add('tlFallbackFull');const b=$('tlFullBtn');if(b)b.textContent='Exit full screen';}
+function tlExport(){if(!tlView.svg)return;const svg=tlView.svg.cloneNode(true);svg.querySelectorAll('[tabindex]').forEach(n=>{n.removeAttribute('tabindex');n.removeAttribute('role');});svg.removeAttribute('role');svg.removeAttribute('style');const text=new XMLSerializer().serializeToString(svg);downloadBlob(new Blob([text],{type:'image/svg+xml;charset=utf-8'}),`Timeline-${tlView.mode}-${(state.novel?.name||'novel').replace(/[^a-zA-Z0-9_-]+/g,'-')}${tlView.mode==='hourly'?'-'+tlDaySelected().replace(':','-'):''}.svg`);}
+function tlAdd(){openTimelineEventDialog();if(tlView.mode!=='hourly')return;$('tlTimingFields').open=true;$('tlDayType').value=tlView.dayType; $('tlEventDate').value=tlView.date;$('tlEventStoryDay').value=tlView.storyDay;if(tlView.dayType==='date'&&tlDateValid(tlView.date))$('eventYearInput').value=Number(tlView.date.slice(0,4));tlPrecisionVisibility();}
+function tlRenderVisual(events){for(const b of $('timelineViewNav').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.mode===tlView.mode));const standard=tlView.mode==='standard';$('timelineView').classList.toggle('tlVisualActive',!standard);$('timelineEntries').classList.toggle('hidden',!standard);$('timelineStandardTip').classList.toggle('hidden',!standard);const host=$('timelineVisual');host.classList.toggle('hidden',standard);if(standard){tlView.svg=null;return false;}const oldViewport=host.querySelector('.tlVisualViewport'),oldTop=oldViewport?.scrollTop||0,oldLeft=oldViewport?.scrollLeft||0;host.replaceChildren();const hourly=tlView.mode==='hourly';const tools=el('div','tlVisualTools'),title=el('h2','',hourly?'Hourly Timeline':'Timeline Graph'),actions=el('div','tlVisualTools');tools.append(title,actions);const updateZoom=(d)=>tlUpdate(()=>tlView.zoom=Math.max(.5,Math.min(3,Math.round((tlView.zoom+d)*100)/100)));actions.append(tlButton('+ Add event',tlAdd),tlButton('−',()=>updateZoom(-.25)),el('span','helper',Math.round(tlView.zoom*100)+'%'),tlButton('+',()=>updateZoom(.25)),tlButton('Reset zoom',()=>tlUpdate(()=>tlView.zoom=1)),tlButton('Export SVG',tlExport));const full=tlButton(document.fullscreenElement===host||host.classList.contains('tlFallbackFull')?'Exit full screen':'Full screen',()=>void tlToggleFull());full.id='tlFullBtn';actions.append(full);host.append(tools);let result;
+if(hourly){const dayTools=el('div','tlDayTools');const type=tlSelect([['story','Story day'],['date','Calendar date']],tlView.dayType,v=>tlUpdate(()=>{tlView.dayType=v;if(v==='date'&&!tlDateValid(tlView.date)){const first=events.find(e=>tlDayKey(tlTiming(e)).startsWith('date:'));tlView.date=tlTiming(first).date||'';}},true),'Day type');dayTools.append(tlLabel('Day type',type));const shift=d=>tlUpdate(()=>{if(tlView.dayType==='date'){tlView.date=tlShiftDate(tlView.date,d)||tlView.date;}else tlView.storyDay=Math.max(1,Math.min(999999,tlView.storyDay+d));},true);const prev=tlButton('‹ Previous',()=>shift(-1)),next=tlButton('Next ›',()=>shift(1));prev.disabled=tlView.dayType==='date'?!tlShiftDate(tlView.date,-1):tlView.storyDay<=1;next.disabled=tlView.dayType==='date'?!tlShiftDate(tlView.date,1):tlView.storyDay>=999999;dayTools.append(prev);const day=el('input');day.id='tlDayInput';day.type=tlView.dayType==='date'?'date':'number';day.value=tlView.dayType==='date'?tlView.date:tlView.storyDay;day.setAttribute('aria-label',tlView.dayType==='date'?'Calendar date':'Story day');if(tlView.dayType==='story'){day.min=1;day.max=999999;}else{day.min='0001-01-01';day.max='9999-12-31';}day.onchange=()=>{if(tlView.dayType==='date'&&tlDateValid(day.value))tlUpdate(()=>tlView.date=day.value,true);else if(tlView.dayType==='story'&&tlStoryValid(Number(day.value)))tlUpdate(()=>tlView.storyDay=Number(day.value),true);else{toast('Choose a valid day.',true);day.value=tlView.dayType==='date'?tlView.date:tlView.storyDay;}};dayTools.append(day,next);const keys=[...new Set(events.map(e=>tlDayKey(tlTiming(e))).filter(Boolean))].sort((a,b)=>a.startsWith('story:')&&b.startsWith('story:')?Number(a.slice(6))-Number(b.slice(6)):a.localeCompare(b));if(keys.length){const jump=tlSelect([['','Jump to an event day…'],...keys.map(k=>[k,k.startsWith('date:')?k.slice(5):'Story Day '+k.slice(6)])],'',v=>{if(v)tlUpdate(()=>{tlView.dayType=v.startsWith('date:')?'date':'story';if(tlView.dayType==='date')tlView.date=v.slice(5);else tlView.storyDay=Number(v.slice(6));},true);},'Jump to an event day');dayTools.append(jump);}dayTools.append(tlLabel('Interval',tlSelect([[15,'15 minutes'],[30,'30 minutes'],[60,'1 hour'],[120,'2 hours']],tlView.interval,v=>tlUpdate(()=>tlView.interval=Number(v)),'Time interval')));host.append(dayTools);const details=el('details','tlLanePanel');details.open=tlView.lanesOpen;const summary=el('summary','','Character timelines (optional)');details.append(summary);summary.onclick=e=>{e.preventDefault();tlUpdate(()=>tlView.lanesOpen=!tlView.lanesOpen);$('timelineVisual').querySelector('.tlLanePanel summary')?.focus({preventScroll:true});};const choices=el('div','tlLaneChoices');choices.append(el('span','helper','Select characters to show beside the shared timeline.'));for(const c of state.characters){const checkbox=el('input');checkbox.type='checkbox';checkbox.checked=tlView.lanes.has(c.id);checkbox.onchange=()=>tlUpdate(()=>checkbox.checked?tlView.lanes.add(c.id):tlView.lanes.delete(c.id));choices.append(tlLabel(c.name,checkbox));}details.append(choices);host.append(details);if(!tlDaySelected()){host.append(el('p','helper','Choose a calendar date to open the hourly grid.'));tlView.svg=null;actions.querySelectorAll('button').forEach(b=>{if(b.textContent==='Export SVG')b.disabled=true;});return true;}result=tlHourly(events);const dayHeading=el('h3','tlDayHeading',tlView.dayType==='date'?tlView.date:'Story Day '+tlView.storyDay);host.append(dayHeading,el('p','helper',`${result.segments.length} timed event${result.segments.length===1?'':'s'} on this day · ${result.undated.length} without a placeable day/time · Scroll or drag blank space to pan.`));if(result.undated.length){const unplaced=el('details','tlUnplaced');unplaced.open=tlView.unplacedOpen;unplaced.append(el('summary','','Unscheduled events ('+result.undated.length+')'));unplaced.ontoggle=()=>{if(unplaced.isConnected)tlView.unplacedOpen=unplaced.open;};const items=el('div','tlUnplacedItems');for(const e of result.undated){const b=tlButton(e.title,()=>openTimelineEventDialog(e.id));b.title=[e.title,tlEventLabel(e)||e.dateText||'No exact day/time'].join(' · ');items.append(b);}unplaced.append(items);host.append(unplaced);}}else{host.append(tlLabel('Spacing',tlSelect([['chronological','Chronological (actual years)'],['sequential','Sequential (even spacing)']],tlView.spacing,v=>tlUpdate(()=>tlView.spacing=v,true),'Graph spacing')),el('p','helper','Events with a known year are plotted on the axis; events without a year remain listed below. Scroll or drag blank space to pan.'));result={svg:tlGraph(events)};}
+const vp=el('div','tlVisualViewport');vp.tabIndex=0;vp.setAttribute('aria-label',hourly?'Scrollable hourly timeline':'Scrollable timeline graph');const svg=result.svg;tlView.svg=svg;const w=Number(svg.getAttribute('width')),h=Number(svg.getAttribute('height'));svg.style.width=(w*tlView.zoom)+'px';svg.style.height=(h*tlView.zoom)+'px';vp.append(svg);host.append(vp);let drag=null;vp.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch'||e.target.closest('.tlSvgEvent')||e.target===vp)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:vp.scrollLeft,top:vp.scrollTop};vp.setPointerCapture(e.pointerId);vp.classList.add('tlPanning');});vp.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){vp.scrollLeft=drag.left+drag.x-e.clientX;vp.scrollTop=drag.top+drag.y-e.clientY;}});for(const type of ['pointerup','pointercancel','lostpointercapture'])vp.addEventListener(type,()=>{drag=null;vp.classList.remove('tlPanning');});if(tlView.scrollReset&&hourly&&result.segments.length){const first=Math.min(...result.segments.map(s=>s.start));const px=({15:2.1,30:1.4,60:.9,120:.6})[tlView.interval];vp.scrollTop=Math.max(0,(85+first*px)*tlView.zoom-95);}else if(!tlView.scrollReset){vp.scrollTop=oldTop;vp.scrollLeft=oldLeft;}tlView.scrollReset=false;return true;}
+
 /* v3.6: Structured Timeline — single event record shared across novel-wide
    and filtered character views. Freeform character notes are NEVER parsed. */
 async function loadTimelineEvents(directory) {
   try {
     const data=await readJSON(await directory.getFileHandle('timeline.json'));
     if(data.type!=='character-bookshelf-timeline' || !Array.isArray(data.events))throw Error('Invalid timeline.json; nothing was modified.');
-    return data.events.map((e,i)=>({id:String(e.id),title:String(e.title||'Untitled event'),year:e.year===null||e.year===undefined||e.year===''?null:Number(e.year),dateText:String(e.dateText||''),notes:String(e.notes||''),characterIds:Array.isArray(e.characterIds)?e.characterIds.map(String):[],order:Number.isFinite(Number(e.order))?Number(e.order):i,createdAt:e.createdAt||dateNow()}));
+    return data.events.map((e,i)=>({...e,id:String(e.id),title:String(e.title||'Untitled event'),year:e.year===null||e.year===undefined||e.year===''?null:Number(e.year),dateText:String(e.dateText||''),notes:String(e.notes||''),characterIds:Array.isArray(e.characterIds)?e.characterIds.map(String):[],order:Number.isFinite(Number(e.order))?Number(e.order):i,createdAt:e.createdAt||dateNow()}));
   } catch(e){if(e.name==='NotFoundError')return [];throw e;}
 }
+let timelineWriteBusy=false;
 async function writeTimeline(next, label='Timeline updated', old=null, scope=pageUndoKey()) {
   if(!state.novelDir)throw Error('Choose a novel.');
-  const before=structuredClone(old||state.timelineEvents);
-  await putJSON(state.novelDir,'timeline.json',{type:'character-bookshelf-timeline',version:1,events:next});
+  if(timelineWriteBusy||undoBusy)throw Error('A timeline change is already saving.');
+  if(old&&JSON.stringify(old)!==JSON.stringify(state.timelineEvents))throw Error('Timeline changed. Reopen the event and try again.');
+  const before=structuredClone(old||state.timelineEvents), directory=state.novelDir;
+  timelineWriteBusy=true;
+  try{await putJSON(directory,'timeline.json',{type:'character-bookshelf-timeline',version:1,events:next});}
+  finally{timelineWriteBusy=false;}
+  if(state.novelDir!==directory)throw Error('Timeline was saved, but the active novel changed. Reopen the original novel to see it.');
   state.timelineEvents=structuredClone(next);
   rememberUndo(label,async()=>{
+    if(JSON.stringify(state.timelineEvents)!==JSON.stringify(next))throw Error('Timeline changed since this action. Refresh or edit the event instead.');
     await putJSON(state.novelDir,'timeline.json',{type:'character-bookshelf-timeline',version:1,events:before});
     state.timelineEvents=structuredClone(before);
     if(pageType()==='timeline')renderTimeline();
@@ -2855,29 +2908,34 @@ function openTimelineEventDialog(id=null,prefillCharacterId=null) {
     check.checked=event?event.characterIds.includes(c.id):prefillCharacterId===c.id;
     label.append(check,el('span','',c.name));host.append(label);
   }
+  tlPrecisionFields(event);
   dialog.showModal();$('eventTitleInput').focus();
 }
+let tlSaving=false;
 async function saveTimelineEvent(evt) {
-  evt.preventDefault();
+  evt.preventDefault();if(tlSaving)return;
   const title=cleanName($('eventTitleInput').value);
   if(!title){$('eventTitleInput').focus();return;}
   const rawYear=$('eventYearInput').value.trim();
-  const year=rawYear===''?null:Number(rawYear);
+  let year=rawYear===''?null:Number(rawYear);
   if(year!==null && (!Number.isInteger(year)||year < -9999||year > 9999)){toast('Enter a year from -9999 to 9999, or leave it blank.',true);return;}
   const id=$('timelineEventDialog').dataset.eventId;
   const original=state.timelineEvents.find(e=>e.id===id);
+  let timing;try{const precision=tlReadPrecision(original,year);year=precision.year;timing=precision.timing;}catch(e){toast(e.message,true);return;}
   const before=structuredClone(state.timelineEvents);
   const selected=[...$('eventCharacterChoices').querySelectorAll('input:checked')].map(x=>x.value);
-  const changed={id:original?.id||randomId(),title,year,dateText:cleanName($('eventDateInput').value),notes:$('eventNotesInput').value,characterIds:selected,order:original?.order??(Math.max(-1,...state.timelineEvents.filter(e=>eventYearKey(e)===(year===null?'undated':String(year))).map(e=>e.order||0))+1),createdAt:original?.createdAt||dateNow()};
+  const changed={...original,id:original?.id||randomId(),title,year,dateText:cleanName($('eventDateInput').value),notes:$('eventNotesInput').value,characterIds:selected,order:original?.order??(Math.max(-1,...state.timelineEvents.filter(e=>eventYearKey(e)===(year===null?'undated':String(year))).map(e=>e.order||0))+1),createdAt:original?.createdAt||dateNow()};
+  if(timing!==undefined)changed.timing=timing;
   const next=original?state.timelineEvents.map(e=>e.id===original.id?changed:e):[...state.timelineEvents,changed];
+  tlSaving=true;const submit=$('timelineEventForm').querySelector('[type=submit]');submit.disabled=true;$('cancelEventBtn').disabled=true;
   try{
     if(!(await flush()))throw Error('Please save your character changes first.');
     await writeTimeline(next,original?'Edit event':'Add event',before,pageUndoKey($('timelineEventDialog').dataset.origin||'timeline'));
     $('timelineEventDialog').close();
     if(pageType()==='timeline')renderTimeline();
     if(pageType()==='editor' && state.active)renderEditor();
-    toast('Timeline event saved to USB.');
-  }catch(e){toast('Could not save event: '+e.message,true);}
+    toast('Timeline event saved to folder.');
+  }catch(e){toast('Could not save event: '+e.message,true);}finally{tlSaving=false;submit.disabled=false;$('cancelEventBtn').disabled=false;}
 }
 async function deleteTimelineEvent(id){
   const event=state.timelineEvents.find(e=>e.id===id);if(!event)return;
@@ -2926,6 +2984,7 @@ function renderTimeline(){
   $('timelineFilterWrap').classList.toggle('hidden',state.timelineFilter==='all');
   const visible=sortedTimelineEvents(state.timelineEvents.filter(e=>state.timelineFilter==='all'||e.characterIds.includes(state.timelineFilter)));
   $('timelineEventCount').textContent=visible.length+' event'+(visible.length===1?'':'s');
+  if(tlRenderVisual(visible))return;
   const host=$('timelineEntries');host.replaceChildren();
   if(!visible.length){host.append(el('div','noCharacters',state.timelineFilter==='all'?'No timeline events yet. Add your first event to begin.':'No events linked to this character yet.'));return;}
   const groups=new Map();for(const e of visible){const key=eventYearKey(e);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e);}
@@ -2945,6 +3004,7 @@ function renderTimeline(){
       const content=el('button','timelineEventOpen');content.type='button';
       content.append(el('strong','',event.title));
       if(event.dateText)content.append(el('span','muted',event.dateText));
+      if(tlEventLabel(event))content.append(el('span','tlEventTimeLabel',tlEventLabel(event)));
       if(event.notes)content.append(el('span','timelineExcerpt',event.notes.slice(0,160)));
       const names=event.characterIds.map(id=>state.characters.find(c=>c.id===id)?.name).filter(Boolean);
       content.append(el('span','timelineTags',names.length?names.join(' · '):'No characters assigned'));
@@ -2965,7 +3025,7 @@ async function showTimeline(){
   if(!(await flush()))return;
   if(!state.novel)return;
   hideMainViews();cleanGalleryUrls();$('timelineView').classList.remove('hidden');
-  setWorkspaceView('timeline');renderTimeline();
+  tlReset();setWorkspaceView('timeline');renderTimeline();
 }
 /* v3.8: Whole-word, within-writer search. Search only the selected writer's folder. */
 async function showLibrarySearch(){
@@ -3994,7 +4054,12 @@ function init() {
   $('searchShelfBtn').onclick=()=>void showBookshelf();
   $('runSearchBtn').onclick=()=>void runLibrarySearch();
   $('globalSearchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();void runLibrarySearch();}});
-  $('addTimelineEventBtn').onclick=()=>openTimelineEventDialog();
+  $('addTimelineEventBtn').onclick=tlAdd;
+  for(const b of $('timelineViewNav').querySelectorAll('button'))b.onclick=()=>tlChangeMode(b.dataset.mode);
+  $('tlDayType').onchange=tlPrecisionVisibility;
+  $('timelineEventDialog').addEventListener('cancel',e=>{if(tlSaving)e.preventDefault();});
+  document.addEventListener('fullscreenchange',()=>{const b=$('tlFullBtn');if(b)b.textContent=document.fullscreenElement===$('timelineVisual')?'Exit full screen':'Full screen';});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('timelineVisual').classList.contains('tlFallbackFull')&&!$('timelineEventDialog').open)tlExitFull();});
   $('timelineEventForm').addEventListener('submit',e=>void saveTimelineEvent(e));
   $('cancelEventBtn').onclick=()=>$('timelineEventDialog').close();
   $('closeRevisionsBtn').onclick=()=>$('revisionHistoryDialog').close();
@@ -4111,7 +4176,7 @@ function init() {
   $('exportPdfNovelBtn').onclick = () => void exportPdf('novel');
   $('exportDocxNovelBtn').onclick = () => void exportDocx('novel');
   window.addEventListener('beforeunload', event => {
-    if (recoveryBusy || memoryRecovery.pending.size || memoryRecovery.lastFailure || hasUnsaved() || !!state.saving || treeUnsaved() || !!state.treeSaving || !!pendingImport || !!pendingWriterRestore || writerFolderBusy) { event.preventDefault(); event.returnValue = ''; }
+    if (timelineWriteBusy || tlSaving || recoveryBusy || memoryRecovery.pending.size || memoryRecovery.lastFailure || hasUnsaved() || !!state.saving || treeUnsaved() || !!state.treeSaving || !!pendingImport || !!pendingWriterRestore || writerFolderBusy) { event.preventDefault(); event.returnValue = ''; }
   });
   setStage('folder');
 }
