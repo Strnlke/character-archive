@@ -1,4 +1,26 @@
-v4.5.8 focused novel transfer — 30/30
+## json
+PASS JSON and ZIP accepted in same file picker
+PASS exact QA JSON previews 10 characters and 2 maps
+PASS cancel JSON import preserves destination
+PASS JSON failure uses rollback
+PASS direct JSON import adds to Claire existing shelf
+PASS existing unrelated bytes unchanged
+PASS profiles tree timeline load
+PASS manuscript and additions load
+PASS export dialog offers both formats
+PASS actual JSON download has canonical version and manifest count
+PASS every exported entry CRC matches
+PASS export preserves all novel bytes including assets
+PASS no unrelated novel in export
+PASS duplicate JSON rejected
+PASS exported JSON round trip to other existing bookshelf
+PASS round-trip original manuscript and portrait bytes preserved
+PASS invalid JSON package and encoding rejected before writes
+PASS tampered canonical JSON entry rejected by CRC
+PASS malformed base64 padding rejected
+PASS no browser page errors
+
+## zip
 PASS new version and bookshelf import control
 PASS actual previous QA writer ZIP recognized
 PASS cancel writes nothing
@@ -30,7 +52,7 @@ PASS corrupted ZIP payload rejected by checksum
 PASS existing whole-writer restore still creates a separate writer
 PASS no browser page errors
 
-v4.5.8 existing emergency recovery — 28/28
+## recovery
 PASS initial dialog suggests reusable folder
 PASS copy button present and explicit keep-open warning
 PASS failed retry leaves memory intact

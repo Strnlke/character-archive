@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.5.8';
+const APP_VERSION = '4.5.9';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.5.9','Direct novel JSON transfer',['Import JSON or ZIP directly into the existing bookshelf','Export a complete novel as JSON or ZIP; keep existing duplicate and verification safeguards']],
   ['4.5.8','Novel Import & Export',['Transfer individual novels into an existing writer bookshelf','Review and verify ZIP contents; preserve existing novels and copy associated maps independently']],
   ['4.5.7','Character Tree PNG Quality Hotfix',['Sharper, tightly framed PNG with compact relationship list','PDF export and saved tree layout unchanged']],
   ['4.5.6','Direct PDF Export & Interface Refinements',['Local PDF downloads for profiles, collections, trees, maps and manuscript reports','PDF option and aligned Custom Export checklist']],
@@ -4067,7 +4068,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.5.8','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.5.9','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }

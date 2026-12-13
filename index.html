@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="timeline-v452.css?v=4.5.6">
   <script src="tree-v44.js?v=4.5.6" defer></script>
   <script src="pdf-v456.js?v=4.5.6" defer></script>
-  <script src="app.js?v=4.5.8" defer></script>
+  <script src="app.js?v=4.5.9" defer></script>
   <script src="series-v41.js?v=4.2.3" defer></script>
   <script src="manuscript-v41.js?v=4.5.6" defer></script>
   <script src="features-v412.js?v=4.5.6" defer></script>
@@ -26,7 +26,7 @@
   <script src="maps-host-v420.js?v=4.5.6" defer></script>
   <link rel="stylesheet" href="manuscript-v453.css?v=4.5.6">
   <script src="manuscript-v453.js?v=4.5.6" defer></script>
-  <script src="novel-transfer-v458.js?v=4.5.8" defer></script>
+  <script src="novel-transfer-v458.js?v=4.5.9" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -171,7 +171,7 @@
             <input id="coverInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
             <button id="removeCoverBtn" class="quiet" type="button">Remove cover</button>
             <button id="importCharacterNovelBtn" class="quiet" type="button">⇩ Import character</button>
-            <button id="exportNovelZipBtn" class="quiet" type="button">↓ Export novel ZIP</button><button id="novelViewDeleteBookBtn" class="dangerOutline" type="button">Delete book</button>
+            <button id="exportNovelZipBtn" class="quiet" type="button">↓ Export novel</button><button id="novelViewDeleteBookBtn" class="dangerOutline" type="button">Delete book</button>
             <button id="novelViewNewCharacterBtn" class="primary" type="button">＋ New character</button>
           </div>
         </div>
@@ -440,16 +440,17 @@
   <dialog id="backupDialog" class="backupDialog" aria-labelledby="backupDialogTitle"><div class="dialogBody"><h2 id="backupDialogTitle">Backup &amp; restore</h2><p class="helper">Writer ZIPs include all books, character JSON, pictures, timelines, trees, and revision files. They stay on your computer.</p><div class="backupActions"><button id="exportWriterZipBtn" class="primary" type="button">↓ Export selected writer ZIP</button><button id="backupImportNovelBtn" class="quiet" type="button">↑ Import novel into current bookshelf</button><button id="restoreWriterZipBtn" class="quiet" type="button">↑ Restore writer from ZIP</button><button id="copyLibraryFolderBtn" class="quiet" type="button">▣ Copy full library to another folder (legacy backup)</button></div><p id="backupDialogStatus" class="helper" role="status"></p><div class="dialogActions"><button id="closeBackupBtn" class="quiet" type="button">Close</button></div></div></dialog>
   <input id="writerBackupFileInput" type="file" accept=".zip,application/zip" hidden>
   <dialog id="restorePreviewDialog" class="backupDialog" aria-labelledby="restorePreviewHeading"><div class="dialogBody"><h2 id="restorePreviewHeading">Review writer backup</h2><p id="restorePreviewDetails"></p><p class="helper">Restoration creates a NEW writer profile; it never overwrites your existing writer or character files. Confirm only after checking the details.</p><label class="restoreNameLabel">Name for restored writer<input id="restoreWriterName" type="text" maxlength="100" placeholder="Writer name (Restored)"></label><p id="restorePreviewStatus" class="helper" role="status"></p><div class="dialogActions"><button id="cancelRestoreBtn" class="quiet" type="button">Cancel</button><button id="restoreAsNovelBtn" class="quiet" type="button">Import a novel instead</button><button id="confirmRestoreBtn" class="primary" type="button">Restore as separate writer</button></div></div></dialog>
-  <input id="novelTransferFile" type="file" accept=".zip,application/zip" hidden>
-  <dialog id="ntDialog" class="backupDialog" aria-labelledby="ntHeading"><div class="dialogBody"><h2 id="ntHeading">Import novel</h2><p id="ntDestination"></p><label for="ntBookChoice">Novel to import</label><select id="ntBookChoice" style="width:100%;max-width:100%"></select><p id="ntPreview" class="helper"></p><p class="helper">This adds a separate novel to your bookshelf. Your existing novels will not be replaced. Keep the original ZIP as a backup.</p><p id="ntStatus" role="status" class="helper"></p><div class="dialogActions"><button id="ntCancel" class="quiet" type="button">Cancel</button><button id="ntConfirm" class="primary" type="button" disabled>Import novel</button></div></div></dialog>
+  <input id="novelTransferFile" type="file" accept=".json,.zip,application/json,application/zip" hidden>
+  <dialog id="ntExportDialog" class="backupDialog" aria-labelledby="ntExportHeading"><div class="dialogBody"><h2 id="ntExportHeading">Export novel</h2><p class="helper">Choose a file type. Both include the novel and its associated files.</p><div class="backupActions"><button id="ntExportZip" type="button" class="primary">Download ZIP</button><p class="helper">Recommended for large novels and backups.</p><button id="ntExportJson" type="button" class="quiet">Download JSON</button><p class="helper">A single file for direct import. Up to 48 MiB of novel data (64 MiB JSON file).</p></div><div class="dialogActions"><button id="ntExportCancel" class="quiet" type="button">Cancel</button></div></div></dialog>
+  <dialog id="ntDialog" class="backupDialog" aria-labelledby="ntHeading"><div class="dialogBody"><h2 id="ntHeading">Import novel</h2><p id="ntDestination"></p><label for="ntBookChoice">Novel to import</label><select id="ntBookChoice" style="width:100%;max-width:100%"></select><p id="ntPreview" class="helper"></p><p class="helper">This adds a separate novel to your bookshelf. Your existing novels will not be replaced. Keep the original file as a backup.</p><p id="ntStatus" role="status" class="helper"></p><div class="dialogActions"><button id="ntCancel" class="quiet" type="button">Cancel</button><button id="ntConfirm" class="primary" type="button" disabled>Import novel</button></div></div></dialog>
   <dialog id="revisionHistoryDialog" class="revisionHistoryDialog" aria-labelledby="revisionHistoryHeading"><div class="dialogBody"><h2 id="revisionHistoryHeading">Character Revision History</h2><p class="helper">Saved snapshots from earlier editing sessions. Restoring a revision first backs up your current profile.</p><div id="revisionHistoryList" class="revisionHistoryList"></div><div class="dialogActions"><button id="closeRevisionsBtn" type="button" class="quiet">Close</button></div></div></dialog>
   <footer class="appFooter" id="appFooter">
     <div class="footerBrand"><span class="footerSymbol" aria-hidden="true">✦</span> Character Bookshelf</div>
-    <div class="footerLinks"><button id="footerStorageBtn" type="button" class="footerLink">Storage status</button><button id="releaseNotesBtn" type="button" class="footerLink">Release notes</button><button id="footerTutorialBtn" type="button" class="footerLink">Tutorial</button><span id="footerVersion" class="footerVersion">v4.5.8</span></div>
+    <div class="footerLinks"><button id="footerStorageBtn" type="button" class="footerLink">Storage status</button><button id="releaseNotesBtn" type="button" class="footerLink">Release notes</button><button id="footerTutorialBtn" type="button" class="footerLink">Tutorial</button><span id="footerVersion" class="footerVersion">v4.5.9</span></div>
   </footer>
   <dialog id="tutorialDialog" class="tutorialDialog" aria-labelledby="tutorialDialogTitle">
     <div class="tutorialDialogBar"><strong id="tutorialDialogTitle">Getting Started · Character Bookshelf</strong><div><button id="tutorialPopBtn" type="button" class="quiet">↗ Pop out</button><button id="tutorialCloseBtn" type="button" class="primary">Close</button></div></div>
-    <iframe id="tutorialFrame" title="Character Bookshelf illustrated tutorial" loading="lazy" src="tutorial.html?v=4.5.8"></iframe>
+    <iframe id="tutorialFrame" title="Character Bookshelf illustrated tutorial" loading="lazy" src="tutorial.html?v=4.5.9"></iframe>
   </dialog>
   <dialog id="releaseHistoryDialog" class="releaseHistoryDialog" aria-labelledby="releaseHistoryTitle"><div class="dialogBody"><div class="releaseHistoryHeading"><div><p class="pageKicker">APPLICATION HISTORY</p><h2 id="releaseHistoryTitle">Release notes</h2></div><button id="closeReleaseHistoryBtn" type="button" class="quiet">Close</button></div><p class="helper">The evolution of Character Bookshelf, beginning with its first working USB release.</p><div id="releaseHistoryList" class="releaseHistoryList"></div></div></dialog>
   <!-- Dedicated in-app page: not a dialog. The writer's authorized directory handle remains in the parent tab. -->
