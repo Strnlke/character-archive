@@ -1,28 +1,21 @@
-# QA Report — v4.5.7 Character Tree PNG Quality Hotfix
+# QA Report — Character Bookshelf v4.5.8
 
-Date: December 13, 2026. Base v4.5.6 archive integrity verified. Release status: QA candidate.
+## v4.5.8 — Novel Import & Export (QA candidate)
 
-## v4.5.7 — Character Tree PNG Quality Hotfix (QA candidate)
+**December 13, 2026 | Base: complete v4.5.7 release.** A writer can now add a selected novel to an existing bookshelf rather than restoring an entire writer as a new profile. On the destination bookshelf choose **Import novel**, select an app-generated ZIP, review the book, and confirm. A writer backup containing multiple books offers a book selector. The existing writer-restore preview also offers **Import a novel instead** when a writer is selected. Whole-writer backup and separate restoration remain available. On the book's character collection page, **Export novel ZIP** creates a portable one-book package.
 
-**December 13, 2026 | Base: complete v4.5.6 release.** Chief QA reported poor PNG quality but approved Character Tree PDF. PNG alone now uses a separate vector-to-raster presentation path: crop unused outer margins, retain the original relative card positions and routing, keep names/roles within cards, and wrap the complete relationship list into up to three columns. Render at up to 3x intrinsic vector resolution, limited to 8,192 pixels per side and 24 million pixels total. Oversized diagrams can still be reduced; the download toast reports dimensions and warns when below 1x. Very long card text is abbreviated (names use up to two lines); relationship entries wrap. All characters, including collapsed group members, remain included. As before, this is an expanded schematic rather than a screenshot; portraits, group frames and UI chrome are not added. No new dependencies, schema changes, or library writes beyond the existing pre-export flush. Existing PDF source and raster functions are unchanged.
+- Transfer all files inside the chosen novel folder, including profiles, portraits, cover, tree, timeline, notes, character revisions, the imported manuscript, markings, additions, Writing Desk and persistent Undo. The original manuscript and novel payload bytes are preserved; the novel's folder metadata is adjusted to its new location.
+- Indexed novel maps, their linked source images and matching map revisions travel with the book. If the source belongs to a series, create an independent series containing only the imported book and copy its series-scoped maps. Map and series IDs are newly allocated to avoid coupling them to existing writer-level data. Existing series and map records are retained, not merged into the imported series. Other novels and unrelated maps are excluded.
+- Reject duplicate novel title or ID, conflicting/unsafe paths, corrupted ZIP entries, missing required reference files and invalid supported metadata. Preserve a fresh folder name rather than reusing a populated directory. Read and compare bytes before writes, verify every written file and publish novel.json last. On a detected failure, attempt to roll back only this import's changes; if the destination has changed or becomes inaccessible, report incomplete rollback and retain the source ZIP. Empty staging folders may remain. Successful imports update existing RAM recovery bookkeeping; ordinary recovery exclusions still apply.
+- Package format deliberately reuses the app's existing uncompressed writer-backup ZIP container, with a novelPackage flag for one-book exports. A standalone JSON or generic compressed ZIP is not a novel package. Existing 512 MiB / 30,000-file limits apply. No persistent schema migration and no remote service. Cross-tab or cross-computer concurrency and crash-atomic multi-file commits remain outside this release; perform transfers with only one editing window open. Unindexed/orphan map files and unrelated writer metadata are not copied.
 
-**QA:** 157 passing checks freshly executed (65 Node, 18 PNG-specific, 26 Character Tree, 21 profiles, 27 existing PDF/UI). Disposable Chromium harness; the tested PNG changed from 2680 x 2010 to 3108 x 1992 with less dead space and three-column legend. A fixture with distant nodes also generated a bounded PNG. The PDF from the same fixture was byte-for-byte identical to the legacy PDF path. Prior visual version assertions were updated only for the app version; unchanged map resource versions remain at 4.5.6. Other browser suites were not rerun. Actual reported PNG was not provided, so acceptance of the user's real tree remains outstanding; no live Edge, physical USB or standalone testing claimed. Retain v4.5.6 and back up before deployment.
+**QA:** 123 fresh passing checks (65 Node regression, 30 focused novel-transfer Chromium checks, 28 emergency recovery Chromium checks). The exact prior 4.5.7 QA writer backup was imported into a disposable simulated Claire bookshelf. Existing novel, map and other writer files were byte-for-byte unchanged; writer-level series/map indexes gained only the imported records. Tests also covered cancellation, duplicate protection, a failed shared-index write and corrupt final novel readback with rollback, one-book export and reimport, multi-book selection, map image and revision transfer, unsafe paths and corrupt ZIP rejection, and separate writer restoration. Browser navigation is blocked by the QA environment; tests inject the production scripts, use simulated storage handles and a test-only SHA-256 bridge, and exercise the production map validator through a data-URL module. Live deployment, native File System Access, physical drive failure, multi-tab conflicts, large libraries, mobile and standalone acceptance remain outstanding. Unrelated workspace suites were not rerun. Retain v4.5.7 and back up before installing; use the GitHub Update Only ZIP over the full v4.5.7 release.
 
-**Roadmap:** v4.6 Multi-Window Workspace (synchronization, safe saves and recovery); v4.7 two-workspace Docking and adaptive Ultrawide support (constrain text-heavy layouts; expand canvas-based workspaces); v4.8 tentative Glass UI. These are planning only.
+**Roadmap:** v4.6 Multi-Window Workspace; v4.7 two-workspace docking and adaptive ultrawide layouts; v4.8 tentative Glass UI. No implementation of these features in this release.
 
-## Freshly executed tests
+## Test evidence
 
-| Suite | Passed | Exit |
-|---|---:|---:|
-| Node regression | 65 | 0 |
-| PNG-focused Chromium | 18 | 0 |
-| Character Tree Chromium | 26 | 0 |
-| Character profile Chromium | 21 | 0 |
-| Existing PDF/UI Chromium | 27 | 0 |
-| Total | 157 | |
-
-The full PNG-focused check list is included in tests/QA_BROWSER_RESULTS.txt. All completed browser suites reported no page errors. The earlier v4.5.6 map timeout is not resolved or counted here. No full regression rerun, actual user PNG inspection, live deployment, physical storage, standalone executable or maximum-scale real-library acceptance. The PNG button was exercised with real browser downloads. Test fixtures are synthetic and contain no writer data.
-
-## Chief QA acceptance
-
-Back up the library. Apply GitHub Update Only to complete v4.5.6. Hard-refresh. Export the tree to PNG; inspect at fit-to-window and 100% zoom. Check names, lifespans, routes, legend, collapsed members and all offscreen cards. Compare PDF against v4.5.6 if desired. Verify original positions and group state remain unchanged. If quality is still insufficient, provide the exported PNG and approximate character count. Keep v4.5.6 for rollback.
+- `tests/QA_NODE_RESULTS.txt` — fresh Node results.
+- `tests/QA_BROWSER_RESULTS.txt` — fresh focused transfer and recovery logs.
+- `tests/browser-v458-transfer.py` and `tests/fixtures/novel-transfer-qa.zip` — reproducible synthetic fixture and test harness.
+- `tutorial-assets/novel-transfer-v458-qa.png` — actual browser preview.

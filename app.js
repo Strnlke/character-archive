@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.5.7';
+const APP_VERSION = '4.5.8';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.5.8','Novel Import & Export',['Transfer individual novels into an existing writer bookshelf','Review and verify ZIP contents; preserve existing novels and copy associated maps independently']],
   ['4.5.7','Character Tree PNG Quality Hotfix',['Sharper, tightly framed PNG with compact relationship list','PDF export and saved tree layout unchanged']],
   ['4.5.6','Direct PDF Export & Interface Refinements',['Local PDF downloads for profiles, collections, trees, maps and manuscript reports','PDF option and aligned Custom Export checklist']],
   ['4.5.5','Manuscript Workflow Refinements',['Visual custom insertion and return to Writing Desk','Edit, remove and undo added sections in the Reader','Unified manuscript downloads and combined character mentions']],
@@ -2373,6 +2374,7 @@ async function beginRestorePreview(event){
     const loaded=unpackWriterZip(await file.arrayBuffer());pendingWriterRestore=loaded;
     $('restorePreviewDetails').textContent='Backup writer: '+loaded.meta.writer.name+' · '+loaded.books+' books · '+loaded.characters+' characters · '+loaded.content.length+' total files · Exported '+formatMoment(loaded.meta.exportedAt)+'.';
     $('restoreWriterName').value=loaded.meta.writer.name+' (Restored)';
+    if($('restoreAsNovelBtn'))$('restoreAsNovelBtn').classList.toggle('hidden',!state.writer);
     $('restorePreviewStatus').textContent='No changes have been made.';
     $('restorePreviewDialog').showModal();
   }catch(e){pendingWriterRestore=null;toast('Cannot read backup: '+e.message,true);}
@@ -4065,11 +4067,12 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.5.7','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.5.8','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }
 function init() {
+  if(typeof ntInstall==='function')ntInstall();
   $('footerVersion').textContent='v'+APP_VERSION;
   $('gettingStartedBtn').onclick=openTutorial;
   $('footerTutorialBtn').onclick=openTutorial;
@@ -4214,7 +4217,7 @@ function init() {
   $('exportPdfNovelBtn').onclick = () => void exportPdf('novel');
   $('exportDocxNovelBtn').onclick = () => void exportDocx('novel');
   window.addEventListener('beforeunload', event => {
-    if ((typeof msUI!=='undefined'&&(msDirty()||msUI.pending||msUI.busy||ms455Insertion||ms455Editing||$('msAdditionDialog')?.open)) || timelineWriteBusy || tlSaving || recoveryBusy || memoryRecovery.pending.size || memoryRecovery.lastFailure || hasUnsaved() || !!state.saving || treeUnsaved() || !!state.treeSaving || !!pendingImport || !!pendingWriterRestore || writerFolderBusy) { event.preventDefault(); event.returnValue = ''; }
+    if ((typeof msUI!=='undefined'&&(msDirty()||msUI.pending||msUI.busy||ms455Insertion||ms455Editing||$('msAdditionDialog')?.open)) || timelineWriteBusy || tlSaving || recoveryBusy || memoryRecovery.pending.size || memoryRecovery.lastFailure || hasUnsaved() || !!state.saving || treeUnsaved() || !!state.treeSaving || !!pendingImport || !!pendingWriterRestore || writerFolderBusy || (typeof ntBusy!=='undefined'&&ntBusy)) { event.preventDefault(); event.returnValue = ''; }
   });
   setStage('folder');
 }
