@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.5.6';
+const APP_VERSION = '4.5.7';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.5.7','Character Tree PNG Quality Hotfix',['Sharper, tightly framed PNG with compact relationship list','PDF export and saved tree layout unchanged']],
   ['4.5.6','Direct PDF Export & Interface Refinements',['Local PDF downloads for profiles, collections, trees, maps and manuscript reports','PDF option and aligned Custom Export checklist']],
   ['4.5.5','Manuscript Workflow Refinements',['Visual custom insertion and return to Writing Desk','Edit, remove and undo added sections in the Reader','Unified manuscript downloads and combined character mentions']],
   ['4.5.4','Manuscript Workspace Refinements',['Copy All, Clear All and persistent Undo in Writing Desk','Add writing to a separate combined manuscript; original unchanged','Manage, move and export additions with verified saves']],
@@ -3526,9 +3527,72 @@ async function treePNGBlob(){
     if(!blob)throw Error('PNG encoder failed');return blob;
   }finally{URL.revokeObjectURL(url);}
 }
+/* v4.5.7: PNG-only presentation. Keep the approved PDF's legacy SVG/raster path intact. */
+function treeHighQualityPNGScene(){
+  const doc=new DOMParser().parseFromString(exportTreeSVG(),'image/svg+xml');
+  const svg=document.importNode(doc.documentElement,true);
+  const children=[...svg.children],legendStart=children.findIndex(el=>el.localName==='line');
+  const graphItems=children.slice(1,legendStart<0?children.length:legendStart);
+  const legendItems=legendStart<0?[]:children.slice(legendStart+2).filter(el=>el.localName==='text');
+  const measure=document.createElement('canvas').getContext('2d');
+  const make=(tag,attrs={},text)=>{const el=svgEl(tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(text!==undefined)el.textContent=text;return el;};
+  const font=(size,bold=false)=>{measure.font=`${bold?'bold ':''}${size}px Arial, sans-serif`;};
+  const fit=(value,width)=>{const chars=Array.from(String(value));if(measure.measureText(chars.join('')).width<=width)return chars.join('');while(chars.length&&measure.measureText(chars.join('')+'…').width>width)chars.pop();return chars.join('')+'…';};
+  const wrap=(value,width)=>{const lines=[];let line='';for(const word of String(value).split(/\s+/u).filter(Boolean)){if(line&&measure.measureText(line+' '+word).width<=width){line+=' '+word;continue;}if(line){lines.push(line);line='';}for(const ch of word){if(line&&measure.measureText(line+ch).width>width){lines.push(line);line='';}line+=ch;}}if(line)lines.push(line);return lines.length?lines:[''];};
+  const cards=graphItems.filter(el=>el.localName==='g');
+  for(const [i,card] of cards.entries()){
+    const c=state.characters[i],texts=[...card.querySelectorAll('text')];if(!c||!texts.length)continue;
+    const name=texts[0];font(15,true);let lines=wrap(c.name,152);if(lines.length>2)lines=[lines[0],fit(lines.slice(1).join(' '),152)];
+    name.replaceChildren(...lines.map((line,j)=>make('tspan',{x:14,y:lines.length===1?35:27+j*17},line)));
+    for(const [j,t] of texts.slice(1).entries()){font(j===0?12:11);const original=j===0?(c.story?.role||'Character'):characterLifespan(c);t.replaceChildren(document.createTextNode(fit(original,152)));}
+  }
+  // Text labels are bounded by their backing rectangles, even for wide glyphs.
+  for(const [i,el] of graphItems.entries())if(el.localName==='text'&&graphItems[i-1]?.localName==='rect'){
+    font(11);el.textContent=fit(el.textContent,Math.max(8,Number(graphItems[i-1].getAttribute('width'))-10));
+  }
+  const graph=make('g');graph.append(...graphItems);svg.replaceChildren(graph);
+  // Measure actual vector content, including bends/labels outside the nominal node bounds.
+  // Temporary element is invisible and does not modify the tree workspace.
+  svg.style.cssText='position:fixed;left:-100000px;top:0;visibility:hidden;pointer-events:none';
+  document.body.append(svg);let bounds;try{bounds=graph.getBBox();}finally{svg.remove();svg.removeAttribute('style');}
+  const pad=28,graphW=Math.max(1,bounds.width),graphH=Math.max(1,bounds.height);
+  const width=Math.ceil(Math.max(graphW+pad*2,legendItems.length?480:240));
+  graph.setAttribute('transform',`translate(${pad+(width-2*pad-graphW)/2-bounds.x} ${pad-bounds.y})`);
+  let height=Math.ceil(graphH+pad*2);
+  if(!cards.length){graph.setAttribute('transform','translate(0 0)');graph.append(make('text',{x:width/2,y:54,'text-anchor':'middle',fill:'#b8cee5','font-family':'Arial,sans-serif','font-size':14},'No characters in this tree.'));height=100;}
+  if(legendItems.length){
+    const gap=22,cols=Math.max(1,Math.min(3,Math.floor((width-2*pad+gap)/320))),colW=(width-2*pad-gap*(cols-1))/cols;
+    const legend=make('g',{'font-family':'Arial,sans-serif'});legend.append(make('line',{x1:pad,x2:width-pad,y1:height,y2:height,stroke:'#547394'}),make('text',{x:pad,y:height+25,fill:'#e3f0ff','font-size':17,'font-weight':'bold'},'Relationships'));
+    let y=height+49;font(14);
+    for(let i=0;i<legendItems.length;i+=cols){let rows=1;for(let j=0;j<cols&&i+j<legendItems.length;j++){
+      const item=legendItems[i+j],lines=wrap(item.textContent,colW-4),x=pad+j*(colW+gap);rows=Math.max(rows,lines.length);
+      const t=make('text',{x,y,fill:item.getAttribute('fill')||'#e3f0ff','font-size':14});t.append(...lines.map((line,k)=>make('tspan',{x,y:y+k*19},line)));legend.append(t);
+    }y+=rows*19+8;}
+    svg.append(legend);height=Math.ceil(y+pad-8);
+  }
+  svg.prepend(make('rect',{width:'100%',height:'100%',fill:'#101a28'}));
+  svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+  // Explicit intrinsic raster dimensions, not an enlarged low-resolution canvas.
+  // Limit allocation to 24 million pixels and 8192 px per side.
+  const scale=Math.min(3,8192/Math.max(width,height),Math.sqrt(24e6/(width*height)));
+  const w=Math.max(1,Math.floor(width*scale)),h=Math.max(1,Math.floor(height*scale));
+  svg.setAttribute('width',w);svg.setAttribute('height',h);
+  return {svg:new XMLSerializer().serializeToString(svg),width:w,height:h,scale};
+}
+async function treeHighQualityPNGBlob(){
+  const scene=treeHighQualityPNGScene(),url=URL.createObjectURL(new Blob([scene.svg],{type:'image/svg+xml;charset=utf-8'}));
+  let canvas;
+  try{
+    const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Image could not be rendered'));img.src=url;});
+    canvas=document.createElement('canvas');canvas.width=scene.width;canvas.height=scene.height;
+    const ctx=canvas.getContext('2d');if(!ctx)throw Error('Image is too large for this browser.');
+    ctx.drawImage(img,0,0);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!blob||!blob.size)throw Error('PNG encoder failed');return {blob,...scene};
+  }finally{URL.revokeObjectURL(url);if(canvas){canvas.width=1;canvas.height=1;}}
+}
 async function exportTreePNG(){
   if(!state.novel||!(await flush()))return;
-  try{const blob=await treePNGBlob();downloadBlob(blob,folderSafe(state.novel.name)+'-character-tree.png');toast('Full character tree exported as PNG.');}
+  try{const result=await treeHighQualityPNGBlob();downloadBlob(result.blob,folderSafe(state.novel.name)+'-character-tree.png');toast(`Full character tree exported as PNG (${result.width} × ${result.height}).`+(result.scale<1?' Large tree scaled to fit safe image limits.':''));}
   catch(e){toast('Tree export failed: '+e.message,true);}
 }
 async function exportTreePDF(){
@@ -4001,7 +4065,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.5.6','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.5.7','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }
