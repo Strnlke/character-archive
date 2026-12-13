@@ -1,71 +1,64 @@
-# Character Bookshelf v4.5.3 — Manuscript Workspace Expansion
+# Character Bookshelf v4.5.4 — QA report
+December 13, 2026 | QA candidate | Base v4.5.3
 
-December 13, 2026 • QA candidate • Base: complete v4.5.2 full release, ZIP integrity verified.
+## Results
 
-## Test summary
+| Suite | Passed |
+|---|---:|
+| Node regression | 65/65 |
+| New Writing Desk / combined export | 37/37 |
+| Existing manuscript | 43/43 |
+| Timeline | 46/46 |
+| Character profiles | 21/21 |
+| Character Tree | 26/26 |
+| World Maps (isolated rerun) | 43/43 |
+| Emergency recovery | 28/28 |
+| **Total** | **309/309** |
 
-| Suite | Passed | Failed |
-|---|---:|---:|
-| Node regression | 65 | 0 |
-| Manuscript expansion (isolated Chromium) | 43 | 0 |
-| Timeline | 46 | 0 |
-| Character profile | 21 | 0 |
-| Character Tree | 26 | 0 |
-| World Maps | 43 | 0 |
-| Emergency recovery | 28 | 0 |
-| Total | 272 | 0 |
+All completed browser suites reported no page errors. Initial parallel map run interrupted after 32 passes; isolated rerun passed all 43. The earlier interrupted run is not double-counted. Test-only SHA-256 bridge and clipboard stub; no real user data used.
 
-All counts refer to actual harness assertions on disposable synthetic data. Browser suites reported no page errors. No production library, physical USB, native Windows folder picker, actual deployed website or offline executable tested. Normal navigation was blocked in this sandbox; scripts/styles were loaded into an isolated Chromium page, with simulated directory and file handles. The focused test uses a test-only Python SHA-256 bridge in the insecure test context, not in production. Actual Word document ZIP exports were parsed; Microsoft Word visual layout and real PDF printing have not been tested. Earlier tree/map tests exercise their own scope; no simultaneous windows claimed. Prior tests were rerun for this release; version-only assertions updated. Browser log includes all completed suites.
+## New checks
+- existing reader defaults and no sidecar writes on open
+- Copy All captures unsaved text and whitespace without selecting it
+- copy does not save or mutate draft
+- clear stores empty text and exact undo copy on disk
+- Undo remains available after reopening
+- Undo restores cleared text and retains newly typed text
+- Undo can switch back to preserved new writing
+- Add dialog defaults to end and contains exact draft
+- addition saves independently without clearing draft
+- added text visible in combined reader
+- original source bytes unchanged
+- combined chapter word count includes addition
+- original download returns exact untouched imported bytes
+- added labels optional while text remains
+- combined TXT export includes original plus added text by default
+- can exclude additions from marked export
+- selected reader paragraph carried into insertion dialog
+- reader interleaves selected passage with original
+- chapter end placements and new heading order match reader
+- chapter counts include appended words in correct chapter
+- combined DOCX contains new chapter and ordered additions
+- combined HTML includes added chapter
+- edit defaults to keeping location
+- edited addition preserves location
+- removing addition leaves original paragraph intact
+- saved additions survive reopening
+- replacement draft retains additions but does not guess placement
+- combined export refuses to silently omit unplaced passages
+- unplaced writing remains available for download in desk
+- failed addition retains proposed copy in recovery snapshot
+- failed addition does not overwrite verified copy
+- retry saves one addition only
+- failed clear retains both empty draft and undo copy in recovery
+- recovered library restores clear undo
+- recovered additions survive even without original reference
+- writer backup includes addition records and undo-capable draft
+- no page errors
 
-## Focused checks
-- PASS: reader is default and existing annotations / mentions visible
-- PASS: no draft or marking files created by viewing
-- PASS: original chapter recognized with word count
-- PASS: chapter marker is persisted separately
-- PASS: chapter heading and word counts appear in reader
-- PASS: green highlight persists exact text offsets
-- PASS: highlight is visibly registered
-- PASS: character mention decoration and saved highlight coexist
-- PASS: second color independent
-- PASS: color filtering keeps chapter and matching highlight
-- PASS: read-only imported reference bytes unchanged
-- PASS: existing passage annotation still saves independently
-- PASS: Word export genuine DOCX with heading, shading and page breaks
-- PASS: TXT export contains explicit highlight notation
-- PASS: printable export preserves visual marking and heading
-- PASS: Writing Desk opens independently of reader
-- PASS: draft word count and unsaved state
-- PASS: draft verified in separate recoverable JSON
-- PASS: focus mode opens
-- PASS: Escape closes focus mode
-- PASS: draft TXT export exact
-- PASS: draft Word export includes both lines
-- PASS: switching to reader verifies unsaved draft first
-- PASS: reopening loads saved draft
-- PASS: markings relocate to unique unchanged paragraph and context
-- PASS: ambiguous highlight stays review-needed rather than guessed
-- PASS: explicit reattachment persists revised source
-- PASS: failed marking write preserves last verified record and pending marking
-- PASS: pending marking included in snapshot
-- PASS: retry commits pending marking
-- PASS: DOCX source loads via real importer and parser
-- PASS: unmatched markings kept across DOCX replacement
-- PASS: DOCX text can be highlighted
-- PASS: removing a marking never removes source text
-- PASS: failed handle lookup retains dirty draft
-- PASS: recovery snapshot contains unsaved draft before handle lookup
-- PASS: direct recovery includes new draft without original drive
-- PASS: continue working loads recovered writing draft
-- PASS: recovered copy does not pretend excluded reference exists
-- PASS: normal writer ZIP includes draft and marking sidecars
-- PASS: external draft conflict refuses overwrite
-- PASS: mobile writing controls remain available
-- PASS: no browser page errors
+## Limits and acceptance
 
-## Decisions, limitations and remaining acceptance
-
-- Read-only Reader remains default. One separate plain-text Writing Desk per novel; explicit Save/Ctrl+S, verified save on navigation, no automatic periodic autosave. Drafts and annotations remain independent from the imported copy. The browser's unsaved RAM is not durable if it crashes. Back up real work.
-- Marking tool supports DOCX/TXT, single paragraph at a time; PDF stays native, with existing notes report. Highlight placement on changed drafts is deliberately conservative. Markings are preserved even if not placed; no guessed match. Original reference formatting is NOT guaranteed in new reconstructed exports. Use the original source for exact formatting and images; new DOCX/TXT/printable HTML files are independent. No table of contents export. Existing margin-note PDF export remains separate.
-- New files use existing verified write path, baseline checks and same-tab serialization. Test includes write failure before handle acquisition, failed marking write and retry, direct recovery with Continue working, external draft conflict, and normal writer ZIP contents. Failed first file creation may leave an empty file that requires recovery rather than overwrite. Concurrent external edits are not atomic; use one tab. RAM recovery still excludes imported reference copies and map source images.
-- No automated migration. The previous version does not expose the two new sidecars; retain v4.5.2 and independent pre-update data backup for rollback. Do not run older versions against the only copy of new work. Multi-window and glass UI deferred. No Character Creator expansion.
-- Chief QA acceptance: test on a disposable library, confirm Reader default, create/save/reopen Writing Desk draft, create and move markers, recolor/remove highlights, export DOCX and print-ready HTML, compare against source, test backup and recovery to a healthy destination. Test actual Edge, large realistic DOCX, physical USB, native printing, full backup/restore and offline release separately.
+- Native clipboard permission and browser download behavior in deployed Edge are unverified. No physical USB tests or real Microsoft Word printing. Existing PDF reader only; combined insertion requires readable DOCX/TXT. No full restore, large real manuscripts or real mobile acceptance. The standalone executable was not built.
+- Clear/Undo uses one persistent copy, not unlimited history. Replacing a previous undo copy requires confirmation. Additions are paragraph-boundary inserts, not a rich-text editor. Added text is not indexed by existing mention/annotation tools. Source changes require review of additions before combined export. Original bytes remain untouched. The older source-notes PDF export is not the combined export.
+- Keep real library backups and full v4.5.3 release. Do not test on sole copies. No multi-window editing guarantee. No changes to recovery speed, map, timeline or character functionality.
+- Acceptance: in a disposable novel, copy unsaved text; clear and reopen, then undo; add text at end, chapter and before a paragraph; export combined and original; replace import and check review; exercise recovery on removable media. Approve only after hands-on verification.

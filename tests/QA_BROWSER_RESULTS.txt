@@ -1,4 +1,46 @@
-=== browser-v453-manuscript ===
+v4.5.4 disposable browser harnesses
+
+New Writing Desk / combined export
+PASS existing reader defaults and no sidecar writes on open
+PASS Copy All captures unsaved text and whitespace without selecting it
+PASS copy does not save or mutate draft
+PASS clear stores empty text and exact undo copy on disk
+PASS Undo remains available after reopening
+PASS Undo restores cleared text and retains newly typed text
+PASS Undo can switch back to preserved new writing
+PASS Add dialog defaults to end and contains exact draft
+PASS addition saves independently without clearing draft
+PASS added text visible in combined reader
+PASS original source bytes unchanged
+PASS combined chapter word count includes addition
+PASS original download returns exact untouched imported bytes
+PASS added labels optional while text remains
+PASS combined TXT export includes original plus added text by default
+PASS can exclude additions from marked export
+PASS selected reader paragraph carried into insertion dialog
+PASS reader interleaves selected passage with original
+PASS chapter end placements and new heading order match reader
+PASS chapter counts include appended words in correct chapter
+PASS combined DOCX contains new chapter and ordered additions
+PASS combined HTML includes added chapter
+PASS edit defaults to keeping location
+PASS edited addition preserves location
+PASS removing addition leaves original paragraph intact
+PASS saved additions survive reopening
+PASS replacement draft retains additions but does not guess placement
+PASS combined export refuses to silently omit unplaced passages
+PASS unplaced writing remains available for download in desk
+PASS failed addition retains proposed copy in recovery snapshot
+PASS failed addition does not overwrite verified copy
+PASS retry saves one addition only
+PASS failed clear retains both empty draft and undo copy in recovery
+PASS recovered library restores clear undo
+PASS recovered additions survive even without original reference
+PASS writer backup includes addition records and undo-capable draft
+PASS no page errors
+
+
+Existing manuscript
 PASS reader is default and existing annotations / mentions visible
 PASS no draft or marking files created by viewing
 PASS original chapter recognized with word count
@@ -43,8 +85,9 @@ PASS external draft conflict refuses overwrite
 PASS mobile writing controls remain available
 PASS no browser page errors
 
-=== browser-v452-timeline ===
-PASS loaded application reports v4.5.3
+
+Timeline
+PASS loaded application reports v4.5.4
 PASS standard opens by default, list preserved
 PASS opening timeline is read-only, legacy and custom data intact
 PASS graph optional, standard hidden
@@ -86,13 +129,14 @@ PASS explicit date supplies blank year
 PASS mobile viewport retains optional hourly navigation and scroll grid
 PASS no data writes from view switching or export
 PASS 500 event graph render-only stress fixture
-500 graph events render ms: 107
+500 graph events render ms: 62
 PASS failed tracked timeline write keeps dialog and leaves verified file unchanged
 PASS failed timeline write is retained in existing recovery pending bytes
 PASS retry verifies save and clears pending data
 PASS no browser page errors
 
-=== browser-v45-profile ===
+
+Character profiles
 PASS legacy profile opens with both years blank
 PASS opening legacy record does not change disk
 PASS new profiles have blank optional year fields
@@ -115,7 +159,8 @@ PASS clear death year saves blank, not alive or a guessed value
 PASS both year inputs remain visible on mobile viewport
 PASS no browser page errors
 
-=== browser-v44-tree ===
+
+Character Tree
 PASS initial render of five cards and spouse drop target
 PASS drag onto partner midpoint prompts explicit confirmation
 PASS cancel leaves relationships and positions unchanged
@@ -141,10 +186,11 @@ PASS collapsed group moves every hidden member
 PASS drag empty workspace pans scroll position
 PASS dissolve removes container only
 PASS 500 character / 499 relationship DOM fixture
-Render-only fixture ms: 361
+Render-only fixture ms: 231
 PASS no browser page errors
 
-=== browser-v44-maps ===
+
+World Maps (isolated rerun)
 PASS startup / blank map
 PASS default returns to navigation
 PASS navigation does not place another object
@@ -187,10 +233,11 @@ PASS pointer cancellation leaves no object or preview
 PASS drag and click are single undoable actions
 PASS dragged geometry exports without temporary preview
 PASS render-only 1,080-object stress fixture
-Stress DOM construction ms (harness only): 19
+Stress DOM construction ms (harness only): 15
 PASS no browser page errors
 
-=== browser-v451-recovery ===
+
+Emergency recovery
 PASS initial dialog suggests reusable folder
 PASS copy button present and explicit keep-open warning
 PASS failed retry leaves memory intact
@@ -219,3 +266,5 @@ PASS partial snapshot clearly labelled
 PASS second incident new edits saved in separate copy
 PASS partial recovery can be deliberately reopened
 PASS no browser page errors
+
+Parallel map run was interrupted after 32 passes. Completed isolated rerun above.

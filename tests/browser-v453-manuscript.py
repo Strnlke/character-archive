@@ -28,10 +28,10 @@ try:
   ev('qaSelect(1,0,3)');p.select_option('#msQuickColor','green');p.click('#msQuickHighlight');saved(2);check('green highlight persists exact text offsets',ev("async()=>{const m=(await qaGet(MS_MARKS)).items[1];return m.color==='green'&&m.anchor.start===0&&m.anchor.end===3}"))
   check('highlight is visibly registered',ev("CSS.highlights.get('ms453-green').size===1"));ev("showCharacterMentions(state.characters[0].id);jumpToManuscriptMention(0)");check('character mention decoration and saved highlight coexist',p.locator('.manuscriptActiveMark').inner_text()=='Ada' and ev("CSS.highlights.get('ms453-green').size===1"))
   ev('qaSelect(2,4,14)');p.select_option('#msQuickColor','pink');p.click('#msQuickHighlight');saved(3);check('second color independent',ev("CSS.highlights.get('ms453-pink').size===1&&CSS.highlights.get('ms453-green').size===1"));p.select_option('#msHighlightFilter','green');check('color filtering keeps chapter and matching highlight',p.locator('.msMarkCard').count()==2);p.select_option('#msHighlightFilter','all')
-  ev("$('toast').classList.add('hidden');window.scrollTo(0,0)");p.screenshot(path=str(ROOT/'tutorial-assets/manuscript-v453-reader-qa.png'),full_page=True)
+  ev("$('toast').classList.add('hidden');window.scrollTo(0,0)");p.screenshot(path='/tmp/cb454-regression-reader.png',full_page=True)
   check('read-only imported reference bytes unchanged',ev("async()=>await(await(await qaDir.getFileHandle('manuscript-qa.txt')).getFile()).text()===qaText"))
   ev('qaSelect(2,0,3)');p.click('#addPassageNote');p.fill('#annotationTextInput','Existing note test');p.click('#annotationEditForm [type=submit]');p.wait_for_selector('#annotationEditDialog',state='hidden');check('existing passage annotation still saves independently',ev("async()=> (await qaGet(ANNOTATIONS_FILE)).notes[0].text==='Existing note test'"))
-  p.locator('#msTools details').nth(1).locator('summary').click();p.check('#msExportNotes');
+  p.locator('#msTools details').filter(has_text='Export marked / combined manuscript').locator('summary').click();p.check('#msExportNotes');
   with p.expect_download() as dl:p.click('#msExport')
   with zipfile.ZipFile(dl.value.path()) as z:
    xml=z.read('word/document.xml');ET.fromstring(xml);check('Word export genuine DOCX with heading, shading and page breaks',b'Chapter Two' in xml and b'w:shd' in xml and b'w:pageBreakBefore' in xml and b'w:pStyle w:val="Heading1"' in xml and b'Existing note test' in xml)
@@ -42,7 +42,7 @@ try:
   with p.expect_download() as dl:p.click('#msExport')
   check('printable export preserves visual marking and heading', '<mark style="background:#b7e6a4">Ada</mark>' in pathlib.Path(dl.value.path()).read_text())
   p.click('#msNav [data-mode=desk]');check('Writing Desk opens independently of reader',p.locator('#msDesk').is_visible() and p.locator('#msReaderPanel').is_hidden());p.fill('#msDraftText','My draft.\nSecond line.');check('draft word count and unsaved state',p.locator('#msDraftCount').inner_text()=='4 words' and 'Unsaved' in p.locator('#msDraftStatus').inner_text());p.click('#msDraftSave');p.wait_for_function('!msDirty()&&!msUI.busy');check('draft verified in separate recoverable JSON',ev("async()=> (await qaGet(MS_DRAFT)).text==='My draft.\\nSecond line.'&&memoryRecovery.files.has('writer/book/'+MS_DRAFT)"))
-  p.click('#msFocus');check('focus mode opens',ev("$('msDesk').classList.contains('msFocus')"));p.keyboard.press('Escape');check('Escape closes focus mode',not ev("$('msDesk').classList.contains('msFocus')"));ev("$('toast').classList.add('hidden');window.scrollTo(0,0)");p.screenshot(path=str(ROOT/'tutorial-assets/manuscript-v453-desk-qa.png'))
+  p.click('#msFocus');check('focus mode opens',ev("$('msDesk').classList.contains('msFocus')"));p.keyboard.press('Escape');check('Escape closes focus mode',not ev("$('msDesk').classList.contains('msFocus')"));ev("$('toast').classList.add('hidden');window.scrollTo(0,0)");p.screenshot(path='/tmp/cb454-regression-desk.png')
   with p.expect_download() as dl:p.click('#msDraftTxt')
   check('draft TXT export exact',pathlib.Path(dl.value.path()).read_text()=='My draft.\nSecond line.')
   with p.expect_download() as dl:p.click('#msDraftDocx')

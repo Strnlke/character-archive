@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.5.3';
+const APP_VERSION = '4.5.4';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.5.4','Manuscript Workspace Refinements',['Copy All, Clear All and persistent Undo in Writing Desk','Add writing to a separate combined manuscript; original unchanged','Manage, move and export additions with verified saves']],
   ['4.5.3','Manuscript Workspace Expansion',['Optional Writing Desk with separate draft, verified save and Word/TXT export','Chapter markers, counts, highlights and marked manuscript export for TXT/DOCX','Existing read-only references and notes preserved']],
   ['4.5.2','Timeline Workspace Expansion',['Standard Timeline remains default; optional graph and hourly views','Shared day timeline, optional expandable character lanes, times, durations, colors and SVG export','Existing Character Creator timeline interface and storage recovery unchanged']],
   ['4.5.1','Emergency Recovery Hotfix',['Clear folder recovery instructions with a reusable Character Bookshelf Back-up folder','Verified direct copies in separate dated folders; optional emergency ZIP download','Cancelled or failed recovery attempts keep available work in memory']],
@@ -4031,7 +4032,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.5.3','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.5.4','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }

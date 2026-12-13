@@ -23,7 +23,7 @@ with sync_playwright() as pw:
   check('revision snapshot preserves original record',page.evaluate("async()=>{const r=await listRevisions(state.active);return r.length>0&&JSON.stringify(await readJSON(r[0].handle))===JSON.stringify(qaOriginal)}"))
   page.evaluate("async()=>{const c=state.active;Object.assign(c,await qaRead());renderEditor()}")
   check('reopen displays both saved dates',born.input_value()=='c. 1954' and died.input_value()=='2008')
-  page.locator('#section-basic').scroll_into_view_if_needed();page.evaluate("$('toast').classList.add('hidden')");page.screenshot(path=str(ROOT/'tutorial-assets/profile-v45-qa.png'))
+  page.locator('#section-basic').scroll_into_view_if_needed();page.evaluate("$('toast').classList.add('hidden')");page.screenshot(path='/tmp/cb454-regression-profile-v45-qa.png')
   check('search uses friendly year labels and existing field keys',page.evaluate("()=>{const p=collectSearchableParts(state.active,new Map());return p.some(x=>x.label==='Basic Information / Year born'&&x.key==='yearBorn'&&matchWholeWord(x.value,'1954')>=0)&&p.some(x=>x.key==='yearDied'&&x.value==='2008')}"))
   check('profile PDF and DOCX export section model includes both years',page.evaluate("()=>{const p=exportSections(state.active)[0].entries;return p.some(x=>x.label==='Year born'&&x.value==='c. 1954')&&p.some(x=>x.label==='Year died'&&x.value==='2008')}"))
   with page.expect_download() as dl:page.evaluate("()=>{void exportDocx('character')}")
