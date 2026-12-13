@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.5.9';
+const APP_VERSION = '4.5.10';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.5.10','Timeline full-screen & export defaults',['Restore actual full-screen expansion in Hourly and Graph views','Manuscript Page breaks (Word / PDF) unchecked by default']],
   ['4.5.9','Direct novel JSON transfer',['Import JSON or ZIP directly into the existing bookshelf','Export a complete novel as JSON or ZIP; keep existing duplicate and verification safeguards']],
   ['4.5.8','Novel Import & Export',['Transfer individual novels into an existing writer bookshelf','Review and verify ZIP contents; preserve existing novels and copy associated maps independently']],
   ['4.5.7','Character Tree PNG Quality Hotfix',['Sharper, tightly framed PNG with compact relationship list','PDF export and saved tree layout unchanged']],
@@ -2839,7 +2840,7 @@ function tlLabel(text,input){const l=el('label','',text);l.append(input);return 
 function tlUpdate(fn,reset=false){fn();if(reset)tlView.scrollReset=true;renderTimeline();}
 function tlChangeMode(mode){if(!['standard','graph','hourly'].includes(mode))return;tlExitFull();tlView.mode=mode;tlView.zoom=1;tlView.scrollReset=true;renderTimeline();}
 function tlExitFull(){const host=$('timelineVisual');if(document.fullscreenElement===host)void document.exitFullscreen().catch(()=>{});host?.classList.remove('tlFallbackFull');const b=$('tlFullBtn');if(b)b.textContent='Full screen';}
-async function tlToggleFull(){const host=$('timelineVisual');if(host.classList.contains('tlFallbackFull')){tlExitFull();return;}host.classList.add('tlFallbackFull');const b=$('tlFullBtn');if(b)b.textContent='Exit full screen';}
+function tlToggleFull(){const host=$('timelineVisual');if(host.classList.contains('tlFallbackFull'))tlExitFull();else host.classList.add('tlFallbackFull');renderTimeline();$('tlFullBtn')?.focus({preventScroll:true});}
 function tlExport(){if(!tlView.svg)return;const svg=tlView.svg.cloneNode(true);svg.querySelectorAll('[tabindex]').forEach(n=>{n.removeAttribute('tabindex');n.removeAttribute('role');});svg.removeAttribute('role');svg.removeAttribute('style');const text=new XMLSerializer().serializeToString(svg);downloadBlob(new Blob([text],{type:'image/svg+xml;charset=utf-8'}),`Timeline-${tlView.mode}-${(state.novel?.name||'novel').replace(/[^a-zA-Z0-9_-]+/g,'-')}${tlView.mode==='hourly'?'-'+tlDaySelected().replace(':','-'):''}.svg`);}
 function tlAdd(){openTimelineEventDialog();if(tlView.mode!=='hourly')return;$('tlTimingFields').open=true;$('tlDayType').value=tlView.dayType; $('tlEventDate').value=tlView.date;$('tlEventStoryDay').value=tlView.storyDay;if(tlView.dayType==='date'&&tlDateValid(tlView.date))$('eventYearInput').value=Number(tlView.date.slice(0,4));tlPrecisionVisibility();}
 function tlRenderVisual(events){for(const b of $('timelineViewNav').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.mode===tlView.mode));const standard=tlView.mode==='standard';$('timelineView').classList.toggle('tlVisualActive',!standard);$('timelineEntries').classList.toggle('hidden',!standard);$('timelineStandardTip').classList.toggle('hidden',!standard);const host=$('timelineVisual');host.classList.toggle('hidden',standard);if(standard){tlView.svg=null;return false;}const oldViewport=host.querySelector('.tlVisualViewport'),oldTop=oldViewport?.scrollTop||0,oldLeft=oldViewport?.scrollLeft||0;host.replaceChildren();const hourly=tlView.mode==='hourly';const tools=el('div','tlVisualTools'),title=el('h2','',hourly?'Hourly Timeline':'Timeline Graph'),actions=el('div','tlVisualTools');tools.append(title,actions);const updateZoom=(d)=>tlUpdate(()=>tlView.zoom=Math.max(.5,Math.min(3,Math.round((tlView.zoom+d)*100)/100)));actions.append(tlButton('+ Add event',tlAdd),tlButton('−',()=>updateZoom(-.25)),el('span','helper',Math.round(tlView.zoom*100)+'%'),tlButton('+',()=>updateZoom(.25)),tlButton('Reset zoom',()=>tlUpdate(()=>tlView.zoom=1)),tlButton('Export SVG',tlExport));const full=tlButton(document.fullscreenElement===host||host.classList.contains('tlFallbackFull')?'Exit full screen':'Full screen',()=>void tlToggleFull());full.id='tlFullBtn';actions.append(full);host.append(tools);let result;
@@ -4068,7 +4069,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.5.9','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.5.10','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }
@@ -4101,7 +4102,7 @@ function init() {
   $('tlDayType').onchange=tlPrecisionVisibility;
   $('timelineEventDialog').addEventListener('cancel',e=>{if(tlSaving)e.preventDefault();});
   document.addEventListener('fullscreenchange',()=>{const b=$('tlFullBtn');if(b)b.textContent=document.fullscreenElement===$('timelineVisual')?'Exit full screen':'Full screen';});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('timelineVisual').classList.contains('tlFallbackFull')&&!$('timelineEventDialog').open)tlExitFull();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('timelineVisual').classList.contains('tlFallbackFull')&&!document.querySelector('dialog[open]'))tlToggleFull();});
   $('timelineEventForm').addEventListener('submit',e=>void saveTimelineEvent(e));
   $('cancelEventBtn').onclick=()=>$('timelineEventDialog').close();
   $('closeRevisionsBtn').onclick=()=>$('revisionHistoryDialog').close();
