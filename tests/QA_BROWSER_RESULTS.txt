@@ -1,6 +1,130 @@
-v4.5.5 isolated Chromium disposable harnesses
+v4.5.6 isolated Chromium; disposable libraries. Broad maps suite incomplete.
 
-New manuscript workflow
+Focused PDF / UI
+PASS annotated has PDF filename
+PASS annotated parses as PDF
+PASS annotated report retains source and note, excludes additions
+PASS checkboxes are aligned and not full width
+PASS download button shares footer with back and close
+PASS combined has PDF filename
+PASS combined parses as PDF
+PASS combined PDF includes source, notes and additions
+PASS combined PDF contains colored highlighting
+PASS profile has PDF filename
+PASS profile parses as PDF
+PASS long profile paginates without losing text
+PASS collection has PDF filename
+PASS collection parses as PDF
+PASS collection contains both profiles
+PASS tree has PDF filename
+PASS tree parses as PDF
+PASS tree has one graphic
+PASS pdf-source-notes has PDF filename
+PASS pdf-source-notes parses as PDF
+PASS native PDF report identifies page and note
+PASS unicode has PDF filename
+PASS unicode parses as PDF
+PASS non-Latin fallback rendered and long token finishes
+PASS no popup or print calls
+PASS original manuscript bytes untouched
+PASS no page errors
+
+
+Focused map PDF
+PASS startup / blank map
+PASS actual map PDF has one graphic
+PASS map export uses no popup
+PASS map remains unchanged
+PASS no page errors
+
+
+Manuscript expansion
+PASS reader is default and existing annotations / mentions visible
+PASS no draft or marking files created by viewing
+PASS original chapter recognized with word count
+PASS chapter marker is persisted separately
+PASS chapter heading and word counts appear in reader
+PASS green highlight persists exact text offsets
+PASS highlight is visibly registered
+PASS character mention decoration and saved highlight coexist
+PASS second color independent
+PASS color filtering keeps chapter and matching highlight
+PASS read-only imported reference bytes unchanged
+PASS existing passage annotation still saves independently
+PASS Word export genuine DOCX with heading, shading and page breaks
+PASS TXT export contains explicit highlight notation
+PASS direct PDF preserves visual marking and heading
+PASS Writing Desk opens independently of reader
+PASS draft word count and unsaved state
+PASS draft verified in separate recoverable JSON
+PASS focus mode opens
+PASS Escape closes focus mode
+PASS draft TXT export exact
+PASS draft Word export includes both lines
+PASS switching to reader verifies unsaved draft first
+PASS reopening loads saved draft
+PASS markings relocate to unique unchanged paragraph and context
+PASS ambiguous highlight stays review-needed rather than guessed
+PASS explicit reattachment persists revised source
+PASS failed marking write preserves last verified record and pending marking
+PASS pending marking included in snapshot
+PASS retry commits pending marking
+PASS DOCX source loads via real importer and parser
+PASS unmatched markings kept across DOCX replacement
+PASS DOCX text can be highlighted
+PASS removing a marking never removes source text
+PASS failed handle lookup retains dirty draft
+PASS recovery snapshot contains unsaved draft before handle lookup
+PASS direct recovery includes new draft without original drive
+PASS continue working loads recovered writing draft
+PASS recovered copy does not pretend excluded reference exists
+PASS normal writer ZIP includes draft and marking sidecars
+PASS external draft conflict refuses overwrite
+PASS mobile writing controls remain available
+PASS no browser page errors
+
+
+Manuscript refinements
+PASS existing reader defaults and no sidecar writes on open
+PASS Copy All captures unsaved text and whitespace without selecting it
+PASS copy does not save or mutate draft
+PASS clear stores empty text and exact undo copy on disk
+PASS Undo remains available after reopening
+PASS Undo restores cleared text and retains newly typed text
+PASS Undo can switch back to preserved new writing
+PASS Add dialog defaults to end and contains exact draft
+PASS addition saves independently without clearing draft
+PASS added text visible in combined reader
+PASS original source bytes unchanged
+PASS combined chapter word count includes addition
+PASS original download returns exact untouched imported bytes
+PASS added labels optional while text remains
+PASS combined TXT export includes original plus added text by default
+PASS can exclude additions from marked export
+PASS selected reader paragraph carried into insertion dialog
+PASS reader interleaves selected passage with original
+PASS chapter end placements and new heading order match reader
+PASS chapter counts include appended words in correct chapter
+PASS combined DOCX contains new chapter and ordered additions
+PASS combined PDF includes added chapter
+PASS edit defaults to keeping location
+PASS edited addition preserves location
+PASS removing addition leaves original paragraph intact
+PASS saved additions survive reopening
+PASS replacement draft retains additions but does not guess placement
+PASS combined export refuses to silently omit unplaced passages
+PASS unplaced writing remains available for download in desk
+PASS failed addition retains proposed copy in recovery snapshot
+PASS failed addition does not overwrite verified copy
+PASS retry saves one addition only
+PASS failed clear retains both empty draft and undo copy in recovery
+PASS recovered library restores clear undo
+PASS recovered additions survive even without original reference
+PASS writer backup includes addition records and undo-capable draft
+PASS no page errors
+
+
+Manuscript workflow
 PASS standard reader remains default
 PASS legacy addition loads without migration
 PASS combined mentions include legacy addition
@@ -36,94 +160,8 @@ PASS source bytes remain unchanged after all edits
 PASS no page errors
 
 
-Manuscript refinements
-PASS existing reader defaults and no sidecar writes on open
-PASS Copy All captures unsaved text and whitespace without selecting it
-PASS copy does not save or mutate draft
-PASS clear stores empty text and exact undo copy on disk
-PASS Undo remains available after reopening
-PASS Undo restores cleared text and retains newly typed text
-PASS Undo can switch back to preserved new writing
-PASS Add dialog defaults to end and contains exact draft
-PASS addition saves independently without clearing draft
-PASS added text visible in combined reader
-PASS original source bytes unchanged
-PASS combined chapter word count includes addition
-PASS original download returns exact untouched imported bytes
-PASS added labels optional while text remains
-PASS combined TXT export includes original plus added text by default
-PASS can exclude additions from marked export
-PASS selected reader paragraph carried into insertion dialog
-PASS reader interleaves selected passage with original
-PASS chapter end placements and new heading order match reader
-PASS chapter counts include appended words in correct chapter
-PASS combined DOCX contains new chapter and ordered additions
-PASS combined HTML includes added chapter
-PASS edit defaults to keeping location
-PASS edited addition preserves location
-PASS removing addition leaves original paragraph intact
-PASS saved additions survive reopening
-PASS replacement draft retains additions but does not guess placement
-PASS combined export refuses to silently omit unplaced passages
-PASS unplaced writing remains available for download in desk
-PASS failed addition retains proposed copy in recovery snapshot
-PASS failed addition does not overwrite verified copy
-PASS retry saves one addition only
-PASS failed clear retains both empty draft and undo copy in recovery
-PASS recovered library restores clear undo
-PASS recovered additions survive even without original reference
-PASS writer backup includes addition records and undo-capable draft
-PASS no page errors
-
-
-Manuscript expansion
-PASS reader is default and existing annotations / mentions visible
-PASS no draft or marking files created by viewing
-PASS original chapter recognized with word count
-PASS chapter marker is persisted separately
-PASS chapter heading and word counts appear in reader
-PASS green highlight persists exact text offsets
-PASS highlight is visibly registered
-PASS character mention decoration and saved highlight coexist
-PASS second color independent
-PASS color filtering keeps chapter and matching highlight
-PASS read-only imported reference bytes unchanged
-PASS existing passage annotation still saves independently
-PASS Word export genuine DOCX with heading, shading and page breaks
-PASS TXT export contains explicit highlight notation
-PASS printable export preserves visual marking and heading
-PASS Writing Desk opens independently of reader
-PASS draft word count and unsaved state
-PASS draft verified in separate recoverable JSON
-PASS focus mode opens
-PASS Escape closes focus mode
-PASS draft TXT export exact
-PASS draft Word export includes both lines
-PASS switching to reader verifies unsaved draft first
-PASS reopening loads saved draft
-PASS markings relocate to unique unchanged paragraph and context
-PASS ambiguous highlight stays review-needed rather than guessed
-PASS explicit reattachment persists revised source
-PASS failed marking write preserves last verified record and pending marking
-PASS pending marking included in snapshot
-PASS retry commits pending marking
-PASS DOCX source loads via real importer and parser
-PASS unmatched markings kept across DOCX replacement
-PASS DOCX text can be highlighted
-PASS removing a marking never removes source text
-PASS failed handle lookup retains dirty draft
-PASS recovery snapshot contains unsaved draft before handle lookup
-PASS direct recovery includes new draft without original drive
-PASS continue working loads recovered writing draft
-PASS recovered copy does not pretend excluded reference exists
-PASS normal writer ZIP includes draft and marking sidecars
-PASS external draft conflict refuses overwrite
-PASS mobile writing controls remain available
-PASS no browser page errors
-
-
 Timeline
-PASS loaded application reports v4.5.5
+PASS loaded application reports v4.5.6
 PASS standard opens by default, list preserved
 PASS opening timeline is read-only, legacy and custom data intact
 PASS graph optional, standard hidden
@@ -165,14 +203,14 @@ PASS explicit date supplies blank year
 PASS mobile viewport retains optional hourly navigation and scroll grid
 PASS no data writes from view switching or export
 PASS 500 event graph render-only stress fixture
-500 graph events render ms: 55
+500 graph events render ms: 63
 PASS failed tracked timeline write keeps dialog and leaves verified file unchanged
 PASS failed timeline write is retained in existing recovery pending bytes
 PASS retry verifies save and clears pending data
 PASS no browser page errors
 
 
-Character profiles
+Profile
 PASS legacy profile opens with both years blank
 PASS opening legacy record does not change disk
 PASS new profiles have blank optional year fields
@@ -196,7 +234,7 @@ PASS both year inputs remain visible on mobile viewport
 PASS no browser page errors
 
 
-Character Tree
+Tree
 PASS initial render of five cards and spouse drop target
 PASS drag onto partner midpoint prompts explicit confirmation
 PASS cancel leaves relationships and positions unchanged
@@ -222,11 +260,42 @@ PASS collapsed group moves every hidden member
 PASS drag empty workspace pans scroll position
 PASS dissolve removes container only
 PASS 500 character / 499 relationship DOM fixture
-Render-only fixture ms: 269
+Render-only fixture ms: 183
 PASS no browser page errors
 
 
-World Maps
+Recovery
+PASS initial dialog suggests reusable folder
+PASS copy button present and explicit keep-open warning
+PASS failed retry leaves memory intact
+PASS cancel preserves original and pending work
+PASS protected folder refusal shows plain-language retry
+PASS folder picker uses read/write and Documents starting location
+PASS original folder rejected without writes
+PASS original subfolder rejected without writes
+PASS permission denial does not discard work
+PASS failed copy retains memory and prevents continue
+PASS readback mismatch prevents continue
+PASS successful direct recovery enables continue
+PASS unsaved character text preserved
+PASS pending writes included in output
+PASS prior attempts left untouched and separate dated folder created
+PASS repeated recovery creates separate copy
+PASS earlier recovery still has original recovered bytes
+PASS reopen verification failure retains original RAM
+PASS fallback ZIP contains pending and unsaved work
+PASS ZIP is stored without compression
+PASS ZIP request does not claim saved or switch location
+PASS continue connects recovered folder
+PASS recovered profile reopens with unsaved edits
+PASS same backup parent works after switching libraries
+PASS partial snapshot clearly labelled
+PASS second incident new edits saved in separate copy
+PASS partial recovery can be deliberately reopened
+PASS no browser page errors
+
+
+Broad maps — INCOMPLETE; timeout after 39 checks
 PASS startup / blank map
 PASS default returns to navigation
 PASS navigation does not place another object
@@ -266,39 +335,3 @@ PASS building drag keeps repeat active and dimensions independent
 PASS repeat click uses last dragged dimensions without duplicate
 PASS Escape restores dimensions, cancels preview and adds nothing
 PASS pointer cancellation leaves no object or preview
-PASS drag and click are single undoable actions
-PASS dragged geometry exports without temporary preview
-PASS render-only 1,080-object stress fixture
-Stress DOM construction ms (harness only): 12
-PASS no browser page errors
-
-
-Emergency recovery
-PASS initial dialog suggests reusable folder
-PASS copy button present and explicit keep-open warning
-PASS failed retry leaves memory intact
-PASS cancel preserves original and pending work
-PASS protected folder refusal shows plain-language retry
-PASS folder picker uses read/write and Documents starting location
-PASS original folder rejected without writes
-PASS original subfolder rejected without writes
-PASS permission denial does not discard work
-PASS failed copy retains memory and prevents continue
-PASS readback mismatch prevents continue
-PASS successful direct recovery enables continue
-PASS unsaved character text preserved
-PASS pending writes included in output
-PASS prior attempts left untouched and separate dated folder created
-PASS repeated recovery creates separate copy
-PASS earlier recovery still has original recovered bytes
-PASS reopen verification failure retains original RAM
-PASS fallback ZIP contains pending and unsaved work
-PASS ZIP is stored without compression
-PASS ZIP request does not claim saved or switch location
-PASS continue connects recovered folder
-PASS recovered profile reopens with unsaved edits
-PASS same backup parent works after switching libraries
-PASS partial snapshot clearly labelled
-PASS second incident new edits saved in separate copy
-PASS partial recovery can be deliberately reopened
-PASS no browser page errors

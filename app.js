@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.5.5';
+const APP_VERSION = '4.5.6';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.5.6','Direct PDF Export & Interface Refinements',['Local PDF downloads for profiles, collections, trees, maps and manuscript reports','PDF option and aligned Custom Export checklist']],
   ['4.5.5','Manuscript Workflow Refinements',['Visual custom insertion and return to Writing Desk','Edit, remove and undo added sections in the Reader','Unified manuscript downloads and combined character mentions']],
   ['4.5.4','Manuscript Workspace Refinements',['Copy All, Clear All and persistent Undo in Writing Desk','Add writing to a separate combined manuscript; original unchanged','Manage, move and export additions with verified saves']],
   ['4.5.3','Manuscript Workspace Expansion',['Optional Writing Desk with separate draft, verified save and Word/TXT export','Chapter markers, counts, highlights and marked manuscript export for TXT/DOCX','Existing read-only references and notes preserved']],
@@ -3532,19 +3533,11 @@ async function exportTreePNG(){
 }
 async function exportTreePDF(){
   if(!state.novel)return;
-  const popup=window.open('','_blank');
-  if(!popup){toast('Allow popups for the printable PDF.',true);return;}
-  popup.document.write('<p style="font-family:sans-serif;padding:30px">Preparing your tree…</p>');
-  try{
-    if(!(await flush()))throw Error('Save changes first.');
-    const png=await treePNGBlob();const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(png);});
-    popup.document.open();popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${safeHtml(state.novel.name)} — Character Tree</title><style>@page{size:landscape;margin:.4in}body{font:14px Arial;color:#243346}h1{font-size:19px;margin:0 0 10px}img{display:block;max-width:100%;max-height:85vh;object-fit:contain;margin:auto}@media print{button{display:none}}</style></head><body><h1>${safeHtml(state.novel.name)} — Character Tree</h1><button onclick="window.print()">Print / Save as PDF</button><img src="${data}" alt="Character tree"></body></html>`);popup.document.close();
-    popup.focus();toast('Tree print view opened. Choose Save as PDF in the print dialog.');
-  }catch(e){popup.close();toast('Tree PDF failed: '+e.message,true);}
+  try{if(!(await flush()))return;const name=state.novel.name;const png=await treePNGBlob();downloadBlob(await CBPDF.graphicPdf(png,{title:name+' — Character Tree'}),folderSafe(name)+'-character-tree.pdf');toast('Character tree PDF downloaded.');}
+  catch(e){toast('Tree PDF failed: '+e.message,true);}
 }
 
-/* Character export tools. No external libraries or network APIs.
-   PDF uses the browser's Print > Save as PDF. Word is a genuine .docx ZIP package. */
+/* Character exports are local PDF and genuine DOCX packages. */
 function safeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -3603,49 +3596,23 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 20000);
 }
 async function exportPdf(scope) {
-  if (!state.novel) return;
-  // Open synchronously in the click handler's activation window to avoid popup blocking.
-  const popup = window.open('', '_blank');
-  if (!popup) { toast('Please allow pop-ups for this site to export a PDF.', true); return; }
-  popup.document.write('<!doctype html><title>Preparing character export...</title><p style="font-family:sans-serif;padding:32px">Preparing printable character sheets...</p>');
-  try {
-    if (!(await flush())) throw new Error('Save the current character before exporting.');
-    const items = exportCollection(scope);
-    if (!items.length) throw new Error('No characters to export.');
-    const portraitUrls = [];
-    const pages = [];
-    for (const character of items) {
-      const png = await portraitAsPNG(character);
-      const blob = png ? new Blob([png],{type:'image/png'}) : null;
-      const portrait = blob ? await new Promise(resolve => {
-        const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = () => resolve(null); r.readAsDataURL(blob);
-      }) : null;
-      if (portrait) portraitUrls.push(portrait);
-      const parts = [];
-      for (const section of exportSections(character)) {
-        const rows = section.entries.filter(r => r.value).map(r => `<div class="field"><div class="key">${safeHtml(r.label)}</div><div class="value">${safeHtml(r.value).replace(/\r?\n/g,'<br>')}</div></div>`).join('');
-        parts.push(`<section><h2>${safeHtml(section.title)}</h2>${rows || '<p class="empty">Not yet documented.</p>'}</section>`);
+  if(!state.novel)return;
+  try{
+    if(!(await flush()))throw Error('Save the current character before exporting.');
+    const items=exportCollection(scope),name=exportLabel(scope);if(!items.length)throw Error('No characters to export.');
+    const rows=[];
+    for(const character of items){
+      rows.push({text:character.name,heading:true,size:23,breakBefore:rows.length>0});
+      rows.push({text:state.novel.name+' — Character profile',ink:'#536479'});
+      const png=await portraitAsPNG(character);if(png)rows.push({image:new Blob([png],{type:'image/png'})});
+      for(const section of exportSections(character)){
+        rows.push({text:section.title,heading:true,ink:'#29466a'});
+        const filled=section.entries.filter(r=>r.value);if(!filled.length)rows.push({text:'Not yet documented.',ink:'#536479'});
+        for(const r of filled){rows.push({text:r.label,heading:true,size:10,ink:'#536479'});rows.push({text:r.value});}
       }
-      pages.push(`<article class="person"><header><div><div class="kicker">CHARACTER BOOKSHELF · ${safeHtml(state.novel.name)}</div><h1>${safeHtml(character.name)}</h1><p>Character profile</p></div>${portrait?`<img src="${portrait}" alt="">`:''}</header>${parts.join('')}</article>`);
     }
-    const title = safeHtml(exportLabel(scope));
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>
-      @page{size:letter;margin:0.72in}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#202b38;background:#fff;margin:0}
-      .person{page-break-after:always;break-after:page}.person:last-child{page-break-after:auto;break-after:auto}
-      header{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;border-bottom:3px solid #344d6f;padding-bottom:18px;margin-bottom:22px}
-      header img{width:105px;max-height:145px;object-fit:cover;border:1px solid #bac8d7;border-radius:5px}
-      h1{font-size:29px;margin:6px 0 8px}header p{color:#637085;margin:0}.kicker{letter-spacing:1.6px;font-size:10px;color:#59779c;font-weight:700}
-      section{break-inside:avoid;margin:0 0 22px}section h2{font-size:14px;color:#29466a;border-bottom:1px solid #cad4df;padding-bottom:6px;margin:0 0 12px}
-      .field{margin:0 0 10px;break-inside:avoid}.key{font-size:10px;font-weight:bold;color:#536479;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
-      .value{font-size:12px;line-height:1.55;overflow-wrap:anywhere;white-space:normal}.empty{color:#8793a2;font-size:11px;font-style:italic}
-      @media screen{body{background:#e9eef4;padding:30px}.person{max-width:850px;margin:0 auto 25px;background:#fff;padding:55px;box-shadow:0 8px 35px #192b3e2b}}
-      </style></head><body>${pages.join('')}<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),500));</script></body></html>`;
-    popup.document.open(); popup.document.write(html); popup.document.close();
-    toast('Print window opened. Choose “Save as PDF” as the destination.');
-  } catch(error) {
-    popup.document.open(); popup.document.write('<p style="font-family:Arial;padding:24px">Export could not complete: '+safeHtml(error.message)+'</p>'); popup.document.close();
-    toast('PDF export failed: ' + error.message, true);
-  }
+    downloadBlob(await CBPDF.documentPdf(rows),folderSafe(name)+'.pdf');toast('Character PDF downloaded.');
+  }catch(error){toast('PDF export failed: '+error.message,true);}
 }
 
 /* Minimal ZIP writer (STORE method) for standalone DOCX exports. */
@@ -4034,7 +4001,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.5.5','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.5.6','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }

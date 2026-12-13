@@ -325,32 +325,18 @@ function addChapterAnnotation(){
   openAnnotationEditor('chapter',{chapter,paragraph:index,manuscriptChecksum:state.novel.manuscriptChecksum});
 }
 function htmlEscape(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function exportAnnotatedPdf(){
+async function exportAnnotatedPdf(){
   if(!state.novel?.manuscriptFile)return toast('Import a manuscript before exporting annotations.',true);
-  const hasFullText=manuscriptState.format!=='pdf'&&noteUI.paragraphs.length;
-  const notesByParagraph=new Map(),loose=[];
-  for(const note of noteUI.annotations){
-    const match=resolveAnnotation(note);
-    if(match.status==='matched'&&hasFullText){const i=match.candidates[0]?.paragraph??0;if(!notesByParagraph.has(i))notesByParagraph.set(i,[]);notesByParagraph.get(i).push(note);}
-    else loose.push({note,status:match.status});
-  }
-  const noteHtml=n=>`<aside class="note"><strong>${htmlEscape(n.type==='chapter'?'Chapter note':'Passage note')}</strong><p>${htmlEscape(n.text)}</p></aside>`;
-  const body=hasFullText?noteUI.paragraphs.map((p,i)=>{
-    const content=(p.text||'').trim();
-    return `<div class="line"><div class="text">${looksLikeChapter(p)?'<h2>'+htmlEscape(content)+'</h2>':content?'<p>'+htmlEscape(content)+'</p>':'<p>&nbsp;</p>'}</div><div class="margin">${(notesByParagraph.get(i)||[]).map(noteHtml).join('')}</div></div>`;
-  }).join(''):'<p class="warning">The PDF is displayed through the browser’s native viewer. Its page contents cannot be included in this export; this is a notes-only PDF report. Export the original PDF separately.</p>';
-  const appendix=loose.length?'<h2>Unlinked or review-needed notes</h2>'+loose.map(({note,status})=>`<div class="appendix"><strong>${htmlEscape(status.toUpperCase())}</strong> · ${htmlEscape(note.anchor?.chapter||note.anchor?.selectedText||'')}<p>${htmlEscape(note.text)}</p></div>`).join(''):'';
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>${htmlEscape(state.novel.name)} — Annotated manuscript</title><style>
-    @page{size:letter;margin:0.65in}body{font:12px/1.6 Georgia,serif;color:#20252c}header{border-bottom:1px solid #9ca6b2;margin-bottom:15px}header h1{font-size:22px}.line{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:16px;break-inside:avoid}.line .text p{margin:3px 0 8px;white-space:pre-wrap}.line .text h2{font-size:15px;margin:17px 0 8px}.note{font:11px/1.45 system-ui,sans-serif;background:#eff3f8;padding:7px 10px;border-left:3px solid #789abb;margin:3px 0 7px;white-space:pre-wrap}.note p{margin:4px 0}.appendix{border-top:1px solid #ccc;padding:8px 0;break-inside:avoid}.warning{padding:20px;background:#fff6df}.controls{font:13px system-ui,sans-serif;padding:10px 0}@media print{.controls{display:none}}
-    </style></head><body><div class="controls"><button onclick="window.print()">Print / Save as PDF</button> · Choose “Save as PDF” in your browser’s printer menu. No changes are made to the manuscript.</div><header><h1>${htmlEscape(state.novel.name)}</h1><p>${hasFullText?'Annotated reference copy':'PDF annotations report'} · ${htmlEscape(state.novel.manuscriptOriginalName||'Manuscript')}</p></header>${body}${appendix}</body></html>`;
-  // Initiate from the user click; opening a new tab avoids modifying the editor.
-  const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
-  // A noopener window.open() may return null even when it succeeds in Chrome.
-  // Open the controlled, fully HTML-escaped report first, then sever its opener.
-  const popup=window.open(url,'_blank');
-  if(!popup){toast('Allow pop-ups to open the printable annotated export.',true);URL.revokeObjectURL(url);return;}
-  try{popup.opener=null;}catch{};
-  setTimeout(()=>URL.revokeObjectURL(url),120000);
+  try{
+    const hasFullText=manuscriptState.format!=='pdf'&&noteUI.paragraphs.length;
+    const rows=[{text:state.novel.name,heading:true,size:22},{text:(hasFullText?'Annotated reference copy':'PDF annotations report')+' — '+(state.novel.manuscriptOriginalName||'Manuscript'),ink:'#536479'}],name=folderSafe(state.novel.name)+' - Annotated manuscript';
+    const by=new Map(),loose=[];
+    for(const note of noteUI.annotations){const match=resolveAnnotation(note);if(match.status==='matched'&&hasFullText){const i=match.candidates[0]?.paragraph??0;if(!by.has(i))by.set(i,[]);by.get(i).push(note);}else loose.push({note,status:match.status});}
+    if(hasFullText){for(const [i,p] of noteUI.paragraphs.entries()){rows.push({text:p.text||'',heading:looksLikeChapter(p)});for(const note of by.get(i)||[])rows.push({segments:[{text:'['+(note.type==='chapter'?'Chapter note':'Passage note')+': '+note.text+']',color:'#e5edf6',ink:'#29466a'}]});}}
+    else rows.push({text:'Notes-only report. The original PDF pages are not included. Download the original separately.',ink:'#536479'});
+    if(loose.length){rows.push({text:hasFullText?'Unlinked or review-needed notes':'PDF notes',heading:true});for(const {note,status} of loose){const anchor=note.anchor||{};rows.push({text:status.toUpperCase()+' — '+(anchor.chapter||anchor.selectedText|| (anchor.page?'Page '+anchor.page:'')),heading:true,size:11});rows.push({text:note.text});}}
+    downloadBlob(await CBPDF.documentPdf(rows,{serif:true}),name+'.pdf');toast('Annotated PDF downloaded.');
+  }catch(e){toast('Annotated PDF failed: '+e.message,true);}
 }
 // Hook into the existing reader after it has finished loading; don't parse twice.
 const _v412RenderManuscriptParagraphs=renderManuscriptParagraphs;
@@ -365,7 +351,7 @@ showManuscript=async function(){
   $('annotationList').replaceChildren(el('p','muted','Loading manuscript notes…'));
   await _v412ShowManuscript();
   if(novelId!==state.novel?.id||$('manuscriptView').classList.contains('hidden'))return;
-  $('exportAnnotatedBtn').textContent=manuscriptState.format==='pdf'?'↓ Print PDF notes report':'↓ Export annotated PDF';
+  $('exportAnnotatedBtn').textContent=manuscriptState.format==='pdf'?'↓ Download PDF notes report':'↓ Download annotated PDF';
   try{if(await openAnnotationData())renderAnnotationList();}
   catch(e){$('annotationList').replaceChildren(el('p','errorText','Could not read annotations: '+e.message));}
 };

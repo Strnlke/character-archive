@@ -472,18 +472,17 @@ async function exportSvg({annotationsOnly=false}={}){
  else if(!annotationsOnly&&current.baseImage?.unlinked){notify('Original image missing: exporting annotations on their canvas background.',8500)}
  return new XMLSerializer().serializeToString(tree);
 }
-async function doExport(){if(!current)return;const format=$('export-format').value,annotationsOnly=$('export-content').value==='annotations';const printWindow=format==='pdf'?window.open('','_blank'):null;try{const str=await exportSvg({annotationsOnly}),name=safeName(current.title);
+async function doExport(){if(!current)return;const format=$('export-format').value,annotationsOnly=$('export-content').value==='annotations';try{const str=await exportSvg({annotationsOnly}),name=safeName(current.title);
  if(format==='svg'){downloadBlob(new Blob([str],{type:'image/svg+xml;charset=utf-8'}),name+'.svg');}
  else if(format==='png'){
   const {width,height}=current.canvas;if(width*height>35_000_000||Math.max(width,height)>8192)throw Error('PNG export exceeds browser-safe size. Export SVG or reduce canvas dimensions.');
   const url=URL.createObjectURL(new Blob([str],{type:'image/svg+xml'}));const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(Error('Browser could not render SVG export'));img.src=url});
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);URL.revokeObjectURL(url);const blob=await new Promise(res=>canvas.toBlob(res,'image/png'));if(!blob)throw Error('PNG encoding failed');downloadBlob(blob,name+'.png');
  }else if(format==='pdf'){
-  if(!printWindow)throw Error('Allow popups to use Print / Save as PDF');
-  printWindow.document.open();printWindow.document.write(`<!doctype html><html><head><title>${name}</title><style>@page{size:landscape;margin:6mm}body{margin:0}svg{max-width:100%;height:auto;max-height:95vh;display:block;margin:auto}</style></head><body>${str}</body></html>`);printWindow.document.close();printWindow.focus();setTimeout(()=>printWindow.print(),650);
+  downloadBlob(await CBPDF.graphicPdf(new Blob([str],{type:'image/svg+xml'})),name+'.pdf');
  }
- $('dlg-export').close();notify(format==='pdf'?'Opened browser print: choose Save as PDF.':'Export ready; editable map files were not changed.');
- }catch(e){if(printWindow)printWindow.close();notify(e.message,10000)}}
+ $('dlg-export').close();notify('Export ready; editable map files were not changed.');
+ }catch(e){notify(e.message,10000)}}
 function crc32(data){let v=0xffffffff;for(const b of data){v^=b;for(let i=0;i<8;i++)v=(v&1)?(v>>>1)^0xedb88320:v>>>1}return (v^0xffffffff)>>>0}
 function zipStored(entries){let offset=0,locals=[],centrals=[];const enc=new TextEncoder();const u16=(v)=>[v&255,(v>>8)&255];const u32=(v)=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];const array=(...parts)=>Uint8Array.from(parts.flat());
  for(const {name,bytes} of entries){const n=enc.encode(name),c=crc32(bytes),sz=bytes.length;const lh=array(...u32(0x04034b50),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),...u32(c),...u32(sz),...u32(sz),...u16(n.length),...u16(0));locals.push(lh,n,bytes);const ch=array(...u32(0x02014b50),...u16(20),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),...u32(c),...u32(sz),...u32(sz),...u16(n.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset));centrals.push(ch,n);offset+=lh.length+n.length+sz;}
