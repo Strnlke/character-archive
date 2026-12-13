@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.5.2';
+const APP_VERSION = '4.5.3';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.5.3','Manuscript Workspace Expansion',['Optional Writing Desk with separate draft, verified save and Word/TXT export','Chapter markers, counts, highlights and marked manuscript export for TXT/DOCX','Existing read-only references and notes preserved']],
   ['4.5.2','Timeline Workspace Expansion',['Standard Timeline remains default; optional graph and hourly views','Shared day timeline, optional expandable character lanes, times, durations, colors and SVG export','Existing Character Creator timeline interface and storage recovery unchanged']],
   ['4.5.1','Emergency Recovery Hotfix',['Clear folder recovery instructions with a reusable Character Bookshelf Back-up folder','Verified direct copies in separate dated folders; optional emergency ZIP download','Cancelled or failed recovery attempts keep available work in memory']],
   ['4.5','Character Profile Expansion',['Optional Year born and Year died fields with freeform calendar support','Lifespan captions on Character Tree cards and integration with profile search, import, revision comparison and exports']],
@@ -200,7 +201,7 @@ async function captureRecoverySnapshot() {
   };
   const priority=path=>{
     if(path==='character-archive-manifest.json')return 0;
-    if(path.endsWith('/'+NOVEL_NOTES_FILE)||path.endsWith('/'+ANNOTATIONS_FILE))return 2;
+    if(path.endsWith('/'+NOVEL_NOTES_FILE)||path.endsWith('/'+ANNOTATIONS_FILE)||path.endsWith('/writing-desk.json')||path.endsWith('/manuscript-markings.json'))return 2;
     if(path.endsWith('/novel.json')||path.endsWith('/'+SERIES_FILENAME))return 1;
     if(path.includes('/characters/')&&path.endsWith('.json'))return 2;
     if(path.endsWith('/timeline.json')||path.endsWith('/character-tree.json'))return 3;
@@ -295,6 +296,7 @@ function memorySnapshotForRecovery() {
     }
     if(state.treeMeta&&treeUnsaved())files.set(prefix+'character-tree.json',encoder.encode(JSON.stringify(state.treeMeta,null,2)+'\n'));
   }
+  const manuscriptPending=typeof msRecoveryFiles==='function'?msRecoveryFiles(files):0;
   const manifest=structuredClone(state.manifest);
   if(!manifest)throw Error('No library manifest is available in this tab.');
   const writerPaths=manifest.writers.filter(w=>[...files.keys()].some(k=>k.startsWith(w.folder+'/')));
@@ -313,7 +315,7 @@ function memorySnapshotForRecovery() {
     if(![...allowed].some(folder=>path.startsWith(folder+'/')))files.delete(path);
   }
   files.set('character-archive-manifest.json',encoder.encode(JSON.stringify(manifest,null,2)+'\n'));
-  return {files,full,retained,originalWriters:state.manifest?.writers?.length||0,pending:memoryRecovery.pending.size,reason:memoryRecovery.partialReason};
+  return {files,full,retained,originalWriters:state.manifest?.writers?.length||0,pending:memoryRecovery.pending.size+manuscriptPending,reason:memoryRecovery.partialReason};
 }
 // v4.5.1: keep the recovery destination independent of the failed library.
 let recoveryBusy=false;
@@ -351,7 +353,7 @@ async function copyRecoveryFolderName(){
 async function settleRecoveryWrites(){
   clearTimeout(state.saveTimer);state.saveTimer=null;
   clearTimeout(state.treeTimer);state.treeTimer=null;
-  await Promise.allSettled([state.saving,state.treeSaving].filter(Boolean));
+  await Promise.allSettled([state.saving,state.treeSaving,typeof msUI!=='undefined'?msUI.busy:null].filter(Boolean));
 }
 async function newRecoveryFolder(target){
   const stamp=new Date().toISOString().replace('T',' ').replace(/[:.]/g,'-').replace('Z',' UTC');
@@ -946,6 +948,7 @@ async function flushProfile() {
   finally { state.saving = null; }
 }
 async function flush() {
+  if(typeof msFlush==='function'&&!(await msFlush()))return false;
   const profileOk = await flushProfile();
   if (!profileOk) return false;
   return flushTree();
@@ -964,6 +967,7 @@ function setStage(stage) {
   updateUndoButton();
 }
 function clearNovelState() {
+  if(typeof msReset==='function')msReset();
   state.novel = null; state.novelDir = null; state.charsDir = null; state.portraitsDir = null;
   state.characters = []; state.active = null; state.revision = 0; state.savedRevision = 0;
   state.epoch++;
@@ -2233,7 +2237,7 @@ async function deleteBook(id) {
   if (!novel) return;
   const writerId = state.writer.id;
   const approved = await confirmDeletion('book', novel.name,
-    'Its entire novel folder will be deleted, including ALL character profiles, notes, relationships, portraits, and any other files inside that folder.');
+    'Its entire novel folder will be deleted, including ALL character profiles, writing drafts, manuscript markings, notes, relationships, portraits, and any other files inside that folder.');
   if (!approved || deleteInProgress) return;
   if (!(await flush())) { toast('Deletion cancelled because changes could not be saved.', true); return; }
   if (state.writer?.id !== writerId || !state.novels.includes(novel)) return;
@@ -3226,7 +3230,7 @@ function releaseManuscriptResources(){
   clearTimeout(manuscriptState.positionTimer);manuscriptState.positionTimer=null;
   if(manuscriptState.pdfUrl){URL.revokeObjectURL(manuscriptState.pdfUrl);manuscriptState.pdfUrl=null;}
   $('manuscriptPdfFrame').removeAttribute('src');
-  manuscriptState.loadedFile=null;manuscriptState.chapters=[];manuscriptState.chapterIndex=0;
+  manuscriptState.loadedFile=null;manuscriptState.format=null;manuscriptState.chapters=[];manuscriptState.chapterIndex=0;
   resetMentions();
 }
 function readerPositionKey(){
@@ -4027,7 +4031,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.2.2','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.5.3','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }
@@ -4176,7 +4180,7 @@ function init() {
   $('exportPdfNovelBtn').onclick = () => void exportPdf('novel');
   $('exportDocxNovelBtn').onclick = () => void exportDocx('novel');
   window.addEventListener('beforeunload', event => {
-    if (timelineWriteBusy || tlSaving || recoveryBusy || memoryRecovery.pending.size || memoryRecovery.lastFailure || hasUnsaved() || !!state.saving || treeUnsaved() || !!state.treeSaving || !!pendingImport || !!pendingWriterRestore || writerFolderBusy) { event.preventDefault(); event.returnValue = ''; }
+    if ((typeof msUI!=='undefined'&&(msDirty()||msUI.pending||msUI.busy)) || timelineWriteBusy || tlSaving || recoveryBusy || memoryRecovery.pending.size || memoryRecovery.lastFailure || hasUnsaved() || !!state.saving || treeUnsaved() || !!state.treeSaving || !!pendingImport || !!pendingWriterRestore || writerFolderBusy) { event.preventDefault(); event.returnValue = ''; }
   });
   setStage('folder');
 }

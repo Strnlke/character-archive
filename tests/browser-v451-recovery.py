@@ -10,7 +10,7 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage']);page=b.new_page(viewport={'width':1400,'height':1000},accept_downloads=True);page.set_default_timeout(8000);page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept())
  html=(ROOT/'index.html').read_text();html=re.sub(r'<script\b[^>]*>.*?</script>','',html,flags=re.S);html=re.sub(r'<link rel="stylesheet" href="([^"?]+)[^"]*">',lambda m:'<style>'+(ROOT/m[1]).read_text()+'</style>',html);page.set_content(html)
  page.evaluate("if(!crypto.randomUUID)Object.defineProperty(crypto,'randomUUID',{value:()=> 'qa-'+Math.random().toString(36).slice(2)})")
- for f in ['tree-v44.js','app.js','series-v41.js','manuscript-v41.js','features-v412.js','mobile-v413.js','ui-v414.js']:page.add_script_tag(content=(ROOT/f).read_text())
+ for f in ['tree-v44.js','app.js','series-v41.js','manuscript-v41.js','features-v412.js','mobile-v413.js','ui-v414.js','manuscript-v453.js']:page.add_script_tag(content=(ROOT/f).read_text())
  page.evaluate('init()')
  page.evaluate('''async()=>{
  const nf=()=>new DOMException('Not found','NotFoundError');

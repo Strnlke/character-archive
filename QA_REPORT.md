@@ -1,36 +1,71 @@
-# Character Bookshelf v4.5.2 — QA report
+# Character Bookshelf v4.5.3 — Manuscript Workspace Expansion
 
-December 10, 2026 | QA candidate | Base: v4.5.1 (verified user-uploaded full ZIP)
+December 13, 2026 • QA candidate • Base: complete v4.5.2 full release, ZIP integrity verified.
 
-## Results
+## Test summary
 
-| Suite | Passed | Scope |
-|---|---:|---|
-| Node regression | 65/65 | Existing tests with release-version assertions updated |
-| Timeline | 46/46 | Actual application HTML/CSS/JS in isolated Chromium, simulated file handles |
-| Character profiles | 21/21 | Existing browser harness |
-| Character Tree | 26/26 | Existing browser harness |
-| World Maps | 43/43 | Existing browser harness |
-| Emergency recovery | 28/28 | Existing browser harness |
-| Total | 229/229 | Checks, not physical-device certification |
+| Suite | Passed | Failed |
+|---|---:|---:|
+| Node regression | 65 | 0 |
+| Manuscript expansion (isolated Chromium) | 43 | 0 |
+| Timeline | 46 | 0 |
+| Character profile | 21 | 0 |
+| Character Tree | 26 | 0 |
+| World Maps | 43 | 0 |
+| Emergency recovery | 28 | 0 |
+| Total | 272 | 0 |
 
-All completed harnesses reported no browser page errors. Node and Timeline reran after final timeline UI adjustments; the four legacy browser suites ran before those final timeline-only changes. The production-site URL could not be loaded in this sandbox (ERR_BLOCKED_BY_ADMINISTRATOR); isolated harnesses injected the actual release scripts and used synthetic storage. No real user library was read or written. Complete test logs and reproducible scripts are bundled in `tests/`.
+All counts refer to actual harness assertions on disposable synthetic data. Browser suites reported no page errors. No production library, physical USB, native Windows folder picker, actual deployed website or offline executable tested. Normal navigation was blocked in this sandbox; scripts/styles were loaded into an isolated Chromium page, with simulated directory and file handles. The focused test uses a test-only Python SHA-256 bridge in the insecure test context, not in production. Actual Word document ZIP exports were parsed; Microsoft Word visual layout and real PDF printing have not been tested. Earlier tree/map tests exercise their own scope; no simultaneous windows claimed. Prior tests were rerun for this release; version-only assertions updated. Browser log includes all completed suites.
 
-## Focused coverage
+## Focused checks
+- PASS: reader is default and existing annotations / mentions visible
+- PASS: no draft or marking files created by viewing
+- PASS: original chapter recognized with word count
+- PASS: chapter marker is persisted separately
+- PASS: chapter heading and word counts appear in reader
+- PASS: green highlight persists exact text offsets
+- PASS: highlight is visibly registered
+- PASS: character mention decoration and saved highlight coexist
+- PASS: second color independent
+- PASS: color filtering keeps chapter and matching highlight
+- PASS: read-only imported reference bytes unchanged
+- PASS: existing passage annotation still saves independently
+- PASS: Word export genuine DOCX with heading, shading and page breaks
+- PASS: TXT export contains explicit highlight notation
+- PASS: printable export preserves visual marking and heading
+- PASS: Writing Desk opens independently of reader
+- PASS: draft word count and unsaved state
+- PASS: draft verified in separate recoverable JSON
+- PASS: focus mode opens
+- PASS: Escape closes focus mode
+- PASS: draft TXT export exact
+- PASS: draft Word export includes both lines
+- PASS: switching to reader verifies unsaved draft first
+- PASS: reopening loads saved draft
+- PASS: markings relocate to unique unchanged paragraph and context
+- PASS: ambiguous highlight stays review-needed rather than guessed
+- PASS: explicit reattachment persists revised source
+- PASS: failed marking write preserves last verified record and pending marking
+- PASS: pending marking included in snapshot
+- PASS: retry commits pending marking
+- PASS: DOCX source loads via real importer and parser
+- PASS: unmatched markings kept across DOCX replacement
+- PASS: DOCX text can be highlighted
+- PASS: removing a marking never removes source text
+- PASS: failed handle lookup retains dirty draft
+- PASS: recovery snapshot contains unsaved draft before handle lookup
+- PASS: direct recovery includes new draft without original drive
+- PASS: continue working loads recovered writing draft
+- PASS: recovered copy does not pretend excluded reference exists
+- PASS: normal writer ZIP includes draft and marking sidecars
+- PASS: external draft conflict refuses overwrite
+- PASS: mobile writing controls remain available
+- PASS: no browser page errors
 
-- Standard default and unchanged existing list; no file writes on view switch or export; legacy data and unknown event metadata retained; old freeform date not automatically parsed.
-- Chronological/sequential graph and unplaced events; valid standalone SVG exports; day navigation for Gregorian dates and numbered story days; optional character lanes and collapse; character filters; 24-hour scale; interval and zoom changes; overlapping events; overnight continuation; unplaced quick list; in-app full screen and Escape.
-- Event creation, edit, timing persistence on reload, Undo, validated end times, calendar-year mismatch, color, shared records; unchanged hidden/disabled precision fields in Character Creator; verified save retry after simulated write failure; failed tracked write retains pending bytes. 500-event graph render-only fixture, no disk writes.
+## Decisions, limitations and remaining acceptance
 
-## Limitations and compatibility
-
-No schema migration; optional `timing` metadata within the existing timeline JSON version. **Older releases may strip timing on save. Do not edit a library with new timing metadata using an older version.** Back up before upgrading, and keep a separate v4.5.1 rollback library. Explicit days/times are required to place an event on the grid; existing freeform strings are retained, not guessed. Point events use a minimum display height. Exact dates use Gregorian years 0001–9999; numbered story days are 1–999999. End times are optional; durations shorter than 24 hours can span midnight. Graph/hourly visual export is SVG, not PNG/PDF or a library backup. Expanded character tracks are views of the same events. Full screen is in-app, not a separate window. Emergency recovery copy/verification and limits unchanged. A failed write after file-handle resolution was tested; failure before handle lookup, external conflict during timeline editing, physical USB failures, real Edge permissions, live deployment, real mobile, full backup/restore, full-capacity recovery, large hourly stress and standalone executable remain unverified. No promise of cross-window concurrent edits (v4.7).
-
-## Chief QA acceptance
-
-1. Back up your real library on healthy storage. Keep v4.5.1 and the pre-update data copy. Deploy the complete package to the app files, not writer data. Hard-refresh Edge and confirm the v4.5.2 footer.
-2. Use a disposable novel with legacy events. Open Timeline: confirm Standard is selected. Open Graph and test both spacing modes, filter, zoom and SVG export.
-3. Open Hourly: verify a single shared view. Add optional precise timing to an event; add a second overlapping event and one overnight. Expand and collapse character timelines; check exact event times, day navigation, intervals, full-screen and export.
-4. Return to Standard, reopen the same event, change timing, use Undo, reopen or refresh and confirm the data persists. Verify the Character Creator's existing timeline remains unchanged. Only after testing on a disposable library, consider using the upgrade on your real library.
-
-Actual prior-release recovery workflow is retained. No changes to manuscript, tree, maps, profile layout or multi-window behavior beyond version references and additive shared timeline metadata.
+- Read-only Reader remains default. One separate plain-text Writing Desk per novel; explicit Save/Ctrl+S, verified save on navigation, no automatic periodic autosave. Drafts and annotations remain independent from the imported copy. The browser's unsaved RAM is not durable if it crashes. Back up real work.
+- Marking tool supports DOCX/TXT, single paragraph at a time; PDF stays native, with existing notes report. Highlight placement on changed drafts is deliberately conservative. Markings are preserved even if not placed; no guessed match. Original reference formatting is NOT guaranteed in new reconstructed exports. Use the original source for exact formatting and images; new DOCX/TXT/printable HTML files are independent. No table of contents export. Existing margin-note PDF export remains separate.
+- New files use existing verified write path, baseline checks and same-tab serialization. Test includes write failure before handle acquisition, failed marking write and retry, direct recovery with Continue working, external draft conflict, and normal writer ZIP contents. Failed first file creation may leave an empty file that requires recovery rather than overwrite. Concurrent external edits are not atomic; use one tab. RAM recovery still excludes imported reference copies and map source images.
+- No automated migration. The previous version does not expose the two new sidecars; retain v4.5.2 and independent pre-update data backup for rollback. Do not run older versions against the only copy of new work. Multi-window and glass UI deferred. No Character Creator expansion.
+- Chief QA acceptance: test on a disposable library, confirm Reader default, create/save/reopen Writing Desk draft, create and move markers, recolor/remove highlights, export DOCX and print-ready HTML, compare against source, test backup and recovery to a healthy destination. Test actual Edge, large realistic DOCX, physical USB, native printing, full backup/restore and offline release separately.
