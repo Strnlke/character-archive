@@ -1,6 +1,42 @@
-v4.5.4 disposable browser harnesses
+v4.5.5 isolated Chromium disposable harnesses
 
-New Writing Desk / combined export
+New manuscript workflow
+PASS standard reader remains default
+PASS legacy addition loads without migration
+PASS combined mentions include legacy addition
+PASS mention click jumps into added section and highlights exact text
+PASS original mention still highlights correct original paragraph
+PASS floating editor loads only the addition
+PASS editing updates existing addition and mention count
+PASS Undo edit restores prior text and counts
+PASS removal updates DOM and mention counts
+PASS undo removal survives reopening
+PASS undo removal restores legacy record at original boundary
+PASS clear and undo grouped at toolbar end
+PASS original protection wording appears
+PASS custom insertion opens actual reader with floating panel
+PASS draft saved before navigation
+PASS search locates original passage
+PASS preview shows chosen location without changing data
+PASS Cancel returns to desk with draft and selection intact
+PASS Confirm returns to desk and retains draft
+PASS custom insertion saved at selected boundary
+PASS combined index counts new additions
+PASS failed in-reader edit retains proposed text in recovery
+PASS failed edit leaves verified data unchanged
+PASS edit retry updates only target
+PASS failed custom insertion retains panel and pending addition
+PASS retry commits once and returns to Writing Desk
+PASS all manuscript downloads are in same dialog
+PASS original download is byte-identical
+PASS extended download shows approved formatting note and requires additions
+PASS extended download includes all confirmed additions in order
+PASS custom export may exclude additions
+PASS source bytes remain unchanged after all edits
+PASS no page errors
+
+
+Manuscript refinements
 PASS existing reader defaults and no sidecar writes on open
 PASS Copy All captures unsaved text and whitespace without selecting it
 PASS copy does not save or mutate draft
@@ -40,7 +76,7 @@ PASS writer backup includes addition records and undo-capable draft
 PASS no page errors
 
 
-Existing manuscript
+Manuscript expansion
 PASS reader is default and existing annotations / mentions visible
 PASS no draft or marking files created by viewing
 PASS original chapter recognized with word count
@@ -87,7 +123,7 @@ PASS no browser page errors
 
 
 Timeline
-PASS loaded application reports v4.5.4
+PASS loaded application reports v4.5.5
 PASS standard opens by default, list preserved
 PASS opening timeline is read-only, legacy and custom data intact
 PASS graph optional, standard hidden
@@ -129,7 +165,7 @@ PASS explicit date supplies blank year
 PASS mobile viewport retains optional hourly navigation and scroll grid
 PASS no data writes from view switching or export
 PASS 500 event graph render-only stress fixture
-500 graph events render ms: 62
+500 graph events render ms: 55
 PASS failed tracked timeline write keeps dialog and leaves verified file unchanged
 PASS failed timeline write is retained in existing recovery pending bytes
 PASS retry verifies save and clears pending data
@@ -186,11 +222,11 @@ PASS collapsed group moves every hidden member
 PASS drag empty workspace pans scroll position
 PASS dissolve removes container only
 PASS 500 character / 499 relationship DOM fixture
-Render-only fixture ms: 231
+Render-only fixture ms: 269
 PASS no browser page errors
 
 
-World Maps (isolated rerun)
+World Maps
 PASS startup / blank map
 PASS default returns to navigation
 PASS navigation does not place another object
@@ -233,7 +269,7 @@ PASS pointer cancellation leaves no object or preview
 PASS drag and click are single undoable actions
 PASS dragged geometry exports without temporary preview
 PASS render-only 1,080-object stress fixture
-Stress DOM construction ms (harness only): 15
+Stress DOM construction ms (harness only): 12
 PASS no browser page errors
 
 
@@ -266,5 +302,3 @@ PASS partial snapshot clearly labelled
 PASS second incident new edits saved in separate copy
 PASS partial recovery can be deliberately reopened
 PASS no browser page errors
-
-Parallel map run was interrupted after 32 passes. Completed isolated rerun above.

@@ -99,7 +99,8 @@ function jumpToManuscriptMention(index){
   const matches=mentionState.currentMatches;if(!matches.length)return;
   const at=((index%matches.length)+matches.length)%matches.length;
   const match=matches[at];mentionState.currentPosition=at;
-  const block=$('manuscriptText').querySelector('[data-paragraph-index="'+match.paragraph+'"]');
+  const item=mentionState.paragraphs[match.paragraph];
+  const block=item?.mentionElement || $('manuscriptText').querySelector('[data-paragraph-index="'+match.paragraph+'"]');
   if(!block)return;
   if(mentionState.activeMark){mentionState.activeMark.replaceWith(document.createTextNode(mentionState.activeMark.textContent));mentionState.activeMark=null;}
   // The previous mark may have fragmented the original text node. Assigning

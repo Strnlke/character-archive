@@ -13,7 +13,7 @@ test('World Maps is loaded with map core in app HTML',()=>{
  const map=readFileSync(resolve(root,'world-maps.html'),'utf8');
  const host=readFileSync(resolve(root,'index.html'),'utf8');
  assert.match(map,/type="module" src="world-maps\.js\?v=4\.5\.3"/);
- assert.match(host,/maps-host-v420\.js\?v=4\.5\.4/);
+ assert.match(host,/maps-host-v420\.js\?v=4\.5\.5/);
  assert.match(map,/World Maps failed to start/);
 });
 test('Existing map index schema remains unchanged',()=>{

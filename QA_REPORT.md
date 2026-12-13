@@ -1,64 +1,38 @@
-# Character Bookshelf v4.5.4 — QA report
-December 13, 2026 | QA candidate | Base v4.5.3
+# Character Bookshelf v4.5.5 — QA Report
+
+December 13, 2026. QA candidate, built from the verified v4.5.4 full archive. No live deployment.
 
 ## Results
+
+342/342 checks passed in completed suites.
 
 | Suite | Passed |
 |---|---:|
 | Node regression | 65/65 |
-| New Writing Desk / combined export | 37/37 |
-| Existing manuscript | 43/43 |
+| New manuscript workflow | 33/33 |
+| Manuscript refinements | 37/37 |
+| Manuscript expansion | 43/43 |
 | Timeline | 46/46 |
 | Character profiles | 21/21 |
 | Character Tree | 26/26 |
-| World Maps (isolated rerun) | 43/43 |
+| World Maps | 43/43 |
 | Emergency recovery | 28/28 |
-| **Total** | **309/309** |
 
-All completed browser suites reported no page errors. Initial parallel map run interrupted after 32 passes; isolated rerun passed all 43. The earlier interrupted run is not double-counted. Test-only SHA-256 bridge and clipboard stub; no real user data used.
+## Focused acceptance evidence
 
-## New checks
-- existing reader defaults and no sidecar writes on open
-- Copy All captures unsaved text and whitespace without selecting it
-- copy does not save or mutate draft
-- clear stores empty text and exact undo copy on disk
-- Undo remains available after reopening
-- Undo restores cleared text and retains newly typed text
-- Undo can switch back to preserved new writing
-- Add dialog defaults to end and contains exact draft
-- addition saves independently without clearing draft
-- added text visible in combined reader
-- original source bytes unchanged
-- combined chapter word count includes addition
-- original download returns exact untouched imported bytes
-- added labels optional while text remains
-- combined TXT export includes original plus added text by default
-- can exclude additions from marked export
-- selected reader paragraph carried into insertion dialog
-- reader interleaves selected passage with original
-- chapter end placements and new heading order match reader
-- chapter counts include appended words in correct chapter
-- combined DOCX contains new chapter and ordered additions
-- combined HTML includes added chapter
-- edit defaults to keeping location
-- edited addition preserves location
-- removing addition leaves original paragraph intact
-- saved additions survive reopening
-- replacement draft retains additions but does not guess placement
-- combined export refuses to silently omit unplaced passages
-- unplaced writing remains available for download in desk
-- failed addition retains proposed copy in recovery snapshot
-- failed addition does not overwrite verified copy
-- retry saves one addition only
-- failed clear retains both empty draft and undo copy in recovery
-- recovered library restores clear undo
-- recovered additions survive even without original reference
-- writer backup includes addition records and undo-capable draft
-- no page errors
+- Existing v4.5.4 addition loaded without migration; edited, removed, restored after reopening. Source bytes unchanged.
+- Toolbar Clear All and Undo grouped at far right; custom insertion uses the actual Reader, text search, selected boundary and preview; Confirm and Cancel restore the desk.
+- Failed edit and insertion writes retained the proposed bytes in memory, and retry saved exactly one change.
+- Combined mentions navigated to both original and added text and refreshed on edits, removals and Undo.
+- Original and extended download paths, format notice, ordering, TXT export and menu consolidation checked; legacy manuscript suites exercised Word and HTML exports and original annotations.
+- Actual screenshots of disposable QA library included. No generated mockup.
 
-## Limits and acceptance
+## Limits and outstanding tests
 
-- Native clipboard permission and browser download behavior in deployed Edge are unverified. No physical USB tests or real Microsoft Word printing. Existing PDF reader only; combined insertion requires readable DOCX/TXT. No full restore, large real manuscripts or real mobile acceptance. The standalone executable was not built.
-- Clear/Undo uses one persistent copy, not unlimited history. Replacing a previous undo copy requires confirmation. Additions are paragraph-boundary inserts, not a rich-text editor. Added text is not indexed by existing mention/annotation tools. Source changes require review of additions before combined export. Original bytes remain untouched. The older source-notes PDF export is not the combined export.
-- Keep real library backups and full v4.5.3 release. Do not test on sole copies. No multi-window editing guarantee. No changes to recovery speed, map, timeline or character functionality.
-- Acceptance: in a disposable novel, copy unsaved text; clear and reopen, then undo; add text at end, chapter and before a paragraph; export combined and original; replace import and check review; exercise recovery on removable media. Approve only after hands-on verification.
+Isolated Chromium loaded production HTML/CSS/JS with simulated directory and file handles, a test SHA bridge where needed, and clipboard stub in the older suite. Real GitHub Pages deployment, physical USB failures, native Edge permissions, Microsoft Word fidelity, actual mobile devices, large manuscripts, full backup/restore acceptance and standalone executable remain unverified. The first World Maps run was interrupted after 29 passing checks by the command timeout; its isolated rerun completed 43/43. This report counts completed suites once. No user library was accessed.
+
+Extended export reconstructs text and does not guarantee original layout, tables, images or typesetting. The original downloaded file remains byte-identical. Existing annotated PDF report is original-reference-only; use Custom Export with notes and printable HTML for combined text. Custom insertion is limited to boundaries of readable original paragraphs or the end. Unplaced additions require review and are excluded from mentions until placed. Notes and highlights remain anchored to original paragraphs. One persistent addition Undo copy is retained; subsequent edits/removals can replace it. Only confirmed attempted changes are guaranteed by the tested pending-save recovery path, not unconfirmed floating editor text. Older builds are not certified to preserve the new Undo record.
+
+## Deployment
+
+Back up the real writer library. Use the GitHub Update Only package over complete v4.5.4, preserving paths; keep full releases for rollback. Test with a disposable library, especially remove and Undo for a pre-existing addition. Check original download against the source, compare extended text, and try physical storage failure only after backing up. No schema-version change or automatic migration. Multi-window and visual overhaul are not part of this release.
