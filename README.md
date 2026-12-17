@@ -1,10 +1,18 @@
-# Character Bookshelf v4.5.10 — Timeline Full-Screen & Export Defaults
+# Character Bookshelf v4.5.11 — Character Profile & Parent-Link Hotfix
 
-**QA candidate | Base: v4.5.9.**
+**QA candidate | Base: v4.5.10.**
 
 ## Installation
 
-Back up your library. Extract the GitHub Update Only ZIP and upload its contents over complete v4.5.9, preserving paths. Verify footer v4.5.10 after deployment. Do not upload personal library data.
+Back up your library. Extract the GitHub Update Only ZIP and upload its contents over complete v4.5.10, preserving paths. Verify footer v4.5.11 after deployment. Do not upload personal library data.
+
+## v4.5.11 — Character Profile & Parent-Link Hotfix (QA candidate)
+
+**December 16, 2026 | Base: complete v4.5.10.** Add the optional free-text **Hometown / Place of Origin** field to Basic Information for new and existing character sheets, stored as `basic.hometown`. Existing profiles without the field display it blank and are not migrated on open. Reviewed character JSON imports, search, profile export section models and revision comparisons use the field. Absence in an import is not a deletion.
+
+The existing Character Tree child-to-both-parents workflow now supports **Ex-spouse** as well as **Spouse / partner**. Drag a child onto the junction dot and confirm. Only missing explicit parent links are saved; existing conflicting relationships are rejected, and no relationship between the adults is altered. Confirmed children can share a branch under an ex-spouse pair, retaining the ex-spouse label and color. Current spouse pairs retain priority if the same parental links could be grouped in more than one branch. The separate Ex-partner type is unchanged. Undo continues to use the existing verified relationship save path. No required migration or new dependency. Existing v4.5.10 timeline fixes remain intact. v4.6 and Binder Export are out of scope.
+
+**QA:** 73 passing Node checks (65 inherited, 8 added), including production-script VM tests for optional legacy fields, reviewed JSON, search and export models, verified simulated relationship writes, failure restoration and undo. JavaScript syntax and ZIP integrity checked. Two existing Node version assertions and two browser version assertions updated for v4.5.11. The initial Node run failed only two stale version assertions, then passed after updating them. Three Chromium suites were attempted but could not launch because the browser binary is missing; UI drag/drop, actual PDF/DOCX output, desktop/mobile rendering, live deployment and physical USB behavior remain unverified. New browser test scripts are included for later execution. Retain v4.5.10 and a pre-update library backup.
 
 ## v4.5.10 — Timeline Full-Screen & Export Defaults (QA candidate)
 

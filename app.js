@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.5.10';
+const APP_VERSION = '4.5.11';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.5.11','Character profile & parent-link hotfix',['Optional Hometown / Place of Origin field in Basic Information','Drag a child onto the ex-spouse junction to link both parents without changing their relationship']],
   ['4.5.10','Timeline full-screen & export defaults',['Restore actual full-screen expansion in Hourly and Graph views','Manuscript Page breaks (Word / PDF) unchecked by default']],
   ['4.5.9','Direct novel JSON transfer',['Import JSON or ZIP directly into the existing bookshelf','Export a complete novel as JSON or ZIP; keep existing duplicate and verification safeguards']],
   ['4.5.8','Novel Import & Export',['Transfer individual novels into an existing writer bookshelf','Review and verify ZIP contents; preserve existing novels and copy associated maps independently']],
@@ -1588,7 +1589,7 @@ function blankCharacter(name) {
   const now = dateNow();
   return {
     schema: 1, id: randomId(), name, createdAt: now, updatedAt: now, portraitFile: null,
-    basic: { fullName: name, age: '', yearBorn: '', yearDied: '', aliases: '', occupation: '', appearance: '', notes: '' },
+    basic: { fullName: name, age: '', yearBorn: '', yearDied: '', hometown: '', aliases: '', occupation: '', appearance: '', notes: '' },
     developmentPrompts: 2, tags: [],
     personality: { traits: '', fears: '', lie: '', truth: '', want: '', need: '', notes: '' },
     background: { history: '', experiences: '', formativeExperience: '', startingCircumstances: '', notes: '' },
@@ -1941,7 +1942,7 @@ async function chooseCharacter(id) {
   status('Saved to folder');
 }
 const sections = [
-  { key: 'basic', title: 'Basic Information', fields: [['fullName','Full name'],['age','Age / ages'],['yearBorn','Year born'],['yearDied','Year died'],['aliases','Aliases & nicknames (comma-separated)',true],['occupation','Occupation'],['appearance','Physical appearance',true]] },
+  { key: 'basic', title: 'Basic Information', fields: [['fullName','Full name'],['age','Age / ages'],['yearBorn','Year born'],['yearDied','Year died'],['hometown','Hometown / Place of Origin'],['aliases','Aliases & nicknames (comma-separated)',true],['occupation','Occupation'],['appearance','Physical appearance',true]] },
   { key: 'personality', title: 'Personality', fields: [['traits','Personality traits',true],['fears','Fears',true],['beliefs','Beliefs',true],['motivations','Motivations',true]] },
   { key: 'background', title: 'Background', fields: [['history','Personal history',true],['experiences','Significant experiences',true]] },
   { key: 'relationships', title: 'Relationships', fields: [] },
@@ -3073,7 +3074,7 @@ function collectSearchableParts(profile,lookup){
           if(lookup.has(link.id))parts.push({label:'Related character',value:lookup.get(link.id),section:'relationships',key:'links',priority:2});
           if(link.notes)parts.push({label:'Relationship notes',value:link.notes,section:'relationships',key:'links',priority:3});
         }
-      }else if(typeof value==='string')parts.push({label:section.title+' / '+(key==='yearBorn'?'Year born':key==='yearDied'?'Year died':key),value,section:section.key,key,priority:key==='fullName'?0:section.key==='story'?2:3});
+      }else if(typeof value==='string')parts.push({label:section.title+' / '+(key==='yearBorn'?'Year born':key==='yearDied'?'Year died':key==='hometown'?'Hometown / Place of Origin':key),value,section:section.key,key,priority:key==='fullName'?0:section.key==='story'?2:3});
     }
   }
   return parts;
@@ -3785,7 +3786,7 @@ async function exportDocx(scope) {
 let pendingImport = null;
 const IMPORT_MAX_BYTES = 1024 * 1024;
 const IMPORT_FIELDS = [
-  ['basic','Basic Information', [['fullName','Full name'],['age','Age / ages'],['yearBorn','Year born'],['yearDied','Year died'],['aliases','Aliases & nicknames (comma-separated)',true],['occupation','Occupation'],['appearance','Physical appearance'],['notes','Additional notes']]],
+  ['basic','Basic Information', [['fullName','Full name'],['age','Age / ages'],['yearBorn','Year born'],['yearDied','Year died'],['hometown','Hometown / Place of Origin'],['aliases','Aliases & nicknames (comma-separated)',true],['occupation','Occupation'],['appearance','Physical appearance'],['notes','Additional notes']]],
   ['personality','Personality', [['traits','Personality traits'],['fears','Fears'],['beliefs','Beliefs'],['motivations','Motivations'],['lie','The Lie'],['truth','The Truth'],['want','The Want'],['need','The Need'],['notes','Additional notes']]],
   ['background','Background', [['history','Personal history'],['experiences','Significant experiences'],['formativeExperience','Formative experience'],['startingCircumstances','Starting circumstances'],['notes','Additional notes']]],
   ['relationships','Relationships', [['notes','Relationship notes']]],
@@ -3916,7 +3917,7 @@ function addImportFieldGrid(host,model,proposal,editable=true) {
       const row=el('div',editable?'importFieldPair':'importFieldSingle');
       const existing=el('label','importFieldCell');
       existing.append(el('span','importFieldName',label));
-      const input=el(['fullName','age','yearBorn','yearDied','occupation','role'].includes(key)?'input':'textarea','importExistingInput');
+      const input=el(['fullName','age','yearBorn','yearDied','hometown','occupation','role'].includes(key)?'input':'textarea','importExistingInput');
       if (input.tagName==='TEXTAREA') input.rows=3;
       input.value=model[section]?.[key] ?? '';
       input.addEventListener('input',()=>{
@@ -4069,7 +4070,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.5.10','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.5.11','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }
