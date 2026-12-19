@@ -1,23 +1,23 @@
-# Character Bookshelf v4.6.3 — QA Candidate
-December 19, 2026. Base: complete v4.6.2.
+# Character Bookshelf v4.6.4 - QA Candidate
+December 19, 2026. Base: complete v4.6.3.
 
 ## Results
-- 124 automated checks passed; 0 failures, 0 skips (115 inherited, 9 new). See tests/QA_NODE_RESULTS.txt.
-- Production scripts parse, unique HTML IDs and local asset paths verified. Full and update-only archives undergo CRC and overlay verification.
-- Browser: attempted production Timeline suite; Chromium binary missing, zero browser checks completed. See tests/QA_BROWSER_RESULTS.txt.
-- Actual display, physical USB, touch/stylus, live browser interaction and production deployment are not certified.
+- 135 automated checks passed, 0 failures, 0 skips (124 inherited, 11 added). See tests/QA_NODE_RESULTS.txt.
+- Production JavaScript syntax, HTML IDs, local assets and release overlay checked.
+- Browser acceptance attempted: Chromium's executable is missing, zero browser checks completed. See tests/QA_BROWSER_RESULTS.txt and tests/browser-v464-navigation.py.
+- Actual browser rendering, drag/drop, file picker/download interactions, embedded map toolbar and physical USB devices are NOT certified.
 
-## New checks
-Preference validation; writer/library-local pin storage, reference-only data and reorder; malformed export references; saved-timestamp recent filters; qualified catalog IDs and empty Writing Desk entries; explicit export confirmation and changed-target guard; event details and centered Edit modal; map duplicate deep independence; settings, fixed geometry, manuscript order and loading-cover markers. Existing persistence, timeline, recovery, import, series, map and manuscript checks retained.
+## Added automated checks
+Workspace reference validation and existing reader/desk pin compatibility; complete empty-novel workspace catalog; drag ordering via shared IDs with stale-writer guard; global and per-novel landing preferences including last workspace and isolation; direct pins bypass landing preferences; failed flush/changed writer blocks navigation; map owner scoping and failed map close blocks pin navigation; enabled existing action dispatch and responsive action count; compact pin button structure; toolbar/CSS/Settings markup; embedded map loading/dirty guard and selected-map refresh.
 
 ## Chief QA acceptance
-1. Backup writer library, install update-only over v4.6.2, refresh, confirm v4.6.3.
-2. Compare Standard and Expanded on 16:9 and ultrawide. Verify actual book/spine proportions, stacked character sections, compact short fields, tree canvas and connections.
-3. Select a populated timeline event: date, time, duration, characters and full notes. Edit must open centered modal, not replace details. Test cancel/save/Undo and optional panel. Floating Add Event remains.
-4. Check settings navigation, header gap, scoped reset, retained startup writer, new preferences, relocated topbar actions, About and signature Save JPEG.
-5. Pin different item types, reorder/remove, test recent scope/types/count; reload, then switch writers and verify pins do not follow. Export pin must not download automatically; inspect chosen target and export only deliberately.
-6. Open World Maps repeatedly (including slow first load); verify no white flash. Duplicate an image-based annotated map, compare objects/stickers, edit/delete copy on a disposable library, check original intact and reopen both. Check other-owner Copy still works.
-7. Confirm Chapter Manager appears before Manuscript Notes, reader options and Writing Desk defaults. Review existing series and backup/restore workflows.
+1. Make a full independent library backup. Apply update-only to v4.6.3, refresh, check footer v4.6.4.
+2. Check compact pins, 13 px toggle icons, one Manage pins control and original proportions. Drag several pins in both directions, wrap rows, verify exact dropdown order after reload. Test disabled/missing pins and move-up/down alternative. Confirm pin changes do not change content Undo.
+3. Pin Timeline for one novel, Writing Desk for another and a character. Open each from another workspace. Check optional toolbar pins toggle, no dropdown on bookshelf, legacy pins and writer isolation. Export pins must require deliberate export.
+4. Set global landing, per-novel override and Last opened workspace. Test manually opening book, including empty reader/desk/maps. Check direct pins bypass preference; refresh retains existing workspace. Verify failed saves block switches.
+5. Inspect at 16:9, ultrawide and narrow widths. Check contextual toolbar action labels, disabled states, More and Workspace menu. Open each original dialog/file picker; check series note Edit/Delete, canvas filters, Timeline graph fullscreen export and Add Event. No content controls should disappear.
+6. Open World Maps, test Back, New, Duplicate, Export, map Undo and Refresh. Verify dirty map/open tool/dialog blocks switching; finish or cancel and retry. Confirm drawing tools remain context-local and original map remains unchanged.
+7. Test existing recovery, backup, manuscript, series and profile workflows on disposable library.
 
-## Compatibility and limitations
-No forced file-schema migration. Device-local options and pins are not part of portable writer backups; saved timestamps are used for recents, so undated legacy records can be pinned but may not appear in Recent. Export pins include categories with existing sub-options, not every individual export flag. Map duplicate preserves family identity but gets independent map/object IDs and image. Actual visual flash reduction remains unverified. Multi-window and combined Manuscript/Writing Desk deferred. No live writer data changed.
+## Compatibility
+No forced data-schema migration. The original pin storage key is retained. Added workspace references and local landing options are preferences only; prior versions may not display the new workspace pin type. Existing pin limit applies to bookshelf strip; dropdown lists all pins in the same order. Local storage is not included in portable backups, and no new export format is introduced. Core write handlers are reused. Save full backup and keep v4.6.3 before upgrading. No combined Manuscript/Writing Desk or multi-window change.

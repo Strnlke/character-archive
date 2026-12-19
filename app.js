@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.6.3';
+const APP_VERSION = '4.6.4';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.6.4','Navigation & Quick Access',['Compact draggable shortcuts, shared pin dropdown and workspace targets','Default and per-novel workspace landing preferences','Context-aware global toolbar with responsive action overflow']],
   ['4.6.3','Workspace refinements & Quick Access',['Granular local preferences and pinned references','Refined event details, profiles and bookshelf; cleaner settings and toolbar','Independent map duplication and dark loading transitions']],
   ['4.6.2','Workspace refinements & Series',['Preserve object geometry; expanded profile layout and relationship panel','Expanded Settings navigation, default writer profile and transfer shortcuts','Series relationships, notes and combined calendar, hourly and chronology views']],
   ['4.6.1','Smart layouts & Settings',['Expanded character gallery, profile forms and manuscript tools on wider windows','Calendar starts open without hiding events; optional wide timeline details panel','Device-local Settings and workspace preferences']],
@@ -607,7 +608,7 @@ function saveNavigation() {
       writerId: state.writer?.id || null,
       novelId: state.novel?.id || null,
       characterId: state.active?.id || null,
-      view: pageType()
+      view: pageType(), manuscriptMode: pageType()==='manuscript'&&typeof msUI!=='undefined'?msUI.mode:null
     }));
   } catch { /* Browser storage disabled: navigation works normally until refresh. */ }
 }
@@ -625,7 +626,7 @@ async function restoreNavigation(route) {
   if (route.view === 'bookshelf') { await showBookshelf(); return; }
   if (!route.novelId || !state.novels.some(n => n.id === route.novelId)) return;
   await chooseNovel(route.novelId);
-  if (route.view === 'manuscript') await showManuscript();
+  if (route.view === 'manuscript') {await showManuscript();if(route.manuscriptMode==='desk'&&typeof msSwitch==='function')await msSwitch('desk');}
   else if (route.view === 'tree') await showTree();
   else if (route.view === 'timeline') await showTimeline();
   else if (route.view === 'editor' && state.characters.some(c => c.id === route.characterId)) await chooseCharacter(route.characterId);
@@ -648,7 +649,7 @@ async function refreshCurrentView() {
   const refreshBtn = $('refreshViewBtn');
   refreshBtn.disabled = true;
   const page = pageType(), writerId = state.writer?.id, novelId = state.novel?.id, characterId = state.active?.id, seriesId=state.activeSeries;
-  const oldScope = pageUndoKey();
+  const oldScope = pageUndoKey(), deskMode=page==='manuscript'&&typeof msUI!=='undefined'&&msUI.mode==='desk';
   try {
     // This is the IN-APP Refresh View button, not F5. Try saving pending edits
     // first, then reload only after all writes have been verified.
@@ -669,7 +670,7 @@ async function refreshCurrentView() {
       await chooseWriter(writerId);
       if (!['bookshelf','search','series'].includes(page) && novelId && state.novels.some(n => n.id === novelId)) {
         await chooseNovel(novelId);
-        if (page === 'manuscript') await showManuscript();
+        if (page === 'manuscript') {await showManuscript();if(deskMode&&typeof msSwitch==='function')await msSwitch('desk');}
         else if (page === 'tree') await showTree();
         else if (page === 'timeline') await showTimeline();
         else if (page === 'editor' && characterId && state.characters.some(c => c.id === characterId)) await chooseCharacter(characterId);
@@ -979,7 +980,7 @@ function setStage(stage) {
   $('changeFolderBtn').classList.toggle('hidden', !state.root);
   $('refreshViewBtn').classList.toggle('hidden', stage !== 'workspace');
   $('globalSearchBtn').classList.toggle('hidden', stage !== 'workspace');
-  updateUndoButton();
+  updateUndoButton();if(typeof qaNavUpdate==='function')qaNavUpdate();
 }
 function clearNovelState() {
   if(typeof msReset==='function')msReset();
@@ -1563,11 +1564,12 @@ async function createNovel() {
   } catch (error) { toast('Could not create novel: ' + error.message, true); }
 }
 async function chooseNovel(id) {
-  if (!(await flush())) { toast('Save your changes before switching novels.', true); renderNovelSelect(); return; }
+  if (!(await flush())) { toast('Save your changes before switching novels.', true); renderNovelSelect(); return false; }
   const novel = state.novels.find(n => n.id === id);
-  if (!novel) return;
+  if (!novel) return false;
+  const writerDir=state.writerDir,writerId=state.writer?.id;
   try {
-    const directory = await state.writerDir.getDirectoryHandle(novel.folder);
+    const directory = await writerDir.getDirectoryHandle(novel.folder);
     const charsDir = await directory.getDirectoryHandle('characters', { create: true });
     const portraitsDir = await directory.getDirectoryHandle('portraits', { create: true });
     const treeMeta = await loadTreeMeta(directory);
@@ -1583,14 +1585,15 @@ async function chooseNovel(id) {
       profile._filename = filename;
       characters.push(profile);
     }
+    if(state.writerDir!==writerDir||state.writer?.id!==writerId)return false;
     clearNovelState();
     state.novel = novel; state.novelDir = directory;if(typeof qaRememberNovel==='function')qaRememberNovel(novel.id);if(typeof qaPrefs==='object')$('gallerySort').value=qaPrefs.sort; state.charsDir = charsDir; state.portraitsDir = portraitsDir;
     state.characters = characters.sort((a,b) => a.name.localeCompare(b.name));
     state.treeMeta = treeMeta; state.timelineEvents = timelineEvents;
     renderNovelSelect(); renderCharacterList();
-    await showCharacters();
-    status('Library ready');
-  } catch (error) { toast('Could not open novel: ' + error.message, true); renderNovelSelect(); }
+    if(typeof qaSuppressLanding==='number')qaSuppressLanding++;try{await showCharacters();}finally{if(typeof qaSuppressLanding==='number')qaSuppressLanding--;}
+    if(state.novel?.id!==id||pageType()!=='characters')return false;status('Library ready');return true;
+  } catch (error) { toast('Could not open novel: ' + error.message, true); renderNovelSelect();return false; }
 }
 function blankCharacter(name) {
   const now = dateNow();
@@ -1657,12 +1660,12 @@ function makeBook(novel, index, mode='covers') {
   const tile = el('div', 'bookTile');
   const button = el('button', 'bookCover bookVariant' + (index % 6));
   button.type = 'button';
-  button.setAttribute('aria-label', 'Open ' + novel.name + ' characters');
+  button.setAttribute('aria-label', 'Open ' + novel.name);
   const cover = el('span','bookFront');
   cover.append(el('span', 'bookOrnament', '✦'), el('span','bookTitle',novel.name), el('span','bookFooter','CHARACTER COLLECTION'));
   button.append(cover);
   if (novel.coverFile) void showBookCover(novel,cover);
-  button.addEventListener('click', () => void chooseNovel(novel.id));
+  button.addEventListener('click', () => void (typeof qaOpenNovelDefault==='function'?qaOpenNovelDefault(novel.id):chooseNovel(novel.id)));
   const remove = el('button', 'bookDeleteBtn', '×');
   remove.type = 'button';
   remove.title = 'Delete book: ' + novel.name;
@@ -1908,7 +1911,7 @@ function setWorkspaceView(view) {
     if(!nav.closest('.hidden')){const active=nav.querySelector('.navNow')||[...nav.children].reverse().find(n=>n.tagName==='SPAN' && !n.classList.contains('navSep'));if(active)active.setAttribute('aria-current','page');}
   }
   updateUndoButton();
-  saveNavigation();
+  saveNavigation();if(typeof qaOnWorkspace==='function')qaOnWorkspace(view);
 }
 function setActiveSidebarNavigation(view) {
   $('bookshelfBtn').classList.toggle('navSelected',view==='bookshelf');
@@ -2912,7 +2915,7 @@ function tlAdd(){
   const month=type==='date'?tlMonthKey(tlView.year,tlView.month):'';
   if(key||month){$('tlTimingFields').open=true;$('tlDayType').value=key?type:'month';$('tlEventDate').value=tlView.date;$('tlEventMonth').value=month;$('tlEventStoryDay').value=tlView.storyDay??'';tlPrecisionVisibility();}
 }
-function tlRenderVisual(events){for(const b of $('timelineViewNav').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.mode===(tlView.mode==='hourly'?'standard':tlView.mode)));const standard=tlView.mode==='standard';$('timelineView').classList.toggle('tlVisualActive',!standard);$('timelineEntries').classList.toggle('hidden',!standard);$('timelineStandardTip').classList.toggle('hidden',!standard);const host=$('timelineVisual');host.classList.toggle('hidden',standard);if(standard){tlView.svg=null;return false;}tlWatchVisualWidth(host);const oldViewport=host.querySelector('.tlVisualViewport'),oldTop=oldViewport?.scrollTop||0,oldLeft=oldViewport?.scrollLeft||0;host.replaceChildren();const hourly=tlView.mode==='hourly';const tools=el('div','tlVisualTools'),title=el('h2','',hourly?'Hourly Timeline':'Chronology Map'),actions=el('div','tlVisualTools');tools.append(title,actions);const updateZoom=(d)=>tlUpdate(()=>tlView.zoom=Math.max(.5,Math.min(3,Math.round((tlView.zoom+d)*100)/100)));actions.append(tlButton('−',()=>updateZoom(-.25)),el('span','helper',Math.round(tlView.zoom*100)+'%'),tlButton('+',()=>updateZoom(.25)),tlButton('Reset zoom',()=>tlUpdate(()=>tlView.zoom=1)),tlButton('Export SVG',tlExport));const full=tlButton(document.fullscreenElement===host||host.classList.contains('tlFallbackFull')?'Exit full screen':'Full screen',()=>void tlToggleFull());full.id='tlFullBtn';actions.append(full);host.append(tools);let result;
+function tlRenderVisual(events){for(const b of $('timelineViewNav').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.mode===(tlView.mode==='hourly'?'standard':tlView.mode)));const standard=tlView.mode==='standard';$('timelineView').classList.toggle('tlVisualActive',!standard);$('timelineEntries').classList.toggle('hidden',!standard);$('timelineStandardTip').classList.toggle('hidden',!standard);const host=$('timelineVisual');host.classList.toggle('hidden',standard);if(standard){tlView.svg=null;return false;}tlWatchVisualWidth(host);const oldViewport=host.querySelector('.tlVisualViewport'),oldTop=oldViewport?.scrollTop||0,oldLeft=oldViewport?.scrollLeft||0;host.replaceChildren();const hourly=tlView.mode==='hourly';const tools=el('div','tlVisualTools'),title=el('h2','',hourly?'Hourly Timeline':'Chronology Map'),actions=el('div','tlVisualTools');tools.append(title,actions);const updateZoom=(d)=>tlUpdate(()=>tlView.zoom=Math.max(.5,Math.min(3,Math.round((tlView.zoom+d)*100)/100)));actions.append(tlButton('−',()=>updateZoom(-.25)),el('span','helper',Math.round(tlView.zoom*100)+'%'),tlButton('+',()=>updateZoom(.25)),tlButton('Reset zoom',()=>tlUpdate(()=>tlView.zoom=1)),(()=>{const b=tlButton('Export SVG',tlExport);b.dataset.qaVisualExport='true';return b;})());const full=tlButton(document.fullscreenElement===host||host.classList.contains('tlFallbackFull')?'Exit full screen':'Full screen',()=>void tlToggleFull());full.id='tlFullBtn';actions.append(full);host.append(tools);let result;
 if(hourly){const dayTools=el('div','tlDayTools');const type=tlSelect([['story','Story day'],['date','Calendar date']],tlView.dayType,v=>tlUpdate(()=>{tlView.dayType=v;if(v==='date'&&!tlDateValid(tlView.date)){const first=events.find(e=>tlDayKey(tlTiming(e)).startsWith('date:'));if(!tlSetDate(tlTiming(first).date)){tlClearDay();}}else if(v==='story'&&!tlStoryValid(tlView.storyDay)){tlView.storyDay=1;}},true),'Day type');const typeLabel=tlLabel('Day type',type);typeLabel.className='tlFullDay';dayTools.append(typeLabel);const shift=d=>tlUpdate(()=>{if(tlView.dayType==='date'){tlSetDate(tlShiftDate(tlView.date,d)||tlView.date);}else tlView.storyDay=Math.max(1,Math.min(999999,tlView.storyDay+d));},true);const prev=tlButton('‹ Previous',()=>shift(-1)),next=tlButton('Next ›',()=>shift(1));prev.disabled=tlView.dayType==='date'?!tlShiftDate(tlView.date,-1):tlView.storyDay<=1;next.disabled=tlView.dayType==='date'?!tlShiftDate(tlView.date,1):tlView.storyDay>=999999;dayTools.append(prev);const day=el('input');day.id='tlDayInput';day.className='tlFullDay';day.type=tlView.dayType==='date'?'date':'number';day.value=tlView.dayType==='date'?tlView.date:tlView.storyDay;day.setAttribute('aria-label',tlView.dayType==='date'?'Calendar date':'Story day');if(tlView.dayType==='story'){day.min=1;day.max=999999;}else{day.min='0001-01-01';day.max='9999-12-31';}day.onchange=()=>{if(tlView.dayType==='date'&&tlDateValid(day.value))tlUpdate(()=>tlSetDate(day.value),true);else if(tlView.dayType==='story'&&tlStoryValid(Number(day.value)))tlUpdate(()=>tlView.storyDay=Number(day.value),true);else{toast('Choose a valid day.',true);day.value=tlView.dayType==='date'?tlView.date:tlView.storyDay;}};dayTools.append(day,next);const keys=[...new Set(events.map(e=>tlDayKey(tlTiming(e))).filter(Boolean))].sort((a,b)=>a.startsWith('story:')&&b.startsWith('story:')?Number(a.slice(6))-Number(b.slice(6)):a.localeCompare(b));if(keys.length){const jump=tlSelect([['','Jump to an event day…'],...keys.map(k=>[k,k.startsWith('date:')?k.slice(5):'Story Day '+k.slice(6)])],'',v=>{if(v)tlUpdate(()=>{tlView.dayType=v.startsWith('date:')?'date':'story';if(tlView.dayType==='date')tlSetDate(v.slice(5));else tlView.storyDay=Number(v.slice(6));},true);},'Jump to an event day');dayTools.append(jump);}dayTools.append(tlLabel('Interval',tlSelect([[15,'15 minutes'],[30,'30 minutes'],[60,'1 hour'],[120,'2 hours']],tlView.interval,v=>tlUpdate(()=>tlView.interval=Number(v)),'Time interval')));host.append(dayTools);const details=el('details','tlLanePanel');details.open=tlView.lanesOpen;const summary=el('summary','','Character timelines (optional)');details.append(summary);summary.onclick=e=>{e.preventDefault();tlUpdate(()=>tlView.lanesOpen=!tlView.lanesOpen);$('timelineVisual').querySelector('.tlLanePanel summary')?.focus({preventScroll:true});};const choices=el('div','tlLaneChoices');choices.append(el('span','helper','Select characters to show beside the shared timeline.'));for(const c of state.characters){const checkbox=el('input');checkbox.type='checkbox';checkbox.checked=tlView.lanes.has(c.id);checkbox.onchange=()=>tlUpdate(()=>checkbox.checked?tlView.lanes.add(c.id):tlView.lanes.delete(c.id));choices.append(tlLabel(c.name,checkbox));}details.append(choices);host.append(details);if(!tlDaySelected()){host.append(el('p','helper','Choose a calendar date to open the hourly grid.'));tlView.svg=null;actions.querySelectorAll('button').forEach(b=>{if(b.textContent==='Export SVG')b.disabled=true;});return true;}result=tlHourly(events);const dayHeading=el('h3','tlDayHeading',tlView.dayType==='date'?tlView.date:'Story Day '+tlView.storyDay);host.append(dayHeading,el('p','helper',`${result.segments.length} timed event${result.segments.length===1?'':'s'} on this day · ${result.undated.length} without a placeable day/time · Scroll or drag blank space to pan.`));if(result.undated.length){const unplaced=el('details','tlUnplaced');unplaced.open=tlView.unplacedOpen;unplaced.append(el('summary','','Unscheduled events ('+result.undated.length+')'));unplaced.ontoggle=()=>{if(unplaced.isConnected)tlView.unplacedOpen=unplaced.open;};const items=el('div','tlUnplacedItems');for(const e of result.undated){const b=tlButton(e.title,()=>openTimelineEventDialog(e.id));b.title=[e.title,tlEventLabel(e)||e.dateText||'No exact day/time'].join(' · ');items.append(b);}unplaced.append(items);host.append(unplaced);}}else{host.append(tlLabel('Spacing',tlSelect([['chronological','Chronological (actual years)'],['sequential','Sequential (even spacing)']],tlView.spacing,v=>tlUpdate(()=>tlView.spacing=v,true),'Graph spacing')),el('p','helper','Visualize the chronological sequence and spacing of your story’s events. Actual years show elapsed time; even spacing shows sequence. Month-only events are shown as ranges with no invented day. Unknown years remain below the axis. Scroll or drag blank space to pan.'));result={svg:tlGraph(events)};}
 const vp=el('div','tlVisualViewport');vp.tabIndex=0;vp.setAttribute('aria-label',hourly?'Scrollable hourly timeline':'Scrollable Chronology Map');const svg=result.svg;tlView.svg=svg;const w=Number(svg.getAttribute('width')),h=Number(svg.getAttribute('height'));svg.style.width=(w*tlView.zoom)+'px';svg.style.height=(h*tlView.zoom)+'px';vp.append(svg);host.append(vp);let drag=null;vp.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch'||e.target.closest('.tlSvgEvent')||e.target===vp)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:vp.scrollLeft,top:vp.scrollTop};vp.setPointerCapture(e.pointerId);vp.classList.add('tlPanning');});vp.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){vp.scrollLeft=drag.left+drag.x-e.clientX;vp.scrollTop=drag.top+drag.y-e.clientY;}});for(const type of ['pointerup','pointercancel','lostpointercapture'])vp.addEventListener(type,()=>{drag=null;vp.classList.remove('tlPanning');});if(tlView.scrollReset&&hourly&&result.segments.length){const first=Math.min(...result.segments.map(s=>s.start));const px=({15:2.1,30:1.4,60:.9,120:.6})[tlView.interval];vp.scrollTop=Math.max(0,(85+first*px)*tlView.zoom-95);}else if(!tlView.scrollReset){vp.scrollTop=oldTop;vp.scrollLeft=oldLeft;}tlView.scrollReset=false;return true;}
 
@@ -3223,7 +3226,7 @@ function renderTimeline(){
   $('timelineEventCount').textContent=scoped.length+' event'+(scoped.length===1?'':'s');
   tlRenderControls(visible);tlRenderCalendar(visible);tlRenderPreview(scoped);
   const restoreFocus=()=>{if(focusId&&document.activeElement===document.body){const target=$(focusId);if(target&&!target.disabled&&!target.hidden&&target.getClientRects().length)target.focus({preventScroll:true});}};
-  if(tlRenderVisual(visible)){restoreFocus();return;}
+  if(tlRenderVisual(visible)){if(typeof qaNavSync==='function')qaNavSync();restoreFocus();return;}if(typeof qaNavSync==='function')qaNavSync();
   const host=$('timelineEntries');host.replaceChildren();
   if(!scoped.length){host.append(el('div','noCharacters',!visible.length?(state.timelineFilter==='all'?'No timeline events yet. Add your first event to begin.':'No events linked to this character yet.'):'No events in this selection. Choose a different date or add an event.'));restoreFocus();return;}
   for(const {key,label,events,fold} of tlGroups(scoped)){
@@ -4330,7 +4333,7 @@ function cbStartupChoice(manifest,prefs,route){if(!cbWriterKey(manifest))return 
 }
 let cbSettingsSection='home';
 const CB_SETTINGS_TITLES={home:'Settings',general:'General',writers:'Writer Profiles',appearance:'Appearance',workspace:'Workspace Preferences',transfer:'Import & Export',storage:'Data & Storage',about:'About',quick:'Quick Access',timeline:'Timeline',profile:'Character Builder',tree:'Character Tree',manuscript:'Manuscript',desk:'Writing Desk'};
-function cbSettingsNavigate(section='home'){if(!Object.hasOwn(CB_SETTINGS_TITLES,section))section='home';cbAboutClicks=0;cbSettingsSection=section;$('cbSettingsTitle').textContent=CB_SETTINGS_TITLES[section];$('cbSettingsHome').classList.toggle('hidden',section!=='home');$('cbSettingsBack').classList.toggle('hidden',section==='home');$('cbSettingsBack').textContent=['timeline','profile','tree','manuscript','desk'].includes(section)?'← Back to Workspace Preferences':'← Back to Settings';$('cbSettingsReset').classList.toggle('hidden',!['general','writers','appearance','quick','timeline','profile','tree','manuscript','desk'].includes(section));for(const panel of $('cbSettingsDialog').querySelectorAll('[data-cb-section]'))panel.classList.toggle('hidden',panel.dataset.cbSection!==section);cbRenderSettings();}
+function cbSettingsNavigate(section='home'){if(!Object.hasOwn(CB_SETTINGS_TITLES,section))section='home';cbAboutClicks=0;cbSettingsSection=section;$('cbSettingsTitle').textContent=CB_SETTINGS_TITLES[section];$('cbSettingsHome').classList.toggle('hidden',section!=='home');$('cbSettingsBack').classList.toggle('hidden',section==='home');$('cbSettingsBack').textContent=['timeline','profile','tree','manuscript','desk'].includes(section)?'← Back to Workspace Preferences':'← Back to Settings';$('cbSettingsReset').classList.toggle('hidden',!['general','writers','appearance','quick','workspace','timeline','profile','tree','manuscript','desk'].includes(section));for(const panel of $('cbSettingsDialog').querySelectorAll('[data-cb-section]'))panel.classList.toggle('hidden',panel.dataset.cbSection!==section);cbRenderSettings();}
 function cbOpenSettingsChild(id,before){const child=$(id);if(!child||child.open)return;before?.();const back=el('button','quiet cbSettingsReturn','← Back to Settings');back.type='button';back.onclick=()=>child.close();child.prepend(back);child.addEventListener('close',()=>{back.remove();if($('cbSettingsDialog').open)cbRenderSettings();},{once:true});child.showModal();}
 function cbSettingsNeeds(message){$('cbSettingsStatus').textContent=message;}
 function cbRenderSettings(){
@@ -4423,7 +4426,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.6.3','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.6.4','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }
@@ -4543,7 +4546,7 @@ function init() {
   $('profileShelfBtn').onclick = () => void showBookshelf();
   $('profileNovelBtn').onclick = () => void showCharacters();
   $('novelSelect').onchange = event => {
-    if (event.target.value) void chooseNovel(event.target.value);
+    if (event.target.value) void (typeof qaOpenNovelDefault==='function'?qaOpenNovelDefault(event.target.value):chooseNovel(event.target.value));
     else void showBookshelf();
   };
   $('newCharacterBtn').onclick = createCharacter;

@@ -11,7 +11,7 @@ let root=null, work=null, current=null, records=[], allMaps=new Map(), savedHash
 let dirty=false, busy=false, autosave=null, editVersion=0, imageUrl=null, tool='navigate', history=[],future=[], draft=null;
 let pan={x:0,y:0,w:1600,h:1000}, gesture=null, previewObjects=[], selectedId=null;
 let sessionRecovery=new Map();
-let attached=null, attachedBridge=null;
+let attached=null, attachedBridge=null, attachedLoading=false;
 let copiedAnnotation=null, pasteCount=0, lastClickedObjectId=null;
 function notify(msg,ms=5500){$('message').textContent=msg;$('message').classList.remove('hidden');clearTimeout(notify.t);notify.t=setTimeout(()=>$('message').classList.add('hidden'),ms)}
 function status(msg){$('save-status').textContent=msg}
@@ -51,7 +51,7 @@ async function workspace(){
 async function connectToBookshelf(){
  attachedBridge=window.parent!==window?window.parent.CBWorldMapsBridge:null;
  if(!attachedBridge)return;
- attached=attachedBridge.getContext();
+ attached=attachedBridge.getContext();if(attachedBridge.globalToolbar){document.body.classList.add('cb-global-map-toolbar');document.addEventListener('pointerdown',()=>attachedBridge.dismissMenus?.(),{passive:true});}
  root=attached.writerDir;
  work=await getDir(root,'world-maps');
  const old=await readText(work,INDEX);
@@ -744,7 +744,10 @@ document.addEventListener('keydown',e=>{
 changeTool('navigate');
 if(window.parent===window)$('back-to-bookshelf').classList.add('hidden');
 
-window.CBWorldMapsSession={canClose:()=>!dirty&&!busy};
+const mapToolbarIds=['back-to-bookshelf','new-map','duplicate-map','export-map','import-saved-map','backup-full','import-recovery','emergency-save','undo'];
+function mapModalOpen(){return !!document.querySelector('dialog[open]');}
+function mapCanClose(){return !attachedLoading&&!dirty&&!busy&&!gesture&&!designPoints.length&&!mapModalOpen();}
+window.CBWorldMapsSession={canClose:mapCanClose,toolbarState:()=>{const modal=mapModalOpen(),actions={};for(const id of mapToolbarIds){const b=$(id);actions[id]={disabled:!b||b.disabled||attachedLoading||modal||!!busy||(['duplicate-map','export-map','undo'].includes(id)&&!current),hidden:!b};}return {mapId:current?.id||null,status:$('save-status').textContent,canClose:mapCanClose(),canUndo:!!current&&!attachedLoading&&!busy&&!modal&&(pointDraftMode()?!!designPoints.length:!!history.length),actions};},toolbarRun:id=>{if(!mapToolbarIds.includes(id))return false;const status=window.CBWorldMapsSession.toolbarState();if(status.actions[id]?.disabled||id==='undo'&&!status.canUndo)return false;$(id).click();return true;}};
 if(window.parent!==window){
  $('choose-folder').classList.add('hidden');
  if(!window.parent.CBWorldMapsBridge){
@@ -752,13 +755,13 @@ if(window.parent!==window){
   $('maps-list').textContent='Could not connect to the active Character Bookshelf library. Return to Bookshelf and reopen World Maps; no map files were changed.';
   $('new-map').disabled=true;
  }else{
-  connectToBookshelf().catch(e=>{
+  attachedLoading=true;connectToBookshelf().catch(e=>{
    console.error('World Maps connection failure:',e);
    status('Bookshelf connection failed');
    $('maps-list').textContent='Could not load maps from your writer folder: '+e.message+'. Existing map files have not been erased.';
    notify('World Maps connection failed: '+e.message,30000);
    $('new-map').disabled=true;
-  }).finally(()=>{try{attachedBridge?.ready(attached?.context?.serial);}catch{}});
+  }).finally(()=>{attachedLoading=false;try{attachedBridge?.ready(attached?.context?.serial);}catch{}});
  }
 }
 // Only one toolbar menu opens at a time.

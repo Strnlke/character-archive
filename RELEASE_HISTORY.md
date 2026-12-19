@@ -1,5 +1,17 @@
 # Release History — Character Bookshelf
 
+## v4.6.4 - Navigation & Quick Access (QA candidate)
+
+**December 19, 2026 | Base: complete v4.6.3.**
+
+- **Compact pins:** single-line shortcuts in a wrapping bookshelf strip instead of large cards. Recent cards keep their information with 13 px pushpin toggles inside the top-right corner. Filled means pinned. Only one Manage pins control is shown, in whichever Quick Access section is visible. Drag shortcuts before/after one another; Manage pins retains accessible up/down ordering. New pins append to the same reference collection; pin operations never enter content Undo.
+- **Global Quick Access:** optional Pinned items dropdown in every writer workspace except the bookshelf. It lists the complete pin collection in its saved order, including pins beyond the bookshelf's configured visible limit. Pin an entire novel workspace (All Characters, Character Tree, Timeline, Manuscript, Writing Desk, Novel Notes, World Maps), a record or an export. Existing reader and desk references remain compatible. You can also pin the active workspace/profile/series from the dropdown. Cross-novel targets are explicit and retain existing save and export safeguards.
+- **Novel landing:** Settings > Workspace Preferences > Default novel workspace. All Characters remains the factory default. Choose any novel workspace or Last opened workspace. Optional per-novel override uses the active writer's novel selector. Last-opened remembers supported workspace routes (not individual profiles or records) per novel. Ordinary book openings use this preference; direct workspace/item/export pins and internal refresh/recovery routes bypass it. These options live in the browser, not portable novel data.
+- **Context-aware global toolbar:** existing primary workspace action handlers are surfaced in the fixed top toolbar, with a Workspace selector, responsive More menu, and persistent search/refresh/undo/settings. Important action stays accessible on narrower windows; remaining actions use More. Source controls stay in DOM for their original behavior; duplicate action groups are hidden. Breadcrumbs, local filters, canvas controls and the series linking form stay in context. Timeline Add Event remains within view in the fixed toolbar; visual export also remains available in timeline fullscreen.
+- **World Maps:** parent toolbar provides Back, New Map, Duplicate Map, Export and existing project file/recovery actions. Local drawing controls and map/object tools remain on canvas. Embedded map Undo uses map history (not the underlying novel's undo). Refresh reopens the same owner/selected map when safe. Navigation cannot bypass a pending load, unsaved/active drawing, write or open map dialog. Standalone map editor keeps its original header.
+
+**QA:** 135 automated Node checks passed, zero failures/skips (124 inherited, 11 new). Production syntax, HTML IDs/local asset references and archives verified. A new browser acceptance suite was attempted but Chromium's binary is missing, so actual visual layout, drag/drop, native file pickers, iframe and interaction acceptance remain outstanding. Use a disposable library copy first. No forced schema migration or live data changes; browser-local navigation and pins are not portable library backups. Combined Manuscript/Writing Desk and multi-window remain deferred.
+
 ## v4.6.3 — Quick Access & Workspace Refinements (QA candidate)
 
 **December 19, 2026 | Base: complete v4.6.2.**

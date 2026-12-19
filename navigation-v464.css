@@ -1,0 +1,47 @@
+/* Navigation release: small favorite shortcuts and one contextual top toolbar. */
+.qa464-ready [data-qa-source="true"]{display:none!important}
+.qa464-ready .shelfActionGroup,.qa464-ready .novelActions,.qa464-ready .treeHeadingActions,.qa464-ready .profileHeaderActions,.qa464-ready .portraitActions,.qa464-ready .manuscriptActions,.qa464-ready .msDeskHeader>.msActions,.qa464-ready .seriesHeader>.seriesHeaderActions{display:none!important}
+.qa464-ready #editorSideTools .sidebarBlock:has(#exportPdfCharacterBtn){display:none!important}
+.qa464-ready .topbar{gap:10px}
+.qa464-ready .topactions{gap:6px;min-width:0}
+.qaContextToolbar,.qaContextDirect{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.qaContextToolbar{border-left:1px solid #344559;padding-left:8px}
+.qaContextDirect:empty{display:none}
+.qaContextToolbar button,.qa464-ready #qaPinsBtn{white-space:nowrap;padding:8px 10px;font-size:12px;line-height:1.3}
+.qaGlobalMenu{position:fixed;z-index:400;width:max-content;min-width:190px;max-width:min(430px,calc(100vw - 16px));overflow:auto;border:1px solid #405671;border-radius:9px;background:#182333;box-shadow:0 12px 28px #0009;padding:6px;display:flex;flex-direction:column;gap:4px}
+.qaGlobalMenu button{text-align:left;width:100%;white-space:normal;word-break:break-word}
+.qaGlobalMenu .qaToolbarMenuItem{display:flex;flex-direction:column;align-items:flex-start;gap:3px;color:#e1eaf7;padding:9px 11px;background:#202e40;border:1px solid transparent;border-radius:6px}
+.qaGlobalMenu .qaToolbarMenuItem:not(:disabled):hover{background:#2d435d;border-color:#4b6481}
+.qaGlobalMenu .qaToolbarMenuItem[aria-current="page"]{border-color:#4c6891;color:#a9c8f4}
+.qaGlobalMenu>p{margin:8px 10px}
+.qa464-ready #qaArea .recentBox{padding:12px 15px;margin-bottom:10px}
+.qa464-ready #qaArea .recentHeading{align-items:center;margin:0 0 8px;gap:10px}
+.qa464-ready #qaArea .recentHeading h2{margin:0;font-size:15px}
+.qa464-ready #qaManage{padding:6px 10px;font-size:12px}
+.qaShortcutList{display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-height:32px}
+.qaShortcutList>p{margin:0}
+.qaPinShortcut{display:flex;align-items:center;max-width:100%;min-width:0;border:1px solid #38516c;border-radius:7px;background:#1d2b3c;cursor:grab;position:relative}
+.qaShortcutOpen{display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;padding:6px 8px;border:0;background:transparent;border-radius:7px;color:#e3edf8;font-size:12px;text-align:left}
+.qaShortcutOpen:not(:disabled):hover{background:#2c425a}
+.qaShortcutSymbol{color:#aac2dc;flex:none}
+.qaShortcutText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(340px,64vw)}
+.qaPinToggle{width:28px;height:28px;min-width:28px;padding:0;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:#9eb3cb;flex:none;cursor:pointer}
+.qaPinToggle[aria-pressed="true"]{color:#bfd7fa}
+.qaPinToggle:hover{background:#32485f}
+.qaPinIcon{width:13px;height:13px;display:block;pointer-events:none}
+.qaDragging{opacity:.45;cursor:grabbing}
+.qaDropBefore:before,.qaDropAfter:after{content:"";position:absolute;height:100%;width:3px;top:0;background:#9abffc;border-radius:2px}
+.qaDropBefore:before{left:-5px}.qaDropAfter:after{right:-5px}
+.qa464-ready .qaPinCard{position:relative;display:block}
+.qa464-ready .qaPinCard .recentCharacter{padding-right:30px}
+.qa464-ready .qaPinCard .qaPinToggle{position:absolute;top:3px;right:3px}
+.qa464-ready #qaArea .recentGrid{gap:8px}
+.qa464-ready #qaPinnedBox{margin-bottom:10px}
+.qa464-ready .cb-maps-page{top:var(--bookshelf-topbar-height,74px);height:calc(100dvh - var(--bookshelf-topbar-height,74px));z-index:50}
+.qa464-ready.cb-maps-page-open .topbar{z-index:260}
+.qa464-ready.cb-maps-page-open #toast{z-index:270}
+/* On small screens overflow actions enter More, not reduced type or tiny buttons. */
+@media(max-width:900px){.qa464-ready .topactions{overflow:visible;flex-wrap:wrap;white-space:normal;padding:0;justify-content:flex-start}.qaContextToolbar{border-left:0;padding-left:0}.qaGlobalMenu{min-width:180px}}
+@media(max-width:500px){.qa464-ready #qaArea .recentBox{padding:10px}.qaShortcutText{max-width:70vw}.qa464-ready .qaPinCard .recentCharacter{min-width:0}.qa464-ready .topbar{gap:6px}}
+/* The original visual export remains available in dedicated graph fullscreen. */
+.qa464-ready #timelineVisual:not(:fullscreen):not(.tlFallbackFull) [data-qa-visual-export]{display:none!important}

@@ -29,10 +29,10 @@ test('stamp popover only shows for selected stamps and is not inside scrollable 
  assert.match(css,/\.stamp-context\{position:absolute/);
 });
 test('versions match and legacy index schema remains unchanged',()=>{
- assert.match(source('app.js'),/APP_VERSION = '4\.6\.3'/);
- assert.match(source('world-maps.html'),/world-maps\.js\?v=4\.6\.3/);
+ assert.match(source('app.js'),/APP_VERSION = '4\.6\.4'/);
+ assert.match(source('world-maps.html'),/world-maps\.js\?v=4\.6\.4/);
  assert.match(source('world-maps-core.mjs'),/export const SCHEMA = 1/);
- assert.match(source('index.html'),/app\.js\?v=4\.6\.3/);
+ assert.match(source('index.html'),/app\.js\?v=4\.6\.4/);
 });
 
 test('Settings are spaced, topbar actions consolidated, manuscript reference tools swapped and shelf dimensions fixed',()=>{
@@ -40,5 +40,14 @@ test('Settings are spaced, topbar actions consolidated, manuscript reference too
  assert.match(html,/data-settings-only/);assert.doesNotMatch(html,/id="cbSettingsDone"/);
  assert.ok(html.indexOf('Chapter Manager &amp; Highlighter')<html.indexOf('Manuscript notes'));
  assert.match(css,/\.cbSettingsHeader\{margin-bottom:20px\}/);assert.match(css,/width:155px;height:214px;min-height:214px;max-height:214px/);assert.match(css,/#editor #sections\{display:block\}/);
- assert.match(source('world-maps.html'),/background:#0b1018/);assert.match(source('world-maps.html'),/id="duplicate-map"/);assert.match(source('maps-host-v420.js'),/ready:serial=>reveal\(serial\)/);assert.match(css,/\[data-loading="true"\]\{visibility:hidden\}/);
+ assert.match(source('world-maps.html'),/background:#0b1018/);assert.match(source('world-maps.html'),/id="duplicate-map"/);assert.match(source('maps-host-v420.js'),/ready:serial=>\{reveal\(serial\)/);assert.match(css,/\[data-loading="true"\]\{visibility:hidden\}/);
+});
+
+test('navigation release defines one Manage pins control, compact pin icons, landing settings, and context toolbar',()=>{
+ const html=source('index.html'),css=source('navigation-v464.css'),nav=source('navigation-v464.js');
+ assert.equal((html.match(/id="qaManage"/g)||[]).length,1);assert.doesNotMatch(html,/id="qaRecentManage"/);
+ assert.match(html,/id="qaLandingOverride"/);assert.match(html,/id="qaPinsBtn"/);assert.match(html,/id="qaMoreBtn"/);
+ assert.match(css,/\.qaPinIcon\{width:13px;height:13px/);assert.match(css,/\.qaShortcutList\{display:flex;flex-wrap:wrap/);assert.match(nav,/route==='bookshelf'\|\|!qaPrefs.toolbarPins/);
+ assert.match(source('world-maps.js'),/!attachedLoading&&!dirty&&!busy&&!gesture&&!designPoints.length&&!mapModalOpen\(\)/);assert.match(source('maps-host-v420.js'),/globalToolbar:true/);
+ assert.match(css,/\.seriesHeader>\.seriesHeaderActions/);assert.doesNotMatch(css,/\.qa464-ready \.seriesHeaderActions\{/);
 });

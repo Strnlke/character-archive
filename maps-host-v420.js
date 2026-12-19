@@ -6,6 +6,7 @@
  const frame=document.getElementById('worldMapsHostFrame');
  const novelBtn=document.getElementById('novelWorldMapsBtn');
  let context=null,openSerial=0,loadingTimer=null;
+ const session=()=>{try{return frame.contentWindow?.CBWorldMapsSession||null;}catch{return null;}};
  const loader=document.getElementById('worldMapsLoading');
  function reveal(serial){if(serial!==openSerial||page.hidden)return;clearTimeout(loadingTimer);frame.dataset.loading='false';if(loader)loader.hidden=true;}
  const getContext=()=>{
@@ -17,7 +18,9 @@
  };
  window.CBWorldMapsBridge={
    getContext,
-   ready:serial=>reveal(serial),
+   ready:serial=>{reveal(serial);if(typeof qaNavSync==='function')qaNavSync();},
+   globalToolbar:true,
+   dismissMenus:()=>{if(typeof qaCloseMenu==='function')qaCloseMenu();},
    close:()=>attemptClose(),
    async registerPendingMap(map){
      // Unsaved map annotations are part of the emergency writer snapshot.
@@ -44,21 +47,22 @@
    }
  };
  const open=async(scope,id,options={})=>{
+   if(!page.hidden&&!attemptClose())return false;
    if(!state.writerDir){toast('Select a writer first.',true);return;}
    if(scope==='novel'&&!state.novels.some(n=>n.id===id)){toast('Open a novel to edit its maps.',true);return;}
    if(scope==='series'&&!state.series.some(s=>s.id===id)){toast('Select a series to edit its maps.',true);return;}
    if(!(await flush())){toast('Save your existing changes before opening World Maps.',true);return;}
    const serial=++openSerial;context={scope,id,serial,mapId:typeof options.mapId==='string'?options.mapId:null,exportMap:options.exportMap===true,backup:options.backup===true};frame.dataset.loading='true';if(loader)loader.hidden=false;page.hidden=false;document.body.classList.add('cb-maps-page-open');
-   frame.src='world-maps.html?v=4.6.3&session='+Date.now();clearTimeout(loadingTimer);loadingTimer=setTimeout(()=>reveal(serial),8000);
+   frame.src='world-maps.html?v=4.6.4&session='+Date.now();clearTimeout(loadingTimer);loadingTimer=setTimeout(()=>reveal(serial),8000);if(typeof qaMapsOpened==='function')qaMapsOpened(context);return true;
  };
  const attemptClose=()=>{
    // iframe guard is synchronous: a failed write or unsaved edit blocks closing.
-   const mayClose=frame.contentWindow?.CBWorldMapsSession?.canClose;
-   if(mayClose&&mayClose()===false){toast('World Map changes are not safely saved. Use Emergency Recovery in the map editor.',true);return false;}
-   ++openSerial;clearTimeout(loadingTimer);frame.dataset.loading='true';page.hidden=true;document.body.classList.remove('cb-maps-page-open');frame.src='about:blank';return true;
+   if(page.hidden)return true;const mayClose=session()?.canClose;
+   if(frame.dataset.loading==='true'||(mayClose&&mayClose()===false)){toast('Wait for World Maps to finish loading or saving, and finish or cancel any open map tool or dialog before leaving.',true);return false;}
+   ++openSerial;clearTimeout(loadingTimer);frame.dataset.loading='true';page.hidden=true;document.body.classList.remove('cb-maps-page-open');frame.src='about:blank';context=null;if(typeof qaMapsClosed==='function')qaMapsClosed();return true;
  };
  // The editor provides its own Back button. Escape is intentionally not an exit: it may close menus or editor dialogs.
  window.CBWorldMapsPageClose=attemptClose;
  if(novelBtn)novelBtn.onclick=()=>void open('novel',state.novel?.id);
- window.CBWorldMapsHost={open};
+ window.CBWorldMapsHost={open,context:()=>page.hidden?null:context,toolbarState:()=>page.hidden?null:session()?.toolbarState?.(),toolbarRun:id=>!page.hidden&&session()?.toolbarRun?.(id),async refresh(){if(page.hidden||!context)return false;const old={...context},mapId=session()?.toolbarState?.()?.mapId||null;if(!attemptClose())return false;return open(old.scope,old.id,{mapId});}};
 })();

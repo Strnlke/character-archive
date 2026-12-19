@@ -50,7 +50,7 @@ function installSeriesDetails(){
   $('seriesNoteForm').onsubmit=e=>{e.preventDefault();void seriesSaveDialog(e.currentTarget,$('seriesNoteDialog'),seriesNoteEdit,s=>seriesUpdateNote(s,seriesNoteEdit.noteId,$('seriesNoteName').value,$('seriesNoteText').value));};
   for(const id of ['seriesRoleDialog','seriesNoteDialog'])$(id).addEventListener('cancel',e=>{if(seriesWriteBusy)e.preventDefault();});
 }
-function renderSeriesNotes(s){const section=el('section','seriesTools'),header=el('div','seriesHeader');header.append(el('h2','','Series Notes'),tlButton('+ Add note',()=>openSeriesNote(s.id)));section.append(header);const list=el('div','seriesNoteList');for(const n of s.notes||[]){const card=el('article','seriesNoteCard'),bar=el('div','seriesHeaderActions');bar.append(tlButton('Edit',()=>openSeriesNote(s.id,n.id)),tlButton('Delete',()=>void seriesDeleteNote(s.id,n.id)));card.dataset.seriesNoteId=n.id;card.append(el('h3','',n.title),el('p','',n.text),bar);list.append(card);}if(!list.children.length)list.append(el('p','muted','No series notes yet. Notes here belong to the series, not an individual book.'));section.append(list);return section;}
+function renderSeriesNotes(s){const section=el('section','seriesTools'),header=el('div','seriesHeader');const noteAdd=tlButton('+ Add note',()=>openSeriesNote(s.id));noteAdd.id='qaSeriesNoteAdd';header.append(el('h2','','Series Notes'),noteAdd);section.append(header);const list=el('div','seriesNoteList');for(const n of s.notes||[]){const card=el('article','seriesNoteCard'),bar=el('div','seriesHeaderActions');bar.append(tlButton('Edit',()=>openSeriesNote(s.id,n.id)),tlButton('Delete',()=>void seriesDeleteNote(s.id,n.id)));card.dataset.seriesNoteId=n.id;card.append(el('h3','',n.title),el('p','',n.text),bar);list.append(card);}if(!list.children.length)list.append(el('p','muted','No series notes yet. Notes here belong to the series, not an individual book.'));section.append(list);return section;}
 let seriesWriteBusy=false;
 async function persistSeries(next){
   if(seriesWriteBusy)throw Error('A series change is still being saved. Try again when it finishes.');
@@ -99,7 +99,7 @@ async function showSeries(){
   setActiveSidebarNavigation('series');setWorkspaceView('series');
   renderSeries();
 }
-function renderSeries(){
+function renderSeries(){try{
   const host=$('seriesList');host.replaceChildren();
   for(const s of state.series){
     const b=el('button','seriesTab'+(s.id===state.activeSeries?' selected':''),s.name);
@@ -113,9 +113,9 @@ function renderSeries(){
   const headline=el('div','seriesHeader');
   const info=el('div');info.append(el('h2','',series.name),el('p','muted',series.bookIds.length+' book'+(series.bookIds.length===1?'':'s')+' · Character profiles remain independent.'));
   const actions=el('div','seriesHeaderActions');
-  const rename=el('button','quiet','Rename');rename.type='button';rename.onclick=()=>void renameSeries(series.id);
-  const remove=el('button','dangerOutline','Delete series links');remove.type='button';remove.onclick=()=>void deleteSeriesLinks(series.id);
-  const maps=el('button','quiet','♧ World maps');maps.type='button';maps.onclick=()=>window.CBWorldMapsHost?.open('series',series.id);
+  const rename=el('button','quiet','Rename');rename.id='qaSeriesRename';rename.type='button';rename.onclick=()=>void renameSeries(series.id);
+  const remove=el('button','dangerOutline','Delete series links');remove.id='qaSeriesDelete';remove.type='button';remove.onclick=()=>void deleteSeriesLinks(series.id);
+  const maps=el('button','quiet','♧ World maps');maps.id='qaSeriesMaps';maps.type='button';maps.onclick=()=>window.CBWorldMapsHost?.open('series',series.id);
   actions.append(maps,rename,remove);headline.append(info,actions);body.append(headline);
 
   const row=el('div','seriesBooks');
@@ -124,7 +124,7 @@ function renderSeries(){
     const tile=el('div','seriesBookCard');const cover=el('div','seriesMiniCover');
     cover.append(el('span','',book.name));
     if(book.coverFile)void showBookCover(book,cover);
-    const open=el('button','seriesOpen',book.name);open.type='button';open.onclick=()=>void chooseNovel(book.id);
+    const open=el('button','seriesOpen',book.name);open.type='button';open.onclick=()=>void (typeof qaOpenNovelDefault==='function'?qaOpenNovelDefault(book.id):chooseNovel(book.id));
     const ord=el('span','seriesOrder','Book '+(i+1));
     const bar=el('div','seriesBookActions');
     for(const [label,delta] of [['←',-1],['→',1]]){
@@ -169,7 +169,7 @@ function renderSeries(){
   const timeline=el('section','seriesTools');timeline.append(el('h2','','Shared Timeline'),el('p','muted','Compare the original events across linked books. Select an event to edit it in its own novel. Story days are book-specific.'));
   const events=el('div','seriesTimeline');events.id='seriesTimeline';timeline.append(events);body.append(timeline);
   void renderSeriesTimeline(series,events);
-}
+}finally{if(typeof qaNavUpdate==='function')qaNavUpdate();}}
 async function createSeries(){
   if(!state.writer)return;
   const name=await askName('Create series','Series name','Books in a series appear together on the bookshelf.');
