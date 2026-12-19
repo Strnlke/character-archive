@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.6';
+const APP_VERSION = '4.6.1';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.6.1','Smart layouts & Settings',['Expanded character gallery, profile forms and manuscript tools on wider windows','Calendar starts open without hiding events; optional wide timeline details panel','Device-local Settings and workspace preferences']],
   ['4.6','Timeline Workspace & adaptive scaling',['Unified Standard list and Hourly layouts with year, month and day navigation','Optional month calendar, month-only event precision, Chronology Map and floating Add Event','Adaptive Character Tree and Timeline canvases; bookshelf and text pages retain their existing width']],
   ['4.5.11','Character profile & parent-link hotfix',['Optional Hometown / Place of Origin field in Basic Information','Drag a child onto the ex-spouse junction to link both parents without changing their relationship']],
   ['4.5.10','Timeline full-screen & export defaults',['Restore actual full-screen expansion in Hourly and Graph views','Manuscript Page breaks (Word / PDF) unchecked by default']],
@@ -1750,9 +1751,9 @@ const BOOKSHELF_VIEW_PREF_PREFIX='character-bookshelf-shelf-v423:';
 const bookshelfViewSession=new Map();
 let bookshelfResizePending=false;
 function bookshelfMode(){
- if(!state.writer)return 'covers';
+ if(!state.writer)return cbPrefs.shelf;
  if(bookshelfViewSession.has(state.writer.id))return bookshelfViewSession.get(state.writer.id);
- try{return localStorage.getItem(BOOKSHELF_VIEW_PREF_PREFIX+state.writer.id)==='spines'?'spines':'covers'}catch{return 'covers'}
+ try{const value=localStorage.getItem(BOOKSHELF_VIEW_PREF_PREFIX+state.writer.id);return value==='spines'||value==='covers'?value:cbPrefs.shelf;}catch{return cbPrefs.shelf;}
 }
 function setBookshelfMode(mode){
  if(!state.writer)return;
@@ -2812,7 +2813,7 @@ async function resetTreeLayout() {
 
 /* v4.5.2: optional timeline projections. All mutations use writeTimeline/putJSON. */
 const TL_COLORS={default:'#658dbb',blue:'#658dbb',green:'#5c9b82',purple:'#a58acb',amber:'#c8a260',rose:'#cf8b9a',teal:'#62aab3'};
-const tlView={mode:'standard',spacing:'chronological',dayType:'date',year:null,month:null,storyDay:null,date:'',showCalendar:false,interval:60,zoom:1,lanesOpen:false,lanes:new Set(),unplacedOpen:false,svg:null,scrollReset:true};
+const tlView={mode:'standard',spacing:'chronological',dayType:'date',year:null,month:null,storyDay:null,date:'',showCalendar:true,calendarYear:null,calendarMonth:null,previewId:null,interval:60,zoom:1,lanesOpen:false,lanes:new Set(),unplacedOpen:false,svg:null,scrollReset:true};
 let tlVisualLayoutObserver=null,tlLastCanvasWidth=0;
 const TL_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const tlMin=(v)=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?Number(v.slice(0,2))*60+Number(v.slice(3)):null;
@@ -2824,10 +2825,10 @@ function tlMonthDays(year,month){if(!tlMonthKey(year,month))return 0;return [31,
 function tlMonthLabel(key){return tlMonthValid(key)?TL_MONTHS[Number(key.slice(5))-1]+' '+key.slice(0,4):'';}
 function tlEventMonth(e){const t=tlTiming(e);return t.dayType==='month'&&tlMonthValid(t.month)?t.month:t.dayType==='date'&&tlDateValid(t.date)?t.date.slice(0,7):'';}
 function tlDateLabel(date){return tlDateValid(date)?TL_MONTHS[Number(date.slice(5,7))-1]+' '+Number(date.slice(8))+', '+date.slice(0,4):date;}
-function tlSetDate(date){if(!tlDateValid(date))return false;tlView.dayType='date';tlView.year=Number(date.slice(0,4));tlView.month=Number(date.slice(5,7));tlView.date=date;return true;}
+function tlSetDate(date){if(!tlDateValid(date))return false;tlView.dayType='date';tlView.year=Number(date.slice(0,4));tlView.month=Number(date.slice(5,7));tlView.calendarYear=tlView.year;tlView.calendarMonth=tlView.month;tlView.date=date;return true;}
 function tlClearDay(){tlView.date='';tlView.storyDay=null;if(tlView.mode==='hourly'){tlExitFull();tlView.mode='standard';}}
-function tlSetYear(year){tlView.year=year;tlView.month=null;tlClearDay();}
-function tlSetMonth(month){tlView.month=month;tlClearDay();}
+function tlSetYear(year){tlView.year=year;tlView.month=null;if(tlCalendarYear(year)){tlView.calendarYear=year;const seed=tlCalendarSeed(state.timelineEvents.filter(e=>eventYearKey(e)===String(year)));tlView.calendarMonth=seed.year===year?seed.month:1;}tlClearDay();}
+function tlSetMonth(month){tlView.month=month;if(tlMonthKey(tlView.year,month)){tlView.calendarYear=tlView.year;tlView.calendarMonth=month;}tlClearDay();}
 function tlShiftMonth(year,month,delta){const n=(year-1)*12+month-1+delta;if(n<0||n>=9999*12)return null;return {year:Math.floor(n/12)+1,month:n%12+1};}
 function tlStoryValid(v){return Number.isSafeInteger(v)&&v>=1&&v<=999999;}
 function tlShiftDate(v,delta){if(!tlDateValid(v))return '';const d=new Date(v+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+delta);const result=d.toISOString().slice(0,10);return tlDateValid(result)?result:'';}
@@ -2840,7 +2841,8 @@ function tlDaySelected(){return tlView.dayType==='date'?(tlDateValid(tlView.date
 function tlPreviousKey(key){if(key.startsWith('date:')){const v=tlShiftDate(key.slice(5),-1);return v?'date:'+v:'';}if(key.startsWith('story:')&&Number(key.slice(6))>1)return 'story:'+(Number(key.slice(6))-1);return '';}
 function tlSegment(e,key){const t=tlTiming(e),own=tlDayKey(t),start=tlMin(t.start),end=tlMin(t.end);if(!own||!key||start===null)return null;const validEnd=end!==null&&(t.nextDay||end>start);if(own===key)return {event:e,start,end:validEnd?(t.nextDay?1440:end):null,continuation:false};if(t.nextDay&&validEnd&&end>0&&own===tlPreviousKey(key))return {event:e,start:0,end,continuation:true};return null;}
 function tlColor(e){const c=tlTiming(e).color;return Object.hasOwn(TL_COLORS,c)?TL_COLORS[c]:TL_COLORS.default;}
-function tlReset(){tlView.mode='standard';tlView.spacing='chronological';tlView.interval=60;tlView.zoom=1;tlView.lanesOpen=false;tlView.lanes.clear();tlView.unplacedOpen=false;tlView.scrollReset=true;tlView.svg=null;tlView.dayType='date';tlView.year=null;tlView.month=null;tlView.date='';tlView.storyDay=null;tlView.showCalendar=false;}
+function tlCalendarSeed(events){const months=events.map(tlEventMonth).filter(Boolean).sort();if(months.length)return {year:Number(months[0].slice(0,4)),month:Number(months[0].slice(5))};const years=events.map(e=>e.year).filter(tlCalendarYear).sort((a,b)=>a-b);return years.length?{year:years[0],month:1}:{year:null,month:null};}
+function tlReset(){tlView.mode='standard';tlView.spacing='chronological';tlView.interval=cbPrefs.interval;tlView.zoom=1;tlView.lanesOpen=false;tlView.lanes.clear();tlView.unplacedOpen=false;tlView.scrollReset=true;tlView.svg=null;tlView.dayType='date';tlView.year=null;tlView.month=null;tlView.date='';tlView.storyDay=null;tlView.showCalendar=cbPrefs.calendar;const seed=tlCalendarSeed(state.timelineEvents);tlView.calendarYear=seed.year;tlView.calendarMonth=seed.month;tlView.previewId=null;}
 function tlPrecisionFields(event){const p=$('tlTimingFields'),origin=$('timelineEventDialog').dataset.origin;const enabled=origin==='timeline';p.hidden=!enabled;p.open=enabled&&!!Object.keys(tlTiming(event)).length;const t=tlTiming(event);$('tlDayType').value=['date','month','story'].includes(t.dayType)?t.dayType:'none';$('tlEventDate').value=tlDateValid(t.date)?t.date:'';$('tlEventMonth').value=tlMonthValid(t.month)?t.month:'';$('tlEventStoryDay').value=tlStoryValid(t.storyDay)?t.storyDay:'';$('tlStartTime').value=tlMin(t.start)===null?'':t.start;$('tlEndTime').value=tlMin(t.end)===null?'':t.end;$('tlNextDay').checked=!!t.nextDay;$('tlEventColor').value=Object.hasOwn(TL_COLORS,t.color)?t.color:'default';$('tlPrecisionError').textContent='';tlPrecisionVisibility();}
 function tlPrecisionVisibility(){const enabled=!$('tlTimingFields').hidden;const type=$('tlDayType').value;$('tlDateWrap').hidden=type!=='date';$('tlMonthWrap').hidden=type!=='month';$('tlStoryWrap').hidden=type!=='story';for(const id of ['tlDayType','tlEventDate','tlEventMonth','tlEventStoryDay','tlStartTime','tlEndTime','tlNextDay','tlEventColor'])$(id).disabled=!enabled||(id==='tlEventDate'&&type!=='date')||(id==='tlEventMonth'&&type!=='month')||(id==='tlEventStoryDay'&&type!=='story');}
 function tlReadPrecision(original,year){
@@ -3133,7 +3135,7 @@ function tlRenderControls(events){
   const hourly=tlButton('Hourly',()=>tlChangeMode('hourly'));hourly.id='tlHourlyLayout';hourly.disabled=!tlDaySelected();hourly.title=hourly.disabled?'Select a specific calendar date or Story Day first':'Show the selected day on a 24-hour timeline';hourly.setAttribute('aria-pressed',String(tlView.mode==='hourly'));mode.append(list,hourly);
   controls.append(mode);
   if(tlView.dayType==='date'){
-    const calendar=el('input');calendar.type='checkbox';calendar.id='tlShowCalendar';calendar.checked=tlView.showCalendar;calendar.disabled=!tlMonthKey(tlView.year,tlView.month);calendar.onchange=()=>tlUpdate(()=>tlView.showCalendar=calendar.checked);
+    const calendar=el('input');calendar.type='checkbox';calendar.id='tlShowCalendar';calendar.checked=tlView.showCalendar;calendar.disabled=false;calendar.onchange=()=>tlUpdate(()=>{tlView.showCalendar=calendar.checked;cbSavePrefs({calendar:calendar.checked});});
     const label=tlLabel('Show calendar',calendar);label.className='tlCalendarToggle';controls.append(label);
   }
   host.append(controls);
@@ -3141,25 +3143,54 @@ function tlRenderControls(events){
 }
 function tlRenderCalendar(events){
   const host=$('tlMonthCalendar');host.replaceChildren();
-  const prefix=tlMonthKey(tlView.year,tlView.month),visible=tlView.mode!=='graph'&&tlView.dayType==='date'&&tlView.showCalendar&&!!prefix;
+  const visible=tlView.mode!=='graph'&&tlView.dayType==='date'&&tlView.showCalendar;
   host.classList.toggle('hidden',!visible);$('tlMainArea').classList.toggle('tlHasCalendar',visible);
   if(!visible)return;
+  // The calendar is a browsing viewport, separate from filters until a day or month is selected.
+  if(!tlMonthKey(tlView.calendarYear,tlView.calendarMonth)){
+    const seed=tlCalendarSeed(events);tlView.calendarYear=seed.year;tlView.calendarMonth=seed.month;
+  }
+  const prefix=tlMonthKey(tlView.calendarYear,tlView.calendarMonth);
+  if(!prefix){
+    host.append(el('h2','','Month calendar'),el('p','helper','Choose a story year to browse the calendar. All events remain in the list.'));
+    const year=tlNumberFilter('tlCalBrowseYear',null,1,9999,'Story year',v=>{if(tlCalendarYear(v)){tlView.calendarYear=v;tlView.calendarMonth=1;}});
+    host.append(tlLabel('Year',year));return;
+  }
   const title=el('h2','',tlMonthLabel(prefix)),header=el('div','tlCalendarHeader');
-  const shift=delta=>()=>{const next=tlShiftMonth(tlView.year,tlView.month,delta);if(next)tlUpdate(()=>{tlView.year=next.year;tlSetMonth(next.month);},true);};
-  const prev=tlButton('‹',shift(-1)),next=tlButton('›',shift(1));prev.id='tlCalPrev';next.id='tlCalNext';prev.setAttribute('aria-label','Previous month');next.setAttribute('aria-label','Next month');prev.disabled=!tlShiftMonth(tlView.year,tlView.month,-1);next.disabled=!tlShiftMonth(tlView.year,tlView.month,1);
+  const shift=delta=>()=>{const next=tlShiftMonth(tlView.calendarYear,tlView.calendarMonth,delta);if(next)tlUpdate(()=>{tlView.calendarYear=next.year;tlView.calendarMonth=next.month;});};
+  const prev=tlButton('‹',shift(-1)),next=tlButton('›',shift(1));prev.id='tlCalPrev';next.id='tlCalNext';prev.setAttribute('aria-label','Previous month');next.setAttribute('aria-label','Next month');prev.disabled=!tlShiftMonth(tlView.calendarYear,tlView.calendarMonth,-1);next.disabled=!tlShiftMonth(tlView.calendarYear,tlView.calendarMonth,1);
   header.append(prev,title,next);host.append(header);
-  const grid=el('div','tlCalendarGrid'),markers=tlDateMarkers(events,tlView.year,tlView.month);
+  const chooser=el('div','tlCalendarChoose');
+  const year=tlNumberFilter('tlCalBrowseYear',tlView.calendarYear,1,9999,'Story year',v=>{if(tlCalendarYear(v))tlView.calendarYear=v;});
+  const month=tlSelect(TL_MONTHS.map((m,i)=>[i+1,m]),tlView.calendarMonth,v=>tlUpdate(()=>tlView.calendarMonth=Number(v)),'Calendar browse month');month.id='tlCalBrowseMonth';
+  chooser.append(tlLabel('Browse year',year),tlLabel('Browse month',month));host.append(chooser);
+  const grid=el('div','tlCalendarGrid'),markers=tlDateMarkers(events,tlView.calendarYear,tlView.calendarMonth);
   for(const d of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'])grid.append(el('span','tlWeekday',d));
   const offset=new Date(prefix+'-01T00:00:00Z').getUTCDay();
   for(let i=0;i<offset;i++)grid.append(el('span','tlCalendarBlank'));
-  for(let d=1;d<=tlMonthDays(tlView.year,tlView.month);d++){
+  for(let d=1;d<=tlMonthDays(tlView.calendarYear,tlView.calendarMonth);d++){
     const date=prefix+'-'+String(d).padStart(2,'0'),items=markers.get(date)||[];
     const cell=tlButton(String(d),()=>tlUpdate(()=>tlSetDate(date),true));cell.id='tlCalDay'+d;cell.className='tlCalendarDay';cell.dataset.date=date;
     cell.setAttribute('aria-pressed',String(tlView.date===date));cell.setAttribute('aria-label',tlDateLabel(date)+', '+items.length+' event'+(items.length===1?'':'s'));if(items.length)cell.title=items.map(e=>e.title).join('\n');
     if(items.length){const dots=el('span','tlCalendarDots');for(const e of items.slice(0,3)){const dot=el('span','tlCalendarDot');dot.style.backgroundColor=tlColor(e);dots.append(dot);}if(items.length>3)dots.append(el('span','tlCalendarMore','+'+(items.length-3)));dots.setAttribute('aria-hidden','true');cell.append(dots);}
     grid.append(cell);
   }
-  host.append(grid,el('p','helper','Select a date to view its events. Month-only events remain in Unspecified day.'));
+  const actions=el('div','tlCalendarActions');const monthFilter=tlButton('View month',()=>tlUpdate(()=>{tlView.year=tlView.calendarYear;tlSetMonth(tlView.calendarMonth);},true));monthFilter.id='tlCalViewMonth';
+  const all=tlButton('All events',()=>tlUpdate(()=>tlSetYear(null),true));all.id='tlCalAllEvents';actions.append(monthFilter,all);
+  host.append(grid,actions,el('p','helper','Browse freely. Select a date or View month to filter events. Month-only events remain in Unspecified day.'));
+}
+function tlRenderPreview(events){
+  const host=$('tlEventPreview');host.replaceChildren();host.classList.toggle('hidden',tlView.mode!=='standard');if(tlView.mode!=='standard')return;
+  const event=events.find(e=>e.id===tlView.previewId)||events[0];
+  tlView.previewId=event?.id||null;
+  if(!event){host.append(el('p','helper','Select an event to see its details.'));return;}
+  host.append(el('h2','',event.title));
+  const timing=[event.dateText,tlEventLabel(event),!tlEventLabel(event)&&event.year!==null&&event.year!==undefined?String(event.year):''].filter(Boolean).join(' · ');
+  if(timing)host.append(el('p','tlPreviewMeta',timing));
+  const names=event.characterIds.map(id=>state.characters.find(c=>c.id===id)?.name).filter(Boolean);
+  host.append(el('p','tlPreviewMeta',names.length?names.join(' · '):'No characters assigned'));
+  if(event.notes)host.append(el('p','tlPreviewNotes',event.notes));else host.append(el('p','helper','No notes for this event.'));
+  const edit=tlButton('Edit event',()=>openTimelineEventDialog(event.id));edit.id='tlPreviewEdit';host.append(edit);
 }
 /* Reorder only the visible same-year group. Unseen events keep their relative positions. */
 async function tlReorderVisible(sourceId,targetId,ids){
@@ -3189,7 +3220,7 @@ function renderTimeline(){
   const focusId=document.activeElement?.id;
   const scoped=tlView.mode==='graph'?visible:tlScopedEvents(visible);
   $('timelineEventCount').textContent=scoped.length+' event'+(scoped.length===1?'':'s');
-  tlRenderControls(visible);tlRenderCalendar(visible);
+  tlRenderControls(visible);tlRenderCalendar(visible);tlRenderPreview(scoped);
   const restoreFocus=()=>{if(focusId&&document.activeElement===document.body){const target=$(focusId);if(target&&!target.disabled&&!target.hidden&&target.getClientRects().length)target.focus({preventScroll:true});}};
   if(tlRenderVisual(visible)){restoreFocus();return;}
   const host=$('timelineEntries');host.replaceChildren();
@@ -3213,7 +3244,9 @@ function renderTimeline(){
       if(event.notes)content.append(el('span','timelineExcerpt',event.notes.slice(0,160)));
       const names=event.characterIds.map(id=>state.characters.find(c=>c.id===id)?.name).filter(Boolean);
       content.append(el('span','timelineTags',names.length?names.join(' · '):'No characters assigned'));
-      content.onclick=()=>openTimelineEventDialog(event.id);
+      if(cbExpanded())content.setAttribute('aria-pressed',String(tlView.previewId===event.id));
+      content.onclick=()=>{if(!cbExpanded()){openTimelineEventDialog(event.id);return;}tlView.previewId=event.id;tlRenderPreview(scoped);for(const b of document.querySelectorAll('#timelineEntries .timelineEventOpen'))b.setAttribute('aria-pressed',String(b===content));};
+      content.ondblclick=()=>{if(cbExpanded())openTimelineEventDialog(event.id);};
       const controls=el('div','timelineRowActions');
       for(const [symbol,d] of [['↑',-1],['↓',1]]){
         const b=el('button','quiet',symbol);b.type='button';b.title=(d<0?'Move earlier':'Move later')+' in this group';b.setAttribute('aria-label',b.title);b.disabled=idx+d<0||idx+d>=ids.length;
@@ -4258,16 +4291,104 @@ function initImportTools(){
   }
 }
 
+/* v4.6.1: local, device-scoped preferences. Never write to a writer/novel folder. */
+const CB_PREF_KEY='character-bookshelf-settings-v1';
+const CB_DEFAULT_PREFS=Object.freeze({layout:'auto',calendar:true,interval:60,shelf:'covers'});
+function cbNormalizePrefs(value){
+  const p=value&&typeof value==='object'?value:{};
+  return {layout:['auto','standard','expanded'].includes(p.layout)?p.layout:'auto',calendar:typeof p.calendar==='boolean'?p.calendar:true,interval:[15,30,60,120].includes(p.interval)?p.interval:60,shelf:p.shelf==='spines'?'spines':'covers'};
+}
+function cbReadPrefs(){try{return cbNormalizePrefs(JSON.parse(localStorage.getItem(CB_PREF_KEY)||'null'));}catch{return cbNormalizePrefs(null);}}
+let cbPrefs=cbReadPrefs();
+let cbPrefStorageOk=true;
+function cbSavePrefs(patch){cbPrefs=cbNormalizePrefs({...cbPrefs,...patch});try{localStorage.setItem(CB_PREF_KEY,JSON.stringify(cbPrefs));cbPrefStorageOk=true;}catch{cbPrefStorageOk=false;}return cbPrefs;}
+function cbExpanded(layout=cbPrefs.layout,width=typeof window.innerWidth==='number'?window.innerWidth:0){
+  return layout==='expanded'?width>=1800:layout==='auto'?width>=2200:false;
+}
+function cbApplyLayout(){const expanded=cbExpanded();document.body.dataset.cbExpanded=String(expanded);for(const b of document.querySelectorAll('#timelineEntries .timelineEventOpen')){if(expanded)b.setAttribute('aria-pressed',String(b.closest('.timelineCard')?.dataset.eventId===tlView.previewId));else b.removeAttribute('aria-pressed');}}
+function cbSettingsShelf(){
+  if(!state.writer)return cbPrefs.shelf;
+  return bookshelfMode();
+}
+function cbSetShelfPreference(mode){
+  cbSavePrefs({shelf:mode});
+  if(!state.writer)return;
+  if(pageType()==='bookshelf')setBookshelfMode(mode);
+  else{bookshelfViewSession.set(state.writer.id,mode);try{localStorage.setItem(BOOKSHELF_VIEW_PREF_PREFIX+state.writer.id,mode);}catch{cbPrefStorageOk=false;}}
+}
+function cbRenderSettings(){
+  $('cbLayoutPref').value=cbPrefs.layout;$('cbCalendarPref').checked=cbPrefs.calendar;
+  $('cbIntervalPref').value=String(cbPrefs.interval);$('cbShelfPref').value=cbSettingsShelf();
+  $('cbAboutVersion').textContent='v'+APP_VERSION;
+  $('cbSettingsStatus').textContent=cbPrefStorageOk?'Changes apply immediately.':'Browser storage is unavailable; preferences apply to this session only.';
+}
+function cbApplySettings(patch){
+  cbSavePrefs(patch);cbApplyLayout();
+  if(pageType()==='timeline'){if(Object.hasOwn(patch,'calendar'))tlView.showCalendar=cbPrefs.calendar;if(Object.hasOwn(patch,'interval'))tlView.interval=cbPrefs.interval;renderTimeline();}
+  cbRenderSettings();
+}
+let cbAboutClicks=0;
+function cbTapAbout(){cbAboutClicks++;if(cbAboutClicks<7)return false;cbAboutClicks=0;return true;}
+function cbRandomBook(books,previousId=null,random=Math.random){
+  const list=Array.isArray(books)?books.filter(b=>b&&typeof b.name==='string'&&b.name.trim()):[];
+  const remaining=list.filter(b=>b.id!==previousId),pool=remaining.length?remaining:list;
+  return pool.length?pool[Math.min(pool.length-1,Math.max(0,Math.floor(random()*pool.length)))]:null;
+}
+let cbSignatureBook=null,cbSignatureStrokes=[],cbSignaturePointer=null,cbSignatureStroke=null;
+function cbSignatureRedraw(){
+  const canvas=$('cbSignatureCanvas'),r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
+  const dpr=Math.max(1,Math.min(3,window.devicePixelRatio||1)),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  const ctx=canvas.getContext('2d');if(!ctx)return;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#243b69';ctx.fillStyle='#243b69';ctx.lineWidth=2.5*dpr;ctx.lineCap='round';ctx.lineJoin='round';
+  for(const stroke of cbSignatureStrokes){if(!stroke.length)continue;ctx.beginPath();ctx.moveTo(stroke[0].x*w,stroke[0].y*h);for(const p of stroke.slice(1))ctx.lineTo(p.x*w,p.y*h);if(stroke.length===1){ctx.arc(stroke[0].x*w,stroke[0].y*h,1.25*dpr,0,Math.PI*2);ctx.fill();}else ctx.stroke();}
+}
+function cbClearSignature(){cbSignatureStrokes=[];cbSignatureStroke=null;cbSignaturePointer=null;cbSignatureRedraw();}
+function cbNextSignatureBook(){
+  cbSignatureBook=cbRandomBook(state.writer?state.novels:[],cbSignatureBook?.id);
+  $('cbSignatureTitle').textContent=cbSignatureBook?.name||'Your next book';
+  $('cbSignatureAuthor').textContent=state.writer?.name||'Your signature';
+  $('cbSignatureNext').disabled=!(state.writer&&state.novels.length>1);
+  cbClearSignature();
+}
+function cbOpenSignature(){
+  cbSignatureBook=null;cbSignatureStrokes=[];$('cbSettingsDialog').close();$('cbSignatureDialog').showModal();cbNextSignatureBook();cbSignatureRedraw();
+}
+function cbInstallSettings(){
+  cbApplyLayout();window.addEventListener('resize',()=>{cbApplyLayout();if($('cbSignatureDialog').open)cbSignatureRedraw();});
+  $('settingsBtn').onclick=()=>{cbAboutClicks=0;cbRenderSettings();$('cbSettingsDialog').showModal();};
+  $('cbSettingsClose').onclick=$('cbSettingsDone').onclick=()=>$('cbSettingsDialog').close();
+  $('cbSettingsDialog').addEventListener('close',()=>{cbAboutClicks=0;});
+  $('cbLayoutPref').onchange=()=>cbApplySettings({layout:$('cbLayoutPref').value});
+  $('cbCalendarPref').onchange=()=>cbApplySettings({calendar:$('cbCalendarPref').checked});
+  $('cbIntervalPref').onchange=()=>cbApplySettings({interval:Number($('cbIntervalPref').value)});
+  $('cbShelfPref').onchange=()=>{cbSetShelfPreference($('cbShelfPref').value);cbRenderSettings();};
+  $('cbSettingsReset').onclick=()=>{cbSetShelfPreference(CB_DEFAULT_PREFS.shelf);cbApplySettings(CB_DEFAULT_PREFS);};
+  $('cbStorageLink').onclick=()=>{if(!state.root){$('cbSettingsStatus').textContent='Connect a library to view storage and recovery settings.';return;}$('cbSettingsDialog').close();renderStorageStatus();renderReminderSettings();$('storageStatusDialog').showModal();};
+  $('cbAboutHistory').onclick=()=>{$('cbSettingsDialog').close();$('releaseHistoryDialog').showModal();};
+  $('cbAboutTutorial').onclick=()=>{$('cbSettingsDialog').close();openTutorial();};
+  $('cbAboutVersion').onclick=()=>{if(cbTapAbout())cbOpenSignature();};
+  $('cbSignatureClose').onclick=()=>$('cbSignatureDialog').close();
+  $('cbSignatureDialog').addEventListener('close',()=>{cbSignatureBook=null;cbSignatureStrokes=[];cbSignatureStroke=null;cbSignaturePointer=null;const canvas=$('cbSignatureCanvas');canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);});
+  $('cbSignatureClear').onclick=cbClearSignature;$('cbSignatureNext').onclick=cbNextSignatureBook;
+  const canvas=$('cbSignatureCanvas');
+  function point(e){const r=canvas.getBoundingClientRect();return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width))),y:Math.max(0,Math.min(1,(e.clientY-r.top)/Math.max(1,r.height)))};}
+  canvas.addEventListener('pointerdown',e=>{if(e.button!==0||cbSignaturePointer!==null)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);cbSignaturePointer=e.pointerId;cbSignatureStroke=[point(e)];cbSignatureStrokes.push(cbSignatureStroke);cbSignatureRedraw();});
+  canvas.addEventListener('pointermove',e=>{if(e.pointerId!==cbSignaturePointer||!cbSignatureStroke)return;e.preventDefault();if(cbSignatureStroke.length<20000)cbSignatureStroke.push(point(e));cbSignatureRedraw();});
+  const finish=e=>{if(e.pointerId!==cbSignaturePointer)return;cbSignaturePointer=null;cbSignatureStroke=null;};
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,finish);
+}
+
 function openTutorial(){
   const dialog=$('tutorialDialog');
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.6','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.6.1','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }
 function init() {
+  cbInstallSettings();
   if(typeof ntInstall==='function')ntInstall();
   $('footerVersion').textContent='v'+APP_VERSION;
   $('gettingStartedBtn').onclick=openTutorial;

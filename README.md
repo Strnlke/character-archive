@@ -1,21 +1,32 @@
-# Character Bookshelf v4.6 — Timeline Workspace & Adaptive Scaling
+# Character Bookshelf v4.6.1 — Smart Workspaces & Settings
 
-**QA candidate | Base: v4.5.11.**
+**QA candidate | Base: complete v4.6.**
 
 ## Installation
 
-Back up your library and keep the complete v4.5.11 release. To update an existing complete v4.5.11 deployment, extract the GitHub Update Only ZIP and upload its contents preserving paths. Alternatively, extract the Full Release ZIP into a clean application folder. Verify the footer says v4.6. Test first with a disposable or copied writer library; do not upload personal library data to GitHub. This candidate does not require a migration.
+Back up your entire writer library and keep v4.6. Extract the GitHub Update Only ZIP over a complete v4.6 application deployment, preserving paths; alternatively use the Full Release in a clean application folder. Verify the footer reads v4.6.1 after refresh. Test on disposable data first. No personal library files should be uploaded to GitHub.
 
-## Try the new timeline
+## Try the new layouts
 
-1. Open a novel's Timeline. Standard starts in All years.
-2. Select a year, then optionally a month and day. Toggle Month Calendar when a month is selected. Select a numbered story day instead if your story has no calendar date.
-3. Choose List or Hourly within Standard; Hourly requires a specific calendar or story day.
-4. Select Chronology Map to compare events across the selected scope; return to Standard for individual event details.
-5. Use the floating Add Event button. A selected month alone creates a month-only draft; dates and times remain optional.
-6. Try widening the browser on an ultrawide monitor. Timeline and Character Tree expand; the bookshelf remains centered with its original proportions.
+- Open Settings from the top bar. Automatic responds to browser width; Standard and Expanded when space allows are available. On an ordinary window, Automatic uses the previous familiar arrangement.
+- Open Timeline. Browse the calendar without filtering the event list. Select a day or View month to filter. All events clears the date selection. Hide the calendar at any time; that preference is remembered.
+- On an ultrawide display, select a timeline event to inspect its complete details, then click Edit event. On a standard window, click an event to edit directly.
+- Try widening All Characters, Character Builder, Manuscript and Novel Notes. Verify that original notes, fields, and editing functions are still present. Bookshelf, tree canvas and map canvas retain their existing design.
+- The standalone Writing Desk remains unchanged in behavior. The optional combined Reader + Writing Desk workspace is planned for a separate release.
 
-**Rollback:** Preserve a pre-update backup. If you return to v4.5.11, restore or work from that backup rather than editing newly created month-only events with an older app.
+## v4.6.1 — Smart Workspaces & Settings (QA candidate)
+
+**December 19, 2026 | Base: complete v4.6, deployed and confirmed by Chief QA.**
+
+- **Adaptive layout, not just width:** Automatic uses expanded layouts at 2200 CSS viewport pixels or wider. Standard retains the familiar layout; Expanded can be chosen at 1800 CSS pixels or wider, with safe fallback below that. The choice applies per browser/device, not physical monitor ratio. The bookshelf retains its existing narrow shelf proportions. Character Tree and World Maps were accepted as canvases and are not changed.
+- **All Characters:** widened gallery with more cards per row, without oversized cards. **Character Builder:** existing section and field nodes rearrange into more columns, with larger multi-line fields. **Manuscript:** on wide windows the existing manuscript notes, chapter manager and highlighter occupy adjacent space; the document stays readable and all existing IDs and source/sidecar paths are retained. Writing Desk standalone remains, with comfortable text width; Focus Mode is unchanged. Novel notes use an adaptive grid, and series/search receive comfortable expanded bounds.
+- **Timeline:** calendar starts visible unless the user previously chose to hide it. Browse begins at the earliest explicitly dated/month-only event, otherwise January of the earliest valid story year; if no valid calendar year exists, choose one. Browsing the calendar does not change the list's selected date, month or year. Choose an exact day or View month to filter; All events clears date filters while preserving browse position. Year/month-only and relative events remain in their original records. On expanded List, select a card to see full event details in a third panel; Edit event opens the original editor. Standard retains direct click-to-edit. Hourly/Chronology Map canvases, single floating Add Event and verified saves/Undo unchanged.
+- **Settings:** topbar gear opens Application Settings. Local browser preferences: automatic/standard/expanded, default bookshelf covers/spines (current writer plus fallback for writers without a preference), calendar visibility and default hourly interval. Inline calendar visibility is remembered. Existing storage/recovery and release history/tutorial links are exposed. Reset restores defaults; if browser storage is blocked, changes remain available for the session. No portable preference file or novel-specific settings are introduced yet. Browser local storage is per browser profile and origin.
+- **Hidden author-signature simulator:** signature practice only, randomly selects a real title from the current writer's collection, avoids immediate repeats when possible, and accepts mouse/touch/stylus. Ink remains in memory, clears on Next book/Clear/Close, and never becomes part of a novel, backup or persisted preferences. With no book, a neutral placeholder is shown. The hidden activation is not exposed in the application release notes. No data modifications or external calls.
+
+**Compatibility:** No schema migration or new dependencies. All changes remain single-instance. Existing writer/novel files, timeline precision, manuscript sidecars, original source and verified save/Undo paths are preserved. New preferences are separate and noncritical. The optional combined Manuscript + Writing Desk experience is explicitly planned for **v4.6.2**, not implemented here. Independent multi-window, docking and Glass UI remain separate.
+
+**QA:** 107 passing Node checks (97 inherited, 10 added); five inherited expectations updated for version and approved default-calendar behavior. Production scripts tested in VM/synthetic DOM, simulated file handles, and mocked canvas. Existing browser Timeline test expanded to exercise real ultrawide geometry, calendar browse, settings, seven taps, pointer ink and no file writes. Browser launch failed due to missing Chromium binary; zero browser checks completed. Desktop/mobile appearance, actual touch/stylus input, live Edge, physical USB and deployment require Chief QA acceptance. Review QA_REPORT.pdf and test with a disposable library before use. Retain v4.6 and a pre-update backup.
 
 ## v4.6 — Timeline Workspace & Adaptive Scaling (QA candidate)
 
