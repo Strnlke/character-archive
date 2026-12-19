@@ -1,25 +1,23 @@
-# Character Bookshelf v4.6.2 — QA Candidate
-December 19, 2026. Base: verified v4.6.1.
+# Character Bookshelf v4.6.3 — QA Candidate
+December 19, 2026. Base: complete v4.6.2.
 
 ## Results
-- 115 automated checks passed; 0 failures, 0 skips (107 inherited, 8 added). See tests/QA_NODE_RESULTS.txt.
-- Production JavaScript parses; HTML IDs unique and local asset references resolve.
-- Browser: attempted production Timeline suite; Chromium executable missing, zero checks completed. See tests/QA_BROWSER_RESULTS.txt.
-- Actual display, touch/stylus, live Edge, physical USB and production deployment are not certified.
+- 124 automated checks passed; 0 failures, 0 skips (115 inherited, 9 new). See tests/QA_NODE_RESULTS.txt.
+- Production scripts parse, unique HTML IDs and local asset paths verified. Full and update-only archives undergo CRC and overlay verification.
+- Browser: attempted production Timeline suite; Chromium binary missing, zero browser checks completed. See tests/QA_BROWSER_RESULTS.txt.
+- Actual display, physical USB, touch/stylus, live browser interaction and production deployment are not certified.
 
 ## New checks
-Role independence/unlink cleanup; series note edit and export isolation; verified metadata persistence/reload and failed write preservation; qualified shared event/character IDs and explicit date filters; graph/hourly context without mutation; scoped writer startup; JPEG title, author and normalized ink; synthetic shared list/calendar rendering.
-Existing profile/tree/manuscript/timeline/import/recovery tests remain.
+Preference validation; writer/library-local pin storage, reference-only data and reorder; malformed export references; saved-timestamp recent filters; qualified catalog IDs and empty Writing Desk entries; explicit export confirmation and changed-target guard; event details and centered Edit modal; map duplicate deep independence; settings, fixed geometry, manuscript order and loading-cover markers. Existing persistence, timeline, recovery, import, series, map and manuscript checks retained.
 
 ## Chief QA acceptance
-1. Make a separate complete library backup before applying update-only over v4.6.1. Confirm v4.6.2 in footer.
-2. Compare 16:9 and ultrawide. Check bookshelf covers/spines, gallery proportions, expanded character sections, canvas and side relationship panel. Toggle Standard and resize.
-3. Check List calendar and preview, Add/Edit dialog in the right pane, save/cancel and Undo. Standard dialog centered.
-4. Check each Settings submenu, Back, startup modes after selecting folder, switch writer, transfer shortcuts, storage and preferences.
-5. In About, seven clicks; test signed portrait page and Save JPEG, Clear, Next, close/reopen. No ink stored in library.
-6. Series: link books, set prequel/companion/custom + target; reorder, unlink test book, verify notes and unrelated roles retained. Add/edit/delete note and verify reload. Copy character into a different book.
-7. Compare source timelines to shared list, calendar, filters, Hourly and Chronology Map. Same-day events across books appear separately. Story day selection requires one book, month-only remains unplaced on days; opening source record never duplicates it.
-8. Export a single book and full writer backup; verify single book excludes series notes/other book relationships, full writer preserves them. Test on disposable copy.
-9. Verify existing manuscript, writing desk, maps, profile, recovery/backup behavior.
+1. Backup writer library, install update-only over v4.6.2, refresh, confirm v4.6.3.
+2. Compare Standard and Expanded on 16:9 and ultrawide. Verify actual book/spine proportions, stacked character sections, compact short fields, tree canvas and connections.
+3. Select a populated timeline event: date, time, duration, characters and full notes. Edit must open centered modal, not replace details. Test cancel/save/Undo and optional panel. Floating Add Event remains.
+4. Check settings navigation, header gap, scoped reset, retained startup writer, new preferences, relocated topbar actions, About and signature Save JPEG.
+5. Pin different item types, reorder/remove, test recent scope/types/count; reload, then switch writers and verify pins do not follow. Export pin must not download automatically; inspect chosen target and export only deliberately.
+6. Open World Maps repeatedly (including slow first load); verify no white flash. Duplicate an image-based annotated map, compare objects/stickers, edit/delete copy on a disposable library, check original intact and reopen both. Check other-owner Copy still works.
+7. Confirm Chapter Manager appears before Manuscript Notes, reader options and Writing Desk defaults. Review existing series and backup/restore workflows.
 
-Compatibility: additive optional roles/notes in version-1 series file. Older builds may discard these fields when saving; keep the earlier app and pre-update data backup. No new multi-window editing or combined Manuscript/Writing Desk. No live data has been changed.
+## Compatibility and limitations
+No forced file-schema migration. Device-local options and pins are not part of portable writer backups; saved timestamps are used for recents, so undated legacy records can be pinned but may not appear in Recent. Export pins include categories with existing sub-options, not every individual export flag. Map duplicate preserves family identity but gets independent map/object IDs and image. Actual visual flash reduction remains unverified. Multi-window and combined Manuscript/Writing Desk deferred. No live writer data changed.

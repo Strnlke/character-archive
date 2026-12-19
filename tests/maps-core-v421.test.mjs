@@ -11,3 +11,11 @@ test('selected-only annotation import respects IDs',()=>{const a=base(),b=duplic
 test('incompatible maps refuse merges',()=>{const a=base(),b=base();assert.equal(compatible(a,b),false);assert.throws(()=>combine(a,b),/bases do not match/i)});
 test('recovery drops source bytes but retains name/fingerprint/objects',()=>{const a=base();a.baseImage={filename:'North_Ridge.png',sha256:'deadbeef',storageFile:'abc.png',bytes:'secret',unlinked:false};a.objects.push({id:'t',kind:'text',text:'Ridge'});const r=stripImageBytes(a);assert.equal(r.baseImage.filename,'North_Ridge.png');assert.equal(r.baseImage.sha256,'deadbeef');assert.equal(r.baseImage.storageFile,null);assert.equal(r.baseImage.unlinked,true);assert.equal(r.baseImage.bytes,undefined);assert.equal(r.objects[0].text,'Ridge')});
 test('no writing-library schema changes',()=>{const a=recoverMap(base());assert.equal(a.schema,1);assert.equal(a.scope,'series');assert.ok(!('characters' in a))});
+
+test('same-owner duplication preserves independent annotations, stamps, and map lineage',()=>{
+ const original=newMap({scope:'novel',owner:'QA',title:'Original',baseImage:{sha256:'abc',storageFile:'base.png',originalName:'Town.png'}});
+ original.objects.push({id:'drawing',kind:'path',points:[{x:1,y:2}]},{id:'sticker',kind:'stamp',x:9,y:12,label:'Landmark',style:{fill:'red'}});
+ const copy=duplicateMap(original,{title:'Working copy'});
+ assert.notEqual(copy.id,original.id);assert.equal(copy.originId,original.id);assert.equal(copy.familyId,original.familyId);assert.equal(copy.scope,original.scope);assert.equal(copy.owner,original.owner);assert.equal(copy.baseImage.storageFile,null);assert.equal(copy.baseImage.originalName,'Town.png');assert.equal(copy.baseImage.sha256,'abc');
+ assert.notEqual(copy.objects[0].id,original.objects[0].id);copy.objects[0].points[0].x=100;copy.objects[1].style.fill='blue';assert.equal(original.objects[0].points[0].x,1);assert.equal(original.objects[1].style.fill,'red');
+});

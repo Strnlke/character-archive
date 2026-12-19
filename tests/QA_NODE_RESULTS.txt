@@ -2,699 +2,753 @@ TAP version 13
 # Subtest: saved map Cancel has no dependency on form validation
 ok 1 - saved map Cancel has no dependency on form validation
   ---
-  duration_ms: 1.775442
+  duration_ms: 9.932507
   type: 'test'
   ...
 # Subtest: compact title condition is based on cover width, not universal
 ok 2 - compact title condition is based on cover width, not universal
   ---
-  duration_ms: 10.477602
+  duration_ms: 1.300858
   type: 'test'
   ...
 # Subtest: uploaded artwork and spine titles remain intact
 ok 3 - uploaded artwork and spine titles remain intact
   ---
-  duration_ms: 2.952852
+  duration_ms: 0.146352
   type: 'test'
   ...
 # Subtest: 120 contours across five roughness levels are bounded, connected and varied
 ok 4 - 120 contours across five roughness levels are bounded, connected and varied
   ---
-  duration_ms: 2862.874083
+  duration_ms: 1828.323085
   type: 'test'
   ...
 # Subtest: clusters retain the requested count, separate islands and unequal island sizes
 ok 5 - clusters retain the requested count, separate islands and unequal island sizes
   ---
-  duration_ms: 1065.819913
+  duration_ms: 763.617703
   type: 'test'
   ...
 # Subtest: stored pre-update landmass coordinates survive validate and independent copy without regeneration
 ok 6 - stored pre-update landmass coordinates survive validate and independent copy without regeneration
   ---
-  duration_ms: 47.67262
+  duration_ms: 28.37707
   type: 'test'
   ...
 # Subtest: coastlines vary by seed; repeat seed deterministic
 ok 7 - coastlines vary by seed; repeat seed deterministic
   ---
-  duration_ms: 486.122999
+  duration_ms: 229.155392
   type: 'test'
   ...
 # Subtest: roughness and island counts alter geometry
 ok 8 - roughness and island counts alter geometry
   ---
-  duration_ms: 332.411598
+  duration_ms: 329.576286
   type: 'test'
   ...
 # Subtest: legacy shapes valid; newly generated landmass schema 2
 ok 9 - legacy shapes valid; newly generated landmass schema 2
   ---
-  duration_ms: 60.505156
+  duration_ms: 40.519811
   type: 'test'
   ...
 # Subtest: closed geometry normalizes points and rejects degenerate boundary
 ok 10 - closed geometry normalizes points and rejects degenerate boundary
   ---
-  duration_ms: 1.11554
+  duration_ms: 0.842999
   type: 'test'
   ...
 # Subtest: smooth paths close or stay open as requested
 ok 11 - smooth paths close or stay open as requested
   ---
-  duration_ms: 0.920762
+  duration_ms: 0.476623
   type: 'test'
   ...
 # Subtest: route length and endpoint snapping
 ok 12 - route length and endpoint snapping
   ---
-  duration_ms: 0.402789
+  duration_ms: 0.317953
   type: 'test'
   ...
 # Subtest: expanded objects reject schema 1 and invalid coordinates
 ok 13 - expanded objects reject schema 1 and invalid coordinates
   ---
-  duration_ms: 0.918245
+  duration_ms: 0.591599
   type: 'test'
   ...
 # Subtest: unknown building and missing custom boundary rejected
 ok 14 - unknown building and missing custom boundary rejected
   ---
-  duration_ms: 0.521287
+  duration_ms: 0.360099
   type: 'test'
   ...
 # Subtest: copy/recovery preserve independent geometry and calibration
 ok 15 - copy/recovery preserve independent geometry and calibration
   ---
-  duration_ms: 0.914883
+  duration_ms: 0.5978
   type: 'test'
   ...
 # Subtest: combine promotes legacy target without modifying source
 ok 16 - combine promotes legacy target without modifying source
   ---
-  duration_ms: 0.904604
+  duration_ms: 0.949859
   type: 'test'
   ...
 # Subtest: duplicate road offsets points, building resize independent
 ok 17 - duplicate road offsets points, building resize independent
   ---
-  duration_ms: 0.438983
+  duration_ms: 0.316448
   type: 'test'
   ...
 # Subtest: rotate road preserves length
 ok 18 - rotate road preserves length
   ---
-  duration_ms: 0.280041
+  duration_ms: 0.137323
   type: 'test'
   ...
 # Subtest: schema2 JSON discovery and independent import
 ok 19 - schema2 JSON discovery and independent import
   ---
-  duration_ms: 1.851274
+  duration_ms: 0.94843
   type: 'test'
   ...
 # Subtest: invalid calibration rejected
 ok 20 - invalid calibration rejected
   ---
-  duration_ms: 0.304606
+  duration_ms: 0.183465
   type: 'test'
   ...
 # Subtest: building templates valid; geometry cap enforced
 ok 21 - building templates valid; geometry cap enforced
   ---
-  duration_ms: 2.12934
+  duration_ms: 1.594411
   type: 'test'
   ...
 # Subtest: discovers original map JSON in a separate writer folder without writing
 ok 22 - discovers original map JSON in a separate writer folder without writing
   ---
-  duration_ms: 9.252133
+  duration_ms: 8.537237
   type: 'test'
   ...
 # Subtest: standalone JSON import keeps image unlinked without its source folder
 ok 23 - standalone JSON import keeps image unlinked without its source folder
   ---
-  duration_ms: 1.309416
+  duration_ms: 0.713707
   type: 'test'
   ...
 # Subtest: invalid file, fake image hash and unsafe image paths are rejected
 ok 24 - invalid file, fake image hash and unsafe image paths are rejected
   ---
-  duration_ms: 1.378708
+  duration_ms: 1.880901
   type: 'test'
   ...
 # Subtest: UI exposes separately labeled saved-map import and source-folder/JSON selection
 ok 25 - UI exposes separately labeled saved-map import and source-folder/JSON selection
   ---
-  duration_ms: 0.652751
+  duration_ms: 0.719594
   type: 'test'
   ...
 # Subtest: real SHA-256 rejects tampered original images before import
 ok 26 - real SHA-256 rejects tampered original images before import
   ---
-  duration_ms: 33.160725
+  duration_ms: 20.274949
   type: 'test'
   ...
 # Subtest: all release JavaScript files parse, and module entry point imports
 ok 27 - all release JavaScript files parse, and module entry point imports
   ---
-  duration_ms: 1450.241376
+  duration_ms: 930.206229
   type: 'test'
   ...
 # Subtest: stamp enlarge then shrink retains position and original size
 ok 28 - stamp enlarge then shrink retains position and original size
   ---
-  duration_ms: 1.063772
+  duration_ms: 1.243029
   type: 'test'
   ...
 # Subtest: shape and text resize reversibly without shifting center
 ok 29 - shape and text resize reversibly without shifting center
   ---
-  duration_ms: 0.276262
+  duration_ms: 0.310864
   type: 'test'
   ...
 # Subtest: duplicate retains properties, creates new independent ID and shifts only position
 ok 30 - duplicate retains properties, creates new independent ID and shifts only position
   ---
-  duration_ms: 0.247062
+  duration_ms: 0.21513
   type: 'test'
   ...
 # Subtest: duplicated pencil stroke shifts its path and does not mutate original
 ok 31 - duplicated pencil stroke shifts its path and does not mutate original
   ---
-  duration_ms: 0.292877
+  duration_ms: 0.319734
   type: 'test'
   ...
 # Subtest: full-page toolbar exposes Fit, uses navigate by default and has no Select/Pan buttons
 ok 32 - full-page toolbar exposes Fit, uses navigate by default and has no Select/Pan buttons
   ---
-  duration_ms: 6.903768
+  duration_ms: 2.53189
   type: 'test'
   ...
 # Subtest: user facing RAM recovery is displayed in decimal MB
 ok 33 - user facing RAM recovery is displayed in decimal MB
   ---
-  duration_ms: 1.920068
+  duration_ms: 3.156289
   type: 'test'
   ...
 # Subtest: bookshelf introduces optional mode toggle and preserves series grouping
 ok 34 - bookshelf introduces optional mode toggle and preserves series grouping
   ---
-  duration_ms: 2.130763
+  duration_ms: 2.928568
   type: 'test'
   ...
 # Subtest: World Maps entry point parses AS AN ES MODULE (regression v4.2.1)
 ok 35 - World Maps entry point parses AS AN ES MODULE (regression v4.2.1)
   ---
-  duration_ms: 319.300268
+  duration_ms: 117.581778
   type: 'test'
   ...
 # Subtest: World Maps is loaded with map core in app HTML
 ok 36 - World Maps is loaded with map core in app HTML
   ---
-  duration_ms: 14.362749
+  duration_ms: 0.859626
   type: 'test'
   ...
 # Subtest: Existing map index schema remains unchanged
 ok 37 - Existing map index schema remains unchanged
   ---
-  duration_ms: 0.494029
+  duration_ms: 0.349688
   type: 'test'
   ...
 # Subtest: blank map retains valid independent canvas geometry
 ok 38 - blank map retains valid independent canvas geometry
   ---
-  duration_ms: 11.012951
+  duration_ms: 4.213811
   type: 'test'
   ...
 # Subtest: cluster stamps count as one saved object
 ok 39 - cluster stamps count as one saved object
   ---
-  duration_ms: 0.442019
+  duration_ms: 0.389087
   type: 'test'
   ...
 # Subtest: independent copy does not share annotations
 ok 40 - independent copy does not share annotations
   ---
-  duration_ms: 1.111812
+  duration_ms: 0.650347
   type: 'test'
   ...
 # Subtest: compatible map copies can be combined
 ok 41 - compatible map copies can be combined
   ---
-  duration_ms: 0.880239
+  duration_ms: 0.836145
   type: 'test'
   ...
 # Subtest: duplicates are skipped in repeated imports
 ok 42 - duplicates are skipped in repeated imports
   ---
-  duration_ms: 1.262873
+  duration_ms: 0.651316
   type: 'test'
   ...
 # Subtest: selected-only annotation import respects IDs
 ok 43 - selected-only annotation import respects IDs
   ---
-  duration_ms: 0.472414
+  duration_ms: 0.686913
   type: 'test'
   ...
 # Subtest: incompatible maps refuse merges
 ok 44 - incompatible maps refuse merges
   ---
-  duration_ms: 1.823518
+  duration_ms: 0.807717
   type: 'test'
   ...
 # Subtest: recovery drops source bytes but retains name/fingerprint/objects
 ok 45 - recovery drops source bytes but retains name/fingerprint/objects
   ---
-  duration_ms: 4.201055
+  duration_ms: 0.496794
   type: 'test'
   ...
 # Subtest: no writing-library schema changes
 ok 46 - no writing-library schema changes
   ---
-  duration_ms: 2.438508
+  duration_ms: 0.412338
+  type: 'test'
+  ...
+# Subtest: same-owner duplication preserves independent annotations, stamps, and map lineage
+ok 47 - same-owner duplication preserves independent annotations, stamps, and map lineage
+  ---
+  duration_ms: 1.024236
   type: 'test'
   ...
 # Subtest: new and legacy profiles have optional hometown field without migrating legacy objects
-ok 47 - new and legacy profiles have optional hometown field without migrating legacy objects
+ok 48 - new and legacy profiles have optional hometown field without migrating legacy objects
   ---
-  duration_ms: 53.379049
+  duration_ms: 49.151416
   type: 'test'
   ...
 # Subtest: hometown persists in disk serialization and is visible in search and export model
-ok 48 - hometown persists in disk serialization and is visible in search and export model
+ok 49 - hometown persists in disk serialization and is visible in search and export model
   ---
-  duration_ms: 26.835208
+  duration_ms: 25.349284
   type: 'test'
   ...
 # Subtest: reviewed JSON takes explicit hometown but does not propose deletion for missing field
-ok 49 - reviewed JSON takes explicit hometown but does not propose deletion for missing field
+ok 50 - reviewed JSON takes explicit hometown but does not propose deletion for missing field
   ---
-  duration_ms: 16.242681
+  duration_ms: 16.766295
   type: 'test'
   ...
 # Subtest: actual relationship save adds both missing links once, preserves former spouse and supports undo
-ok 50 - actual relationship save adds both missing links once, preserves former spouse and supports undo
+ok 51 - actual relationship save adds both missing links once, preserves former spouse and supports undo
   ---
-  duration_ms: 30.429015
+  duration_ms: 20.205592
   type: 'test'
   ...
 # Subtest: failed relationship write restores old in-memory links
-ok 51 - failed relationship write restores old in-memory links
+ok 52 - failed relationship write restores old in-memory links
   ---
-  duration_ms: 15.854243
+  duration_ms: 26.000994
   type: 'test'
   ...
-# Subtest: v4.6.2 starts in all-year Standard without writes or inventing a date
-ok 52 - v4.6.2 starts in all-year Standard without writes or inventing a date
+# Subtest: v4.6.3 starts in all-year Standard without writes or inventing a date
+ok 53 - v4.6.3 starts in all-year Standard without writes or inventing a date
   ---
-  duration_ms: 73.633521
+  duration_ms: 25.646213
   type: 'test'
   ...
 # Subtest: year filter preserves year-only, month-only, exact calendar and numbered day records
-ok 53 - year filter preserves year-only, month-only, exact calendar and numbered day records
+ok 54 - year filter preserves year-only, month-only, exact calendar and numbered day records
   ---
-  duration_ms: 38.073355
+  duration_ms: 14.939442
   type: 'test'
   ...
 # Subtest: month-only event stays in Unspecified day, not June 1; overnight crossing months is clear
-ok 54 - month-only event stays in Unspecified day, not June 1; overnight crossing months is clear
+ok 55 - month-only event stays in Unspecified day, not June 1; overnight crossing months is clear
   ---
-  duration_ms: 33.946498
+  duration_ms: 9.094048
   type: 'test'
   ...
 # Subtest: day filter shows exact events and overnight continuations without unwanted month events
-ok 55 - day filter shows exact events and overnight continuations without unwanted month events
+ok 56 - day filter shows exact events and overnight continuations without unwanted month events
   ---
-  duration_ms: 49.869681
+  duration_ms: 11.556831
   type: 'test'
   ...
 # Subtest: story day navigation remains independent of calendar date and year
-ok 56 - story day navigation remains independent of calendar date and year
+ok 57 - story day navigation remains independent of calendar date and year
   ---
-  duration_ms: 34.118608
+  duration_ms: 8.141813
   type: 'test'
   ...
 # Subtest: Gregorian range, leap, month navigation and low year handling
-ok 57 - Gregorian range, leap, month navigation and low year handling
+ok 58 - Gregorian range, leap, month navigation and low year handling
   ---
-  duration_ms: 46.172958
+  duration_ms: 16.069497
   type: 'test'
   ...
 # Subtest: calendar marks exact events and overnight carryover, never an invented month-only day
-ok 58 - calendar marks exact events and overnight carryover, never an invented month-only day
+ok 59 - calendar marks exact events and overnight carryover, never an invented month-only day
   ---
-  duration_ms: 11.735304
+  duration_ms: 5.266264
   type: 'test'
   ...
 # Subtest: optional calendar UI renders correct day cells, event counts, toggles and date selection
-ok 59 - optional calendar UI renders correct day cells, event counts, toggles and date selection
+ok 60 - optional calendar UI renders correct day cells, event counts, toggles and date selection
   ---
-  duration_ms: 23.33165
+  duration_ms: 11.888376
   type: 'test'
   ...
 # Subtest: shared controls disable Hourly until exact day while calendar remains available
-ok 60 - shared controls disable Hourly until exact day while calendar remains available
+ok 61 - shared controls disable Hourly until exact day while calendar remains available
   ---
-  duration_ms: 52.101036
+  duration_ms: 27.361458
   type: 'test'
   ...
 # Subtest: hourly projections preserve point, overnight and unplaced event semantics
-ok 61 - hourly projections preserve point, overnight and unplaced event semantics
+ok 62 - hourly projections preserve point, overnight and unplaced event semantics
   ---
-  duration_ms: 24.828079
+  duration_ms: 31.670721
   type: 'test'
   ...
 # Subtest: Chronology Map month precision is a real month range; all event records plotted or listed
-ok 62 - Chronology Map month precision is a real month range; all event records plotted or listed
+ok 63 - Chronology Map month precision is a real month range; all event records plotted or listed
   ---
-  duration_ms: 32.297278
+  duration_ms: 24.823817
   type: 'test'
   ...
 # Subtest: month-only editor validates year agreement, never assigns a day, preserves unknown metadata
-ok 63 - month-only editor validates year agreement, never assigns a day, preserves unknown metadata
+ok 64 - month-only editor validates year agreement, never assigns a day, preserves unknown metadata
   ---
-  duration_ms: 13.514486
+  duration_ms: 9.672222
   type: 'test'
   ...
 # Subtest: legacy freeform event and Character Creator precision remain unchanged
-ok 64 - legacy freeform event and Character Creator precision remain unchanged
+ok 65 - legacy freeform event and Character Creator precision remain unchanged
   ---
-  duration_ms: 24.870854
+  duration_ms: 13.887836
   type: 'test'
   ...
 # Subtest: single Add Event prefill respects year, month, exact day and story selection
-ok 65 - single Add Event prefill respects year, month, exact day and story selection
+ok 66 - single Add Event prefill respects year, month, exact day and story selection
   ---
-  duration_ms: 24.69382
+  duration_ms: 23.57827
   type: 'test'
   ...
 # Subtest: combined series uses explicit precision and labels months without a day
-ok 66 - combined series uses explicit precision and labels months without a day
+ok 67 - combined series uses explicit precision and labels months without a day
   ---
-  duration_ms: 29.29355
+  duration_ms: 6.43845
   type: 'test'
   ...
 # Subtest: month-only event saves via real verify path, reloads and restores through Undo
-ok 67 - month-only event saves via real verify path, reloads and restores through Undo
+ok 68 - month-only event saves via real verify path, reloads and restores through Undo
   ---
-  duration_ms: 20.835367
+  duration_ms: 15.776638
   type: 'test'
   ...
 # Subtest: failed month-only write leaves original disk and memory unchanged, records pending recovery and retry verifies
-ok 68 - failed month-only write leaves original disk and memory unchanged, records pending recovery and retry verifies
+ok 69 - failed month-only write leaves original disk and memory unchanged, records pending recovery and retry verifies
   ---
-  duration_ms: 17.677897
+  duration_ms: 10.217206
   type: 'test'
   ...
 # Subtest: filtered manual reorder preserves unrelated events and original IDs, with undo
-ok 69 - filtered manual reorder preserves unrelated events and original IDs, with undo
+ok 70 - filtered manual reorder preserves unrelated events and original IDs, with undo
   ---
-  duration_ms: 14.930949
+  duration_ms: 8.669137
   type: 'test'
   ...
 # Subtest: view render produces no writes, calendar and both projections use original records
-ok 70 - view render produces no writes, calendar and both projections use original records
+ok 71 - view render produces no writes, calendar and both projections use original records
   ---
-  duration_ms: 19.97945
+  duration_ms: 18.752505
   type: 'test'
   ...
 # Subtest: HTML and CSS expose one persistent Add Event, two top-level modes and expected responsive layout
-ok 71 - HTML and CSS expose one persistent Add Event, two top-level modes and expected responsive layout
+ok 72 - HTML and CSS expose one persistent Add Event, two top-level modes and expected responsive layout
   ---
-  duration_ms: 2.480225
+  duration_ms: 0.890626
   type: 'test'
   ...
 # Subtest: adaptive tree canvas fills wide and narrow viewports at existing zoom without moving saved coordinates
-ok 72 - adaptive tree canvas fills wide and narrow viewports at existing zoom without moving saved coordinates
+ok 73 - adaptive tree canvas fills wide and narrow viewports at existing zoom without moving saved coordinates
   ---
-  duration_ms: 20.53049
+  duration_ms: 4.570629
   type: 'test'
   ...
 # Subtest: adaptive visual canvases consume available ultrawide space, retain small-screen scrolling and preserve event data
-ok 73 - adaptive visual canvases consume available ultrawide space, retain small-screen scrolling and preserve event data
+ok 74 - adaptive visual canvases consume available ultrawide space, retain small-screen scrolling and preserve event data
   ---
-  duration_ms: 38.556602
+  duration_ms: 7.91906
   type: 'test'
   ...
 # Subtest: adaptive track sizing favors shared lane and never shrinks below required minima
-ok 74 - adaptive track sizing favors shared lane and never shrinks below required minima
+ok 75 - adaptive track sizing favors shared lane and never shrinks below required minima
   ---
-  duration_ms: 6.609396
+  duration_ms: 4.94255
   type: 'test'
   ...
 # Subtest: scaling applies only to visual workspaces and keeps original bookshelf constraint
-ok 75 - scaling applies only to visual workspaces and keeps original bookshelf constraint
+ok 76 - scaling applies only to visual workspaces and keeps original bookshelf constraint
   ---
-  duration_ms: 0.477699
+  duration_ms: 0.444223
   type: 'test'
   ...
 # Subtest: calendar initially opens at first known month without filtering the list or creating date precision
-ok 76 - calendar initially opens at first known month without filtering the list or creating date precision
+ok 77 - calendar initially opens at first known month without filtering the list or creating date precision
   ---
-  duration_ms: 9.693409
+  duration_ms: 7.617753
   type: 'test'
   ...
 # Subtest: empty, year-only and month-only timelines offer usable independent calendar seed without event mutation
-ok 77 - empty, year-only and month-only timelines offer usable independent calendar seed without event mutation
+ok 78 - empty, year-only and month-only timelines offer usable independent calendar seed without event mutation
   ---
-  duration_ms: 9.848218
+  duration_ms: 7.947882
   type: 'test'
   ...
 # Subtest: calendar browse preserves selected day, supports out-of-filter navigation, and respects local visibility preference
-ok 78 - calendar browse preserves selected day, supports out-of-filter navigation, and respects local visibility preference
+ok 79 - calendar browse preserves selected day, supports out-of-filter navigation, and respects local visibility preference
   ---
-  duration_ms: 9.382165
+  duration_ms: 18.349407
   type: 'test'
   ...
 # Subtest: settings sanitize enumerations, keep layout thresholds and fallback after blocked localStorage
-ok 79 - settings sanitize enumerations, keep layout thresholds and fallback after blocked localStorage
+ok 80 - settings sanitize enumerations, keep layout thresholds and fallback after blocked localStorage
   ---
-  duration_ms: 7.161144
+  duration_ms: 13.167953
   type: 'test'
   ...
 # Subtest: settings persist preferences only in browser storage and reject malformed stored values
-ok 80 - settings persist preferences only in browser storage and reject malformed stored values
+ok 81 - settings persist preferences only in browser storage and reject malformed stored values
   ---
-  duration_ms: 7.886109
+  duration_ms: 19.479942
   type: 'test'
   ...
 # Subtest: seven-tap hidden action only fires on seventh activation, random title comes from writer collection and avoids immediate repeats
-ok 81 - seven-tap hidden action only fires on seventh activation, random title comes from writer collection and avoids immediate repeats
+ok 82 - seven-tap hidden action only fires on seventh activation, random title comes from writer collection and avoids immediate repeats
   ---
-  duration_ms: 9.122339
+  duration_ms: 6.088235
   type: 'test'
   ...
 # Subtest: wide event detail projection shows entire notes and preserves original record; missing selection recovers safely
-ok 82 - wide event detail projection shows entire notes and preserves original record; missing selection recovers safely
+ok 83 - wide event detail projection shows entire notes and preserves original record; missing selection recovers safely
   ---
-  duration_ms: 14.402966
+  duration_ms: 6.632302
   type: 'test'
   ...
 # Subtest: adaptive CSS keeps shelf/tree/map baseline and uses existing manuscript tools without a duplicate writing desk
-ok 83 - adaptive CSS keeps shelf/tree/map baseline and uses existing manuscript tools without a duplicate writing desk
+ok 84 - adaptive CSS keeps shelf/tree/map baseline and uses existing manuscript tools without a duplicate writing desk
   ---
-  duration_ms: 1.633703
+  duration_ms: 0.854051
   type: 'test'
   ...
 # Subtest: signature canvas redraw scales normalized ink, clears it on next title, and keeps ink outside the library
-ok 84 - signature canvas redraw scales normalized ink, clears it on next title, and keeps ink outside the library
+ok 85 - signature canvas redraw scales normalized ink, clears it on next title, and keeps ink outside the library
   ---
-  duration_ms: 17.953639
+  duration_ms: 14.144335
   type: 'test'
   ...
 # Subtest: window layout mode responds to available CSS width and user override without changing data
-ok 85 - window layout mode responds to available CSS width and user override without changing data
+ok 86 - window layout mode responds to available CSS width and user override without changing data
   ---
-  duration_ms: 14.720608
+  duration_ms: 7.307655
   type: 'test'
   ...
 # Subtest: series roles are optional, independent of order, and unlink removes only affected metadata
-ok 86 - series roles are optional, independent of order, and unlink removes only affected metadata
+ok 87 - series roles are optional, independent of order, and unlink removes only affected metadata
   ---
-  duration_ms: 13.865578
+  duration_ms: 5.636218
   type: 'test'
   ...
 # Subtest: series note add and edit preserve IDs, independent novel export excludes all series notes and cross-book relationships
-ok 87 - series note add and edit preserve IDs, independent novel export excludes all series notes and cross-book relationships
+ok 88 - series note add and edit preserve IDs, independent novel export excludes all series notes and cross-book relationships
   ---
-  duration_ms: 17.906772
+  duration_ms: 5.989278
   type: 'test'
   ...
 # Subtest: series metadata verified write, reload and failed-write safety
-ok 88 - series metadata verified write, reload and failed-write safety
+ok 89 - series metadata verified write, reload and failed-write safety
   ---
-  duration_ms: 6.969664
+  duration_ms: 11.632998
   type: 'test'
   ...
 # Subtest: series projection qualifies overlapping event/character IDs and only explicit days are calendar placements
-ok 89 - series projection qualifies overlapping event/character IDs and only explicit days are calendar placements
+ok 90 - series projection qualifies overlapping event/character IDs and only explicit days are calendar placements
   ---
-  duration_ms: 8.180569
+  duration_ms: 9.803027
   type: 'test'
   ...
 # Subtest: series visual context does not mutate novel timeline or view; original source events are unchanged
-ok 90 - series visual context does not mutate novel timeline or view; original source events are unchanged
+ok 91 - series visual context does not mutate novel timeline or view; original source events are unchanged
   ---
-  duration_ms: 8.185099
+  duration_ms: 28.108747
   type: 'test'
   ...
 # Subtest: default and last-used writers are library-specific and missing defaults safely show selection
-ok 91 - default and last-used writers are library-specific and missing defaults safely show selection
+ok 92 - default and last-used writers are library-specific and missing defaults safely show selection
   ---
-  duration_ms: 6.26691
+  duration_ms: 5.087722
   type: 'test'
   ...
 # Subtest: signature Save is a JPEG of whole page with title, author and normalized ink
-ok 92 - signature Save is a JPEG of whole page with title, author and normalized ink
+ok 93 - signature Save is a JPEG of whole page with title, author and normalized ink
   ---
-  duration_ms: 9.037412
+  duration_ms: 7.382343
   type: 'test'
   ...
 # Subtest: shared timeline renders real list, filter controls and optional calendar in synthetic DOM
-ok 93 - shared timeline renders real list, filter controls and optional calendar in synthetic DOM
+ok 94 - shared timeline renders real list, filter controls and optional calendar in synthetic DOM
   ---
-  duration_ms: 42.502131
+  duration_ms: 9.902416
+  type: 'test'
+  ...
+# Subtest: Quick Access preference validation preserves explicit options and rejects unsupported values
+ok 95 - Quick Access preference validation preserves explicit options and rejects unsupported values
+  ---
+  duration_ms: 8.349121
+  type: 'test'
+  ...
+# Subtest: Pins are unique, reference only, writer and library scoped
+ok 96 - Pins are unique, reference only, writer and library scoped
+  ---
+  duration_ms: 34.530996
+  type: 'test'
+  ...
+# Subtest: Malformed references and export targets cannot be pinned
+ok 97 - Malformed references and export targets cannot be pinned
+  ---
+  duration_ms: 19.703763
+  type: 'test'
+  ...
+# Subtest: Recent items respect type, saved timestamp, scope and limit, without inventing activity
+ok 98 - Recent items respect type, saved timestamp, scope and limit, without inventing activity
+  ---
+  duration_ms: 8.681419
+  type: 'test'
+  ...
+# Subtest: Catalog uses qualified references for colliding IDs and includes empty desks without inventing recents
+ok 99 - Catalog uses qualified references for colliding IDs and includes empty desks without inventing recents
+  ---
+  duration_ms: 6.148888
+  type: 'test'
+  ...
+# Subtest: Direct export pins wait for an explicit confirmation and prevent changed-target export
+ok 100 - Direct export pins wait for an explicit confirmation and prevent changed-target export
+  ---
+  duration_ms: 9.979804
+  type: 'test'
+  ...
+# Subtest: Expanded Timeline shows actual event facts, involved characters and full notes, with modal editing
+ok 101 - Expanded Timeline shows actual event facts, involved characters and full notes, with modal editing
+  ---
+  duration_ms: 6.009875
   type: 'test'
   ...
 # Subtest: explicit shared parentage only; direction normalized and originals unchanged
-ok 94 - explicit shared parentage only; direction normalized and originals unchanged
+ok 102 - explicit shared parentage only; direction normalized and originals unchanged
   ---
-  duration_ms: 29.072121
+  duration_ms: 43.152171
   type: 'test'
   ...
 # Subtest: shared linking only adds missing parents and rejects conflicting types
-ok 95 - shared linking only adds missing parents and rejects conflicting types
+ok 103 - shared linking only adds missing parents and rejects conflicting types
   ---
-  duration_ms: 9.265977
+  duration_ms: 1.740335
   type: 'test'
   ...
 # Subtest: collapsed group hides internal nodes only; external endpoint retains member name
-ok 96 - collapsed group hides internal nodes only; external endpoint retains member name
+ok 104 - collapsed group hides internal nodes only; external endpoint retains member name
   ---
-  duration_ms: 0.464878
+  duration_ms: 1.346938
   type: 'test'
   ...
 # Subtest: group validation avoids duplicates and removes stale members from view
-ok 97 - group validation avoids duplicates and removes stale members from view
+ok 105 - group validation avoids duplicates and removes stale members from view
   ---
-  duration_ms: 0.575231
+  duration_ms: 0.592669
   type: 'test'
   ...
 # Subtest: labels do not overlap other labels or cards on fixture
-ok 98 - labels do not overlap other labels or cards on fixture
+ok 106 - labels do not overlap other labels or cards on fixture
   ---
-  duration_ms: 17.005417
+  duration_ms: 11.647104
   type: 'test'
   ...
 # Subtest: synthetic graph projection and routing with 10 characters
-ok 99 - synthetic graph projection and routing with 10 characters
+ok 107 - synthetic graph projection and routing with 10 characters
   ---
-  duration_ms: 7.005546
+  duration_ms: 7.22269
   type: 'test'
   ...
 # Subtest: synthetic graph projection and routing with 50 characters
-ok 100 - synthetic graph projection and routing with 50 characters
+ok 108 - synthetic graph projection and routing with 50 characters
   ---
-  duration_ms: 150.043009
+  duration_ms: 81.766987
   type: 'test'
   ...
 # Subtest: synthetic graph projection and routing with 100 characters
-ok 101 - synthetic graph projection and routing with 100 characters
+ok 109 - synthetic graph projection and routing with 100 characters
   ---
-  duration_ms: 143.441201
+  duration_ms: 91.056884
   type: 'test'
   ...
 # Subtest: synthetic graph projection and routing with 250 characters
-ok 102 - synthetic graph projection and routing with 250 characters
+ok 110 - synthetic graph projection and routing with 250 characters
   ---
-  duration_ms: 502.409835
+  duration_ms: 385.368805
   type: 'test'
   ...
 # Subtest: synthetic graph projection and routing with 500 characters
-ok 103 - synthetic graph projection and routing with 500 characters
+ok 111 - synthetic graph projection and routing with 500 characters
   ---
-  duration_ms: 22.890582
+  duration_ms: 10.16019
   type: 'test'
   ...
 # Subtest: relationship route detours around unrelated cards
-ok 104 - relationship route detours around unrelated cards
+ok 112 - relationship route detours around unrelated cards
   ---
-  duration_ms: 5.735119
+  duration_ms: 1.183525
   type: 'test'
   ...
 # Subtest: ex-spouses have a shared-parent junction and branch without changing relationship type
-ok 105 - ex-spouses have a shared-parent junction and branch without changing relationship type
+ok 113 - ex-spouses have a shared-parent junction and branch without changing relationship type
   ---
-  duration_ms: 0.666116
+  duration_ms: 0.675106
   type: 'test'
   ...
 # Subtest: ex-spouses offer a junction before any parental links exist, unlike unrelated pairs
-ok 106 - ex-spouses offer a junction before any parental links exist, unlike unrelated pairs
+ok 114 - ex-spouses offer a junction before any parental links exist, unlike unrelated pairs
   ---
-  duration_ms: 1.204291
+  duration_ms: 0.450541
   type: 'test'
   ...
 # Subtest: existing current spouse branch has priority when explicit parent links overlap an ex-spouse branch
-ok 107 - existing current spouse branch has priority when explicit parent links overlap an ex-spouse branch
+ok 115 - existing current spouse branch has priority when explicit parent links overlap an ex-spouse branch
   ---
-  duration_ms: 0.253406
+  duration_ms: 0.119031
   type: 'test'
   ...
 # Subtest: compact-only cover label, original title, spine title and accessible tooltip supported
-ok 108 - compact-only cover label, original title, spine title and accessible tooltip supported
+ok 116 - compact-only cover label, original title, spine title and accessible tooltip supported
   ---
-  duration_ms: 5.459866
+  duration_ms: 25.347563
   type: 'test'
   ...
 # Subtest: stamp popover only shows for selected stamps and is not inside scrollable toolbar
-ok 109 - stamp popover only shows for selected stamps and is not inside scrollable toolbar
+ok 117 - stamp popover only shows for selected stamps and is not inside scrollable toolbar
   ---
-  duration_ms: 1.461647
+  duration_ms: 1.54603
   type: 'test'
   ...
 # Subtest: versions match and legacy index schema remains unchanged
-ok 110 - versions match and legacy index schema remains unchanged
+ok 118 - versions match and legacy index schema remains unchanged
   ---
-  duration_ms: 5.024253
+  duration_ms: 12.758158
+  type: 'test'
+  ...
+# Subtest: Settings are spaced, topbar actions consolidated, manuscript reference tools swapped and shelf dimensions fixed
+ok 119 - Settings are spaced, topbar actions consolidated, manuscript reference tools swapped and shelf dimensions fixed
+  ---
+  duration_ms: 2.175684
   type: 'test'
   ...
 # Subtest: writer discovery recognizes legacy book and series metadata without requiring a writer marker
-ok 111 - writer discovery recognizes legacy book and series metadata without requiring a writer marker
+ok 120 - writer discovery recognizes legacy book and series metadata without requiring a writer marker
   ---
-  duration_ms: 1.834464
+  duration_ms: 2.501209
   type: 'test'
   ...
 # Subtest: user approves registration; existing writer folder is not overwritten or merged
-ok 112 - user approves registration; existing writer folder is not overwritten or merged
+ok 121 - user approves registration; existing writer folder is not overwritten or merged
   ---
-  duration_ms: 0.790349
+  duration_ms: 1.113721
   type: 'test'
   ...
 # Subtest: external writer folder copy is preflighted, independent, and failure cleaned up
-ok 113 - external writer folder copy is preflighted, independent, and failure cleaned up
+ok 122 - external writer folder copy is preflighted, independent, and failure cleaned up
   ---
-  duration_ms: 0.607965
+  duration_ms: 1.161018
   type: 'test'
   ...
 # Subtest: UI offers scan, folder choose, drag/drop, and a review dialog
-ok 114 - UI offers scan, folder choose, drag/drop, and a review dialog
+ok 123 - UI offers scan, folder choose, drag/drop, and a review dialog
   ---
-  duration_ms: 0.595828
+  duration_ms: 1.785058
   type: 'test'
   ...
 # Subtest: version is updated and all existing map source paths remain unchanged
-ok 115 - version is updated and all existing map source paths remain unchanged
+ok 124 - version is updated and all existing map source paths remain unchanged
   ---
-  duration_ms: 1.949617
+  duration_ms: 0.969539
   type: 'test'
   ...
-1..115
-# tests 115
+1..124
+# tests 124
 # suites 0
-# pass 115
+# pass 124
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 4608.833332
+# duration_ms 2898.438873

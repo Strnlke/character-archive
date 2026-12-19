@@ -63,6 +63,8 @@ async function connectToBookshelf(){
  setupAttachedOwners();
  $('workspace-owner').textContent=' / '+(attached.context.scope==='series'?(attached.series.find(x=>x.id===attached.context.id)?.name||'Series'):(attached.novels.find(x=>x.id===attached.context.id)?.name||'Novel'));
  status('Connected to '+attached.writerName+' • local folder');
+ if(attached.context.mapId){const record=records.find(r=>r.id===attached.context.mapId&&shownOwners().has(r.owner)&&r.scope===attached.context.scope&&r.owner===attached.context.id);if(record){$('filter-scope').value=record.scope;await selectMap(record.id);if(current?.id===record.id&&attached.context.exportMap)$('dlg-export').showModal();}else notify('The pinned map is no longer available.',9500);}
+ if(attached.context.backup){if(confirm('Download a backup ZIP of this writer’s maps?'))$('backup-full').click();}
  notify('Maps belong to this writer and are included in regular writer backups.');
 }
 function ownerOptions(scope){
@@ -124,7 +126,7 @@ async function writeMap(m){
  const known=savedHashes.get(filename)||null;
  const hash=await writeVerified(dir,filename,jsonText(m),known);
  savedHashes.set(filename,hash);allMaps.set(m.id,structuredClone(m));
- const r=records.find(r=>r.id===m.id),summary={id:m.id,title:m.title,scope:m.scope,owner:m.owner,familyId:m.familyId,updatedAt:m.updatedAt,combinedOf:m.combinedOf};
+ const r=records.find(r=>r.id===m.id),summary={id:m.id,title:m.title,scope:m.scope,owner:m.owner,familyId:m.familyId,updatedAt:m.updatedAt,combinedOf:m.combinedOf,originId:m.originId||null};
  if(r)Object.assign(r,summary);else records.push(summary);
  try{await writeIndex()}catch(e){notify(`Map data saved, but index update failed: ${e.message}`,9500);throw e}
 }
@@ -249,7 +251,7 @@ function render(){updateStampContext();updateExpandedContext();const stage=$('st
  $('fit-map').disabled=false;
  drawDesignOverlay();updateMeta();
 }
-function updateMeta(){if(!current){$('map-meta').textContent='No map selected';return}$('map-meta').textContent=`${current.scope} • ${current.owner} • ${current.canvas.width}×${current.canvas.height} • ${current.objects.length} objects${dirty?' • Unsaved':''}`}
+function updateMeta(){$('duplicate-map').disabled=!current||busy;if(!current){$('map-meta').textContent='No map selected';return}$('map-meta').textContent=`${current.scope} • ${current.owner} • ${current.canvas.width}×${current.canvas.height} • ${current.objects.length} objects${dirty?' • Unsaved':''}`}
 function renderList(){
  const list=$('maps-list');list.replaceChildren();const filter=$('filter-scope').value,allowed=shownOwners();
  const entries=records.filter(x=>(!allowed||allowed.has(x.owner))&&(filter==='all'||x.scope===filter)).sort((a,b)=>a.owner.localeCompare(b.owner)||a.familyId.localeCompare(b.familyId)||Number(!!a.combinedOf)-Number(!!b.combinedOf)||a.title.localeCompare(b.title));
@@ -424,16 +426,18 @@ async function finishNew(dialog){
  await saveNow();if(dirty)return;
  try{await saveNew(map,image);dialog.close()}catch(e){notify(e.message,10000)}
 }
-let copyCombined=false;
-function openCopy(combined=false){if(!current)return;copyCombined=combined;$('copy-heading').textContent=combined?'Create independent combined version':'Copy map';$('copy-title').value=combined?`${current.title} (Combined)`:`${current.title} (Copy)`;$('copy-scope').value=combined?'series':current.scope;if(attached){chooseAttachedOwner('copy');$('copy-owner-select').value=ownerOptions($('copy-scope').value).some(x=>x.id===current.owner)?current.owner:(ownerOptions($('copy-scope').value)[0]?.id||'')}else $('copy-owner').value=current.owner;$('dlg-copy').showModal()}
-async function doCopy(){if(!current)return;await saveNow();if(dirty)return;
- const source=current,scope=$('copy-scope').value,owner=currentOwner('copy'),title=sanitize($('copy-title').value);if(!title||!owner)return notify('Enter a destination and title');
- if(copyCombined&&scope!=='series')return notify('Combined versions belong to a series');
- try{const map=duplicateMap(source,{scope,owner,title,combined:copyCombined});
-  let image=null;if(source.baseImage&&!source.baseImage.unlinked){image=await readBytes(await imgDir(),source.baseImage.storageFile)}
+let copyCombined=false,copySameOwner=false;
+function openCopy(combined=false,sameOwner=false){if(!current||busy)return;copyCombined=combined;copySameOwner=sameOwner;$('copy-heading').textContent=combined?'Create independent combined version':sameOwner?'Duplicate map':'Copy map to destination';$('copy-title').value=combined?`${current.title} (Combined)`:`${current.title} (Copy)`;$('copy-scope').value=combined?'series':current.scope;if(attached){chooseAttachedOwner('copy');$('copy-owner-select').value=ownerOptions($('copy-scope').value).some(x=>x.id===current.owner)?current.owner:(ownerOptions($('copy-scope').value)[0]?.id||'')}else $('copy-owner').value=current.owner;$('copy-scope').disabled=sameOwner;$(attached?'copy-owner-select':'copy-owner').disabled=sameOwner;$('dlg-copy').showModal()}
+async function doCopy(){if(!current||busy)return;
+ const sourceId=current.id,title=sanitize($('copy-title').value),scope=copySameOwner?current.scope:$('copy-scope').value,owner=copySameOwner?current.owner:currentOwner('copy'),combined=copyCombined;
+ if(!title||!owner)return notify('Enter a destination and title');if(combined&&scope!=='series')return notify('Combined versions belong to a series');
+ await saveNow();if(dirty||busy||!current||current.id!==sourceId)return notify('Save the original map before duplicating it.',9500);
+ busy=true;const buttons=[...$('form-copy').querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);const source=structuredClone(current);
+ try{const map=duplicateMap(source,{scope,owner,title,combined});
+  let image=null;if(source.baseImage&&!source.baseImage.unlinked){image=await readBytes(await imgDir(),source.baseImage.storageFile);if(await sha(await image.arrayBuffer())!==source.baseImage.sha256)throw Error('Source image changed. Re-link the original before copying.');}
   else if(source.baseImage){map.baseImage={...map.baseImage,unlinked:true,storageFile:null}}
-  await saveNew(map,image);$('dlg-copy').close();notify('Independent map copy saved; the original was not changed.')}
- catch(e){notify(e.message,9500)}
+  await saveNew(map,image,source.baseImage?.filename);$('dlg-copy').close();notify('Independent map copy saved; the original was not changed.')
+ }catch(e){notify(e.message,9500)}finally{busy=false;buttons.forEach(b=>b.disabled=false);updateMeta();}
 }
 function listSources(){const sel=$('combine-source');sel.replaceChildren();const allowed=shownOwners();for(const r of records){if(r.id===current.id||(allowed&&!allowed.has(r.owner)))continue;const m=allMaps.get(r.id);if(!m||!compatible(current,m))continue;const op=document.createElement('option');op.value=r.id;op.textContent=`${r.title} (${r.scope}: ${r.owner})`;sel.append(op)}return sel.options.length}
 async function openCombine(){if(!current)return;if(current.scope!=='series'||!current.combinedOf)return notify('Create a separate Combined Copy of a series map before importing book annotations. The original series map stays untouched.',9500);await saveNow();if(dirty)return;for(const r of records)await loadMap(r.id);if(!listSources())return notify('No compatible maps. Copy a map into another book or series first.');$('combine-mode').value='all';updateCombine();$('dlg-combine').showModal()}
@@ -679,8 +683,8 @@ $('form-new').addEventListener('submit',e=>{if(e.submitter?.value==='create'){e.
 $('filter-scope').onchange=renderList;
 document.querySelectorAll('#toolbar [data-tool]').forEach(b=>b.onclick=()=>changeTool(b.dataset.tool));
 $('undo').onclick=undo;$('redo').onclick=redo;$('zoom-in').onclick=()=>zoom(.8);$('zoom-out').onclick=()=>zoom(1.25);$('fit-map').onclick=fit;document.querySelectorAll('[data-adjust]').forEach(b=>b.onclick=()=>adjustSelected(b.dataset.adjust));
-$('copy-map').onclick=()=>openCopy(false);$('combined-map').onclick=()=>openCopy(true);
-$('form-copy').addEventListener('submit',e=>{if(e.submitter?.value==='copy'){e.preventDefault();doCopy()}});
+$('duplicate-map').onclick=()=>openCopy(false,true);$('copy-map').onclick=()=>openCopy(false,false);$('combined-map').onclick=()=>openCopy(true);
+$('dlg-copy').addEventListener('cancel',e=>{if(busy)e.preventDefault()});$('form-copy').addEventListener('submit',e=>{if(e.submitter?.value==='copy'){e.preventDefault();doCopy()}});
 $('import-annotations').onclick=openCombine;
 $('combine-source').onchange=updateCombine;$('combine-mode').onchange=updateCombine;
 $('form-combine').addEventListener('submit',e=>{if(e.submitter?.value==='merge'){e.preventDefault();doCombine()}});
@@ -754,7 +758,7 @@ if(window.parent!==window){
    $('maps-list').textContent='Could not load maps from your writer folder: '+e.message+'. Existing map files have not been erased.';
    notify('World Maps connection failed: '+e.message,30000);
    $('new-map').disabled=true;
-  });
+  }).finally(()=>{try{attachedBridge?.ready(attached?.context?.serial);}catch{}});
  }
 }
 // Only one toolbar menu opens at a time.

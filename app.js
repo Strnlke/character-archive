@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.6.2';
+const APP_VERSION = '4.6.3';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.6.3','Workspace refinements & Quick Access',['Granular local preferences and pinned references','Refined event details, profiles and bookshelf; cleaner settings and toolbar','Independent map duplication and dark loading transitions']],
   ['4.6.2','Workspace refinements & Series',['Preserve object geometry; expanded profile layout and relationship panel','Expanded Settings navigation, default writer profile and transfer shortcuts','Series relationships, notes and combined calendar, hourly and chronology views']],
   ['4.6.1','Smart layouts & Settings',['Expanded character gallery, profile forms and manuscript tools on wider windows','Calendar starts open without hiding events; optional wide timeline details panel','Device-local Settings and workspace preferences']],
   ['4.6','Timeline Workspace & adaptive scaling',['Unified Standard list and Hourly layouts with year, month and day navigation','Optional month calendar, month-only event precision, Chronology Map and floating Add Event','Adaptive Character Tree and Timeline canvases; bookshelf and text pages retain their existing width']],
@@ -1583,7 +1584,7 @@ async function chooseNovel(id) {
       characters.push(profile);
     }
     clearNovelState();
-    state.novel = novel; state.novelDir = directory; state.charsDir = charsDir; state.portraitsDir = portraitsDir;
+    state.novel = novel; state.novelDir = directory;if(typeof qaRememberNovel==='function')qaRememberNovel(novel.id);if(typeof qaPrefs==='object')$('gallerySort').value=qaPrefs.sort; state.charsDir = charsDir; state.portraitsDir = portraitsDir;
     state.characters = characters.sort((a,b) => a.name.localeCompare(b.name));
     state.treeMeta = treeMeta; state.timelineEvents = timelineEvents;
     renderNovelSelect(); renderCharacterList();
@@ -1768,7 +1769,7 @@ function setBookshelfMode(mode){
 }
 function bookshelfGeometry(mode){
  const host=$('shelfBooks'),viewport=Math.max(240,host.getBoundingClientRect().width||host.clientWidth||900);
- const available=Math.max(155,viewport-78),width=mode==='spines'?49:155,gap=mode==='spines'?9:16;
+ const available=Math.max(155,viewport-78),width=mode==='spines'?49:155,gap=mode==='spines'?9:12;
  return {capacity:Math.max(1,Math.min(mode==='spines'?20:9,Math.floor((available+gap)/(width+gap)))),width};
 }
 function renderBookshelfCards(mode=bookshelfMode()){
@@ -1816,6 +1817,7 @@ async function showBookshelf() {
   void renderRecentlyWorkedOn();
 }
 async function renderRecentlyWorkedOn() {
+  if(typeof qaRenderHome==='function')return qaRenderHome();
   const host=$('recentCharacters');host.replaceChildren(el('p','muted','Checking saved characters…'));
   const writerId=state.writer?.id, results=[];
   if(!writerId)return;
@@ -1937,7 +1939,7 @@ async function chooseCharacter(id) {
   status('Saved to folder');
 }
 const sections = [
-  { key: 'basic', title: 'Basic Information', fields: [['fullName','Full name'],['age','Age / ages'],['yearBorn','Year born'],['yearDied','Year died'],['hometown','Hometown / Place of Origin'],['aliases','Aliases & nicknames (comma-separated)',true],['occupation','Occupation'],['appearance','Physical appearance',true]] },
+  { key: 'basic', title: 'Basic Information', fields: [['fullName','Full name'],['age','Age / ages'],['yearBorn','Year born'],['yearDied','Year died'],['hometown','Hometown / Place of Origin'],['occupation','Occupation'],['aliases','Aliases & nicknames (comma-separated)',true],['appearance','Physical appearance',true]] },
   { key: 'personality', title: 'Personality', fields: [['traits','Personality traits',true],['fears','Fears',true],['beliefs','Beliefs',true],['motivations','Motivations',true]] },
   { key: 'background', title: 'Background', fields: [['history','Personal history',true],['experiences','Significant experiences',true]] },
   { key: 'relationships', title: 'Relationships', fields: [] },
@@ -2034,7 +2036,7 @@ function renderEditor() {
   const host = $('sections'); host.replaceChildren();
   for (const section of sections) {
     character[section.key] ??= {};
-    const details = el('details','section'); details.open = true;
+    const details = el('details','section'); details.open = typeof qaProfileSectionOpen==='function'?qaProfileSectionOpen(character,section.key):true;
     details.id = 'section-' + section.key;
     const summary = el('summary'); summary.append(el('span','',section.title),el('span','', '⌄'));
     const body = el('div','sectionBody');
@@ -2795,7 +2797,7 @@ async function showTree() {
   $('treeSaveLabel').textContent=treeUnsaved()?'Unsaved layout changes':'Layout ready';
   $('treeSaveLabel').dataset.kind=treeUnsaved()?'busy':'';
   setActiveSidebarNavigation('');setWorkspaceView('tree');
-  renderTreeLegend();renderTree();
+  if(typeof qaApplyTree==='function')qaApplyTree();renderTreeLegend();renderTree();
 }
 async function resetTreeLayout() {
   if(!state.novel || !confirm('Reset all manually arranged tree positions for this novel? Character profiles and connections will remain unchanged.'))return;
@@ -2971,14 +2973,7 @@ function renderCharacterTimelineEvents(host,character) {
   const all=el('button','textButton','View novel timeline →');all.type='button';all.onclick=()=>void showTimeline();block.append(all);
   host.append(block);
 }
-function tlDockPosition(){
-  const dialog=$('timelineEventDialog'),preview=$('tlEventPreview');
-  const dock=dialog.dataset.origin==='timeline'&&tlView.mode==='standard'&&cbExpanded()&&preview&&!preview.classList.contains('hidden')&&typeof preview.getBoundingClientRect==='function';
-  if(dock){const r=preview.getBoundingClientRect(),topbar=document.querySelector('.topbar'),top=Math.max((topbar?.getBoundingClientRect().bottom||0)+12,Math.min(r.top,Math.max(12,window.innerHeight-620)));const width=Math.min(720,r.width);
-    if(width>=320){dialog.classList.add('tlDockedEvent');dialog.style.left=Math.min(r.left,window.innerWidth-width-12)+'px';dialog.style.top=Math.max(12,top)+'px';dialog.style.width=width+'px';dialog.style.maxHeight=Math.max(180,window.innerHeight-top-12)+'px';return;}
-  }
-  dialog.classList.remove('tlDockedEvent');dialog.style.left='';dialog.style.top='';dialog.style.width='';dialog.style.maxHeight='';
-}
+function tlDockPosition(){const dialog=$('timelineEventDialog');dialog.classList.remove('tlDockedEvent');dialog.style.left='';dialog.style.top='';dialog.style.width='';dialog.style.maxHeight='';}
 function openTimelineEventDialog(id=null,prefillCharacterId=null) {
   if(!state.novel)return;
   const event=state.timelineEvents.find(e=>e.id===id)||null;
@@ -3012,7 +3007,7 @@ async function saveTimelineEvent(evt) {
   let timing;try{const precision=tlReadPrecision(original,year);year=precision.year;timing=precision.timing;}catch(e){toast(e.message,true);return;}
   const before=structuredClone(state.timelineEvents);
   const selected=[...$('eventCharacterChoices').querySelectorAll('input:checked')].map(x=>x.value);
-  const changed={...original,id:original?.id||randomId(),title,year,dateText:cleanName($('eventDateInput').value),notes:$('eventNotesInput').value,characterIds:selected,order:original?.order??(Math.max(-1,...state.timelineEvents.filter(e=>eventYearKey(e)===(year===null?'undated':String(year))).map(e=>e.order||0))+1),createdAt:original?.createdAt||dateNow()};
+  const changed={...original,id:original?.id||randomId(),title,year,dateText:cleanName($('eventDateInput').value),notes:$('eventNotesInput').value,characterIds:selected,order:original?.order??(Math.max(-1,...state.timelineEvents.filter(e=>eventYearKey(e)===(year===null?'undated':String(year))).map(e=>e.order||0))+1),createdAt:original?.createdAt||dateNow(),updatedAt:dateNow()};
   if(timing!==undefined)changed.timing=timing;
   const next=original?state.timelineEvents.map(e=>e.id===original.id?changed:e):[...state.timelineEvents,changed];
   tlSaving=true;const submit=$('timelineEventForm').querySelector('[type=submit]');submit.disabled=true;$('cancelEventBtn').disabled=true;
@@ -3181,17 +3176,22 @@ function tlRenderCalendar(events){
   host.append(grid,actions,el('p','helper','Browse freely. Select a date or View month to filter events. Month-only events remain in Unspecified day.'));
 }
 function tlRenderPreview(events){
-  const host=$('tlEventPreview');host.replaceChildren();host.classList.toggle('hidden',tlView.mode!=='standard');if(tlView.mode!=='standard')return;
-  const event=events.find(e=>e.id===tlView.previewId)||events[0];
-  tlView.previewId=event?.id||null;
+  const host=$('tlEventPreview');if(typeof URL.revokeObjectURL==='function')for(const img of host.querySelectorAll('img')){URL.revokeObjectURL(img.src);state.galleryUrls=state.galleryUrls.filter(x=>x!==img.src);}host.replaceChildren();const shown=tlView.mode==='standard'&&(typeof qaPrefs==='undefined'||qaPrefs.eventDetails);host.classList.toggle('hidden',!shown);if(!shown)return;
+  const event=events.find(e=>e.id===tlView.previewId)||events[0];tlView.previewId=event?.id||null;
   if(!event){host.append(el('p','helper','Select an event to see its details.'));return;}
-  host.append(el('h2','',event.title));
-  const timing=[event.dateText,tlEventLabel(event),!tlEventLabel(event)&&event.year!==null&&event.year!==undefined?String(event.year):''].filter(Boolean).join(' · ');
-  if(timing)host.append(el('p','tlPreviewMeta',timing));
-  const names=event.characterIds.map(id=>state.characters.find(c=>c.id===id)?.name).filter(Boolean);
-  host.append(el('p','tlPreviewMeta',names.length?names.join(' · '):'No characters assigned'));
-  if(event.notes)host.append(el('p','tlPreviewNotes',event.notes));else host.append(el('p','helper','No notes for this event.'));
-  const edit=tlButton('Edit event',()=>openTimelineEventDialog(event.id));edit.id='tlPreviewEdit';host.append(edit);
+  host.style.setProperty('--event-accent',tlColor(event));
+  const header=el('div','tlDetailHeading'),edit=tlButton('Edit',()=>openTimelineEventDialog(event.id));edit.id='tlPreviewEdit';header.append(el('h2','',event.title),edit);host.append(header);
+  const timing=tlTiming(event),date=[tlDayLabel(timing),event.dateText,!tlDayLabel(timing)&&event.year!=null?String(event.year):''].filter(Boolean).join(' · ');
+  const info=el('div','tlDetailInfo');const tile=(label,value)=>{const a=el('div','tlDetailDatum');a.append(el('span','muted',label),el('strong','',value));return a;};
+  const start=tlMin(timing.start),end=tlMin(timing.end),duration=start!==null&&end!==null?(timing.nextDay?1440+end-start:end-start):null;
+  info.append(tile('Date',date||'Unspecified'),tile('Time',start===null?'Unspecified':tlTimeText(start)+(end===null?'':' – '+tlTimeText(end)+(timing.nextDay?' (+1 day)':''))));
+  if(duration!==null&&duration>0)info.append(tile('Duration',Math.floor(duration/60)+'h '+duration%60+'m'));host.append(info);
+  const chars=el('section','tlDetailSection'),list=el('div','tlDetailCharacters');chars.append(el('h3','','Characters involved'));
+  for(const id of event.characterIds||[]){const c=state.characters.find(c=>c.id===id);if(!c)continue;const btn=el('button','tlDetailCharacter'),portrait=el('span','tlDetailPortrait','♟');btn.type='button';btn.append(portrait,el('span','',c.name));btn.onclick=()=>void chooseCharacter(c.id);list.append(btn);
+    if(c.portraitFile&&state.portraitsDir&&typeof URL.createObjectURL==='function'){const dir=state.portraitsDir;void (async()=>{try{const f=await(await dir.getFileHandle(c.portraitFile)).getFile();if(!portrait.isConnected||dir!==state.portraitsDir)return;const url=URL.createObjectURL(f),img=el('img');img.alt='';img.src=url;state.galleryUrls.push(url);portrait.replaceChildren(img);}catch{}})();}
+  }
+  if(!list.children.length)list.append(el('p','muted','No characters assigned'));chars.append(list);host.append(chars);
+  const notes=el('section','tlDetailSection');notes.append(el('h3','','Event notes'),el('p',event.notes?'tlPreviewNotes':'muted',event.notes||'No notes for this event.'));host.append(notes);
 }
 /* Reorder only the visible same-year group. Unseen events keep their relative positions. */
 async function tlReorderVisible(sourceId,targetId,ids){
@@ -3245,8 +3245,8 @@ function renderTimeline(){
       if(event.notes)content.append(el('span','timelineExcerpt',event.notes.slice(0,160)));
       const names=event.characterIds.map(id=>state.characters.find(c=>c.id===id)?.name).filter(Boolean);
       content.append(el('span','timelineTags',names.length?names.join(' · '):'No characters assigned'));
-      if(cbExpanded())content.setAttribute('aria-pressed',String(tlView.previewId===event.id));
-      content.onclick=()=>{if(!cbExpanded()){openTimelineEventDialog(event.id);return;}tlView.previewId=event.id;tlRenderPreview(scoped);for(const b of document.querySelectorAll('#timelineEntries .timelineEventOpen'))b.setAttribute('aria-pressed',String(b===content));};
+      if(cbExpanded()&&(typeof qaPrefs==='undefined'||qaPrefs.eventDetails))content.setAttribute('aria-pressed',String(tlView.previewId===event.id));
+      content.onclick=()=>{if(!cbExpanded()||(typeof qaPrefs!=='undefined'&&!qaPrefs.eventDetails)){openTimelineEventDialog(event.id);return;}tlView.previewId=event.id;tlRenderPreview(scoped);for(const b of document.querySelectorAll('#timelineEntries .timelineEventOpen'))b.setAttribute('aria-pressed',String(b===content));};
       content.ondblclick=()=>{if(cbExpanded())openTimelineEventDialog(event.id);};
       const controls=el('div','timelineRowActions');
       for(const [symbol,d] of [['↑',-1],['↓',1]]){
@@ -3550,7 +3550,7 @@ function renderManuscriptParagraphs(paragraphs,restore=true){
     toc.append(b);
   }
   const saved=restore?storedReadingPosition():null;
-  manuscriptState.textSize=Number.isFinite(saved?.fontSize)?Math.max(12,Math.min(25,saved.fontSize)):16;
+  manuscriptState.textSize=Number.isFinite(saved?.fontSize)?Math.max(12,Math.min(25,saved.fontSize)):(typeof qaPrefs==='object'?qaPrefs.readerFont:16);
   host.style.fontSize=manuscriptState.textSize+'px';
   const selected=Math.max(0,Math.min(chapters.length-1,saved?.chapter||0));
   manuscriptState.chapterIndex=selected;updateReaderChapterIndicator();
@@ -4306,7 +4306,7 @@ function cbSavePrefs(patch){cbPrefs=cbNormalizePrefs({...cbPrefs,...patch});try{
 function cbExpanded(layout=cbPrefs.layout,width=typeof window.innerWidth==='number'?window.innerWidth:0){
   return layout==='expanded'?width>=1800:layout==='auto'?width>=2200:false;
 }
-function cbApplyLayout(){const expanded=cbExpanded();document.body.dataset.cbExpanded=String(expanded);if($('timelineEventDialog')?.open)tlDockPosition();for(const b of document.querySelectorAll('#timelineEntries .timelineEventOpen')){if(expanded)b.setAttribute('aria-pressed',String(b.closest('.timelineCard')?.dataset.eventId===tlView.previewId));else b.removeAttribute('aria-pressed');}}
+function cbApplyLayout(){const expanded=cbExpanded();if(typeof qaApplyVisual==='function')qaApplyVisual();document.body.dataset.cbExpanded=String(expanded);if($('timelineEventDialog')?.open)tlDockPosition();for(const b of document.querySelectorAll('#timelineEntries .timelineEventOpen')){if(expanded&&(typeof qaPrefs==='undefined'||qaPrefs.eventDetails))b.setAttribute('aria-pressed',String(b.closest('.timelineCard')?.dataset.eventId===tlView.previewId));else b.removeAttribute('aria-pressed');}}
 function cbSettingsShelf(){
   if(!state.writer)return cbPrefs.shelf;
   return bookshelfMode();
@@ -4329,8 +4329,8 @@ function cbStartupChoice(manifest,prefs,route){if(!cbWriterKey(manifest))return 
  return match?{writerId:route.writerId,restore:true}:p.lastId?{writerId:p.lastId,restore:false}:null;
 }
 let cbSettingsSection='home';
-const CB_SETTINGS_TITLES={home:'Settings',general:'General',writers:'Writer Profiles',appearance:'Appearance',workspace:'Workspace Preferences',transfer:'Import & Export',storage:'Data & Storage',about:'About'};
-function cbSettingsNavigate(section='home'){if(!Object.hasOwn(CB_SETTINGS_TITLES,section))section='home';cbAboutClicks=0;cbSettingsSection=section;$('cbSettingsTitle').textContent=CB_SETTINGS_TITLES[section];$('cbSettingsHome').classList.toggle('hidden',section!=='home');$('cbSettingsBack').classList.toggle('hidden',section==='home');for(const panel of $('cbSettingsDialog').querySelectorAll('[data-cb-section]'))panel.classList.toggle('hidden',panel.dataset.cbSection!==section);cbRenderSettings();}
+const CB_SETTINGS_TITLES={home:'Settings',general:'General',writers:'Writer Profiles',appearance:'Appearance',workspace:'Workspace Preferences',transfer:'Import & Export',storage:'Data & Storage',about:'About',quick:'Quick Access',timeline:'Timeline',profile:'Character Builder',tree:'Character Tree',manuscript:'Manuscript',desk:'Writing Desk'};
+function cbSettingsNavigate(section='home'){if(!Object.hasOwn(CB_SETTINGS_TITLES,section))section='home';cbAboutClicks=0;cbSettingsSection=section;$('cbSettingsTitle').textContent=CB_SETTINGS_TITLES[section];$('cbSettingsHome').classList.toggle('hidden',section!=='home');$('cbSettingsBack').classList.toggle('hidden',section==='home');$('cbSettingsBack').textContent=['timeline','profile','tree','manuscript','desk'].includes(section)?'← Back to Workspace Preferences':'← Back to Settings';$('cbSettingsReset').classList.toggle('hidden',!['general','writers','appearance','quick','timeline','profile','tree','manuscript','desk'].includes(section));for(const panel of $('cbSettingsDialog').querySelectorAll('[data-cb-section]'))panel.classList.toggle('hidden',panel.dataset.cbSection!==section);cbRenderSettings();}
 function cbOpenSettingsChild(id,before){const child=$(id);if(!child||child.open)return;before?.();const back=el('button','quiet cbSettingsReturn','← Back to Settings');back.type='button';back.onclick=()=>child.close();child.prepend(back);child.addEventListener('close',()=>{back.remove();if($('cbSettingsDialog').open)cbRenderSettings();},{once:true});child.showModal();}
 function cbSettingsNeeds(message){$('cbSettingsStatus').textContent=message;}
 function cbRenderSettings(){
@@ -4338,6 +4338,7 @@ function cbRenderSettings(){
   $('cbLayoutPref').value=cbPrefs.layout;$('cbCalendarPref').checked=cbPrefs.calendar;
   $('cbIntervalPref').value=String(cbPrefs.interval);$('cbShelfPref').value=cbSettingsShelf();
   $('cbAboutVersion').textContent='v'+APP_VERSION;
+  if(typeof qaRenderSettings==='function')qaRenderSettings();
   $('cbSettingsStatus').textContent=cbPrefStorageOk?'Changes apply immediately.':'Browser storage is unavailable; preferences apply to this session only.';
 }
 function cbApplySettings(patch){
@@ -4388,20 +4389,20 @@ function cbSignatureJPEG(){
 function cbInstallSettings(){
   cbApplyLayout();window.addEventListener('resize',()=>{cbApplyLayout();if($('cbSignatureDialog').open)cbSignatureRedraw();});
   $('settingsBtn').onclick=()=>{cbSettingsNavigate('home');$('cbSettingsDialog').showModal();};
-  $('cbSettingsBack').onclick=()=>cbSettingsNavigate('home');for(const b of $('cbSettingsHome').querySelectorAll('button'))b.onclick=()=>cbSettingsNavigate(b.dataset.cbSettings);
+  $('cbSettingsBack').onclick=()=>cbSettingsNavigate(['timeline','profile','tree','manuscript','desk'].includes(cbSettingsSection)?'workspace':'home');for(const b of $('cbSettingsDialog').querySelectorAll('[data-cb-settings]'))b.onclick=()=>cbSettingsNavigate(b.dataset.cbSettings);
   $('cbWriterMode').onchange=()=>{cbSaveWriterPreferences({mode:$('cbWriterMode').value});cbRenderSettings();};$('cbDefaultWriter').onchange=()=>{cbSaveWriterPreferences({defaultId:$('cbDefaultWriter').value});cbRenderSettings();};
   $('cbSwitchWriter').onclick=()=>{$('cbSettingsDialog').close();$('topSwitchWriterBtn').click();};
   $('cbImportNovel').onclick=()=>{if(!state.writer){cbSettingsNeeds('Open the destination writer first.');return;}$('cbSettingsDialog').close();$('importNovelZipBtn').click();};
   $('cbExportNovel').onclick=()=>{if(!state.novel||pageType()==='bookshelf'||pageType()==='series'||pageType()==='search'){cbSettingsNeeds('Open the novel you want to export first.');return;}cbOpenSettingsChild('ntExportDialog');};
   $('cbBackupLink').onclick=()=>{if(!state.root){cbSettingsNeeds('Connect a library first.');return;}cbOpenSettingsChild('backupDialog');};
   $('cbChangeFolder').onclick=()=>{$('cbSettingsDialog').close();$('changeFolderBtn').click();};
-  $('cbSettingsClose').onclick=$('cbSettingsDone').onclick=()=>$('cbSettingsDialog').close();
+  $('cbSettingsClose').onclick=()=>$('cbSettingsDialog').close();
   $('cbSettingsDialog').addEventListener('close',()=>{cbAboutClicks=0;});
   $('cbLayoutPref').onchange=()=>cbApplySettings({layout:$('cbLayoutPref').value});
   $('cbCalendarPref').onchange=()=>cbApplySettings({calendar:$('cbCalendarPref').checked});
   $('cbIntervalPref').onchange=()=>cbApplySettings({interval:Number($('cbIntervalPref').value)});
   $('cbShelfPref').onchange=()=>{cbSetShelfPreference($('cbShelfPref').value);cbRenderSettings();};
-  $('cbSettingsReset').onclick=()=>{cbSaveWriterPreferences({mode:'last',defaultId:''});cbSetShelfPreference(CB_DEFAULT_PREFS.shelf);cbApplySettings(CB_DEFAULT_PREFS);};
+  $('cbSettingsReset').onclick=()=>{if(cbSettingsSection==='writers')cbSaveWriterPreferences({mode:'last',defaultId:''});else if(cbSettingsSection==='appearance')cbSetShelfPreference(CB_DEFAULT_PREFS.shelf);else if(cbSettingsSection==='general')cbApplySettings({layout:'auto'});else if(cbSettingsSection==='timeline')cbApplySettings({calendar:true,interval:60});if(typeof qaResetGroup==='function')qaResetGroup(cbSettingsSection);cbRenderSettings();};
   $('cbStorageLink').onclick=()=>{if(!state.root){$('cbSettingsStatus').textContent='Connect a library to view storage and recovery settings.';return;}cbOpenSettingsChild('storageStatusDialog',()=>{renderStorageStatus();renderReminderSettings();});};
   $('cbAboutHistory').onclick=()=>cbOpenSettingsChild('releaseHistoryDialog');
   $('cbAboutTutorial').onclick=()=>cbOpenSettingsChild('tutorialDialog');
@@ -4422,12 +4423,12 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.6.2','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.6.3','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }
 function init() {
-  cbInstallSettings();
+  cbInstallSettings();if(typeof qaInstall==='function')qaInstall();
   $('treeRelationshipToggle').onclick=()=>{const closed=$('treeAdaptiveArea').classList.toggle('treeConnectionsClosed');$('treeRelationshipToggle').textContent=closed?'Show connections':'Hide connections';$('treeRelationshipToggle').setAttribute('aria-expanded',String(!closed));};
   if(typeof installSeriesDetails==='function')installSeriesDetails();
   if(typeof ntInstall==='function')ntInstall();

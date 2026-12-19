@@ -1,5 +1,18 @@
 # Release History — Character Bookshelf
 
+## v4.6.3 — Quick Access & Workspace Refinements (QA candidate)
+
+**December 19, 2026 | Base: complete v4.6.2.**
+
+- **Options first:** Settings has independent Back navigation, header spacing, granular Workspace Preferences and scoped Restore defaults. Adjust Quick Access item types, visible counts, dates and library/novel scope; default character sort and section expansion; calendar/hourly interval and event details; tree minimap/legend; manuscript reader font and reference/mentions panels; Writing Desk font and initial focus. Switch writer, backups, storage/recovery and Change folder now live in Settings, leaving essential header controls.
+- **Quick Access:** Recent and Pinned items are independently selectable. Pin characters, books, series, novel/series notes, maps, manuscripts, timeline events, Writing Desk, and export shortcuts via Manage pins or recent cards. Reorder/remove pins; unavailable references remain removable. Export shortcuts open existing options or require confirmation before direct exports. Pins are reference IDs scoped by library identity and writer; preferences live in this browser. Recent activity uses saved timestamps; legacy entries without dates can still be pinned. The active/last-opened novel scope is remembered locally. No story content or signature ink is saved in preferences.
+- **Smart workspace:** original cover and spine dimensions are fixed against flex shrink, still using the narrow bookshelf; character cards retain their original proportions. Character Builder returns to stacked sections; short fields can sit together and long text has space. Expanded Timeline displays selected event date/time/duration, characters and notes read-only on the right. Edit opens the existing centered modal; panel can be disabled. Floating Add Event remains. 
+- **World Maps:** a dark loading surface holds the iframe until its ready signal (or fallback timeout). The visible Duplicate map action copies the current map within its owner, including independent annotation and sticker objects and a separate verified base-image file if present. Existing cross-book/series copy stays available. No previous revision history is copied.
+- **Manuscript:** Chapter Manager & Highlighter now precedes Manuscript Notes.
+- **About:** application information and resource links, no promotional tagline. Existing seven-tap signature and Save JPEG are retained.
+
+**QA:** 124 automated Node checks passed, zero failures. Production syntax, HTML IDs, local assets and release overlay verified. Actual browser suite could not launch because Chromium's executable is missing; visual sizing, interaction, and the flash fix require Chief QA acceptance. Preserve full pre-update library backup and v4.6.2 application. No multi-window or combined Manuscript/Writing Desk changes.
+
 ## v4.6.2 — Workspace Refinements & Series (QA candidate)
 
 **December 19, 2026 | Base: complete v4.6.1, confirmed deployed by Aaron.**

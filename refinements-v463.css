@@ -1,0 +1,65 @@
+/* v4.6.3 — arrangement, not stretched objects. */
+.topactions [data-settings-only]{display:none!important}
+.cbSettingsDialog .cbSettingsHeader{margin-bottom:20px}
+.cbSettingsDialog .cbSettingsSection{padding-top:15px}
+.cbSettingsDialog .cbAboutApp{font-size:20px;margin-bottom:2px}
+.cbAboutList{margin:0 0 10px;padding-left:22px;display:grid;gap:5px}
+.cbAboutLinks{display:grid;gap:7px;justify-items:start}
+.cbAboutLinks a{color:#a9c8f4;padding:6px 0}
+.cbSettingsMenu.hidden{display:none}
+.cbSettingsSection fieldset{border:1px solid #344b65;border-radius:8px;padding:10px}
+.qaTypeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.qaTypeGrid label{justify-content:flex-start;gap:8px}
+.qaPicker{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.qaPicker input{flex:1;min-width:120px}
+.qaCatalog{max-height:42vh;overflow:auto;display:grid;gap:6px}
+.qaManageRow,.qaCatalogRow{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #344b65;border-radius:7px;min-width:0}
+.qaManageRow>div,.qaCatalogRow>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.qaManageRow button,.qaCatalogRow button{flex-shrink:0}
+.qaPinCard{display:flex;flex-direction:column;gap:4px;max-width:100%}
+.qaPinCard .recentCharacter{width:100%;text-align:left}
+.qaPinTag{color:#9cb4cf;font-size:11px}
+.qaPinCard .qaUnpin{align-self:end;font-size:11px}
+#qaArea .recentGrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+#qaArea .recentHeading{justify-content:space-between;align-items:center}
+#qaRecentBox,#qaPinnedBox{margin-bottom:12px}
+body[data-cb-expanded="true"] #editor{max-width:1380px}
+body[data-cb-expanded="true"] #editor #sections{display:block}
+body[data-cb-expanded="true"] #editor #sections .section{margin-bottom:14px}
+body[data-cb-expanded="true"] #editor .fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+body[data-cb-expanded="true"] #editor #section-basic .fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-cb-expanded="true"] #editor #section-basic .field[data-field="hometown"],body[data-cb-expanded="true"] #editor #section-basic .field[data-field="occupation"]{grid-column:span 2}
+body[data-cb-expanded="true"] #editor #section-basic .field[data-field="aliases"]{grid-column:span 2}
+body[data-cb-expanded="true"] #editor .field:has(textarea){grid-column:1/-1}
+body[data-cb-expanded="true"] #editor #section-basic .fields .field[data-field="aliases"]{grid-column:1/-1}
+body[data-cb-expanded="true"] #editor #section-personality .fields .field{grid-column:span 1}
+@media(max-width:1800px){body[data-cb-expanded="true"] #editor #section-basic .fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Original 155×214 cover and 49×215 spine: width, height and inner aspect ratio cannot be flex-shrunk. */
+#bookshelfView[data-shelf-mode="covers"] .bookTile{flex:0 0 155px;width:155px;min-width:155px;max-width:155px}
+#bookshelfView[data-shelf-mode="covers"] .bookTile>.bookCover{box-sizing:border-box;flex:0 0 214px;width:155px;height:214px;min-height:214px;max-height:214px;aspect-ratio:155/214;display:block;align-self:center}
+#bookshelfView[data-shelf-mode="spines"] .bookTile>.bookCover{box-sizing:border-box;flex:0 0 215px;min-height:215px;max-height:215px;width:49px}
+#bookshelfView .bookShelfRow{flex-wrap:wrap;align-items:flex-end}
+#bookshelfView[data-shelf-mode="covers"] .bookFront{height:100%;padding:24px 9px 13px}
+#bookshelfView[data-shelf-mode="covers"] .bookTitle{font-size:15px}
+#bookshelfView[data-shelf-mode="covers"] .bookFront:has(.uploadedBookImage){padding:0}
+#bookshelfView[data-shelf-mode="covers"] .uploadedBookImage{object-fit:cover}
+body[data-cb-expanded="true"] #timelineView .tlEventPreview{border-top:3px solid var(--event-accent,#658dbb);padding:20px;background:#141e2c;min-height:300px}
+.tlDetailHeading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.tlDetailHeading h2{max-width:100%;overflow-wrap:anywhere}
+.tlDetailInfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+.tlDetailDatum{display:flex;flex-direction:column;gap:6px;border:1px solid #32455e;border-radius:8px;background:#182436;padding:12px;overflow-wrap:anywhere}
+.tlDetailSection{border-top:1px solid #35475c;padding:14px 0 2px}
+.tlDetailSection h3{font-size:14px;margin:0 0 9px}
+.tlDetailCharacters{display:flex;gap:8px;flex-wrap:wrap}
+.tlDetailCharacter{display:flex;align-items:center;gap:8px;background:#1d2b3d;border:1px solid #3b526e;border-radius:7px;color:#dae7f5;padding:6px 10px}
+.tlDetailPortrait{display:grid;place-items:center;width:36px;height:44px;background:#294158;border-radius:4px;color:#91a6bd;overflow:hidden}
+.tlDetailPortrait img{width:100%;height:100%;object-fit:cover}
+body[data-cb-expanded="true"][data-qa-event-details="false"] #timelineView:not(.tlVisualActive) .tlMainArea{grid-template-columns:minmax(0,1fr)}
+body[data-cb-expanded="true"][data-qa-event-details="false"] #timelineView:not(.tlVisualActive) .tlMainArea.tlHasCalendar{grid-template-columns:minmax(290px,390px) minmax(0,1fr)}
+body[data-qa-mentions="false"] #manuscriptMentionsPanel{display:none!important}
+body[data-qa-mentions="false"] .manuscriptReaderShell{grid-template-columns:minmax(0,1fr)!important}
+body[data-qa-reference="false"] .msReferenceTools{display:none!important}
+body[data-qa-reference="false"] .msAdaptiveReader{grid-template-columns:minmax(0,1fr)!important}
+.mapsLoading{position:absolute;inset:0;display:grid;place-items:center;background:#0b1018;color:#b6c7dc;z-index:1}
+.mapsLoading[hidden]{display:none!important}
+#worldMapsHostFrame[data-loading="true"]{visibility:hidden}
+@media(max-width:750px){#bookshelfView[data-shelf-mode="covers"] .bookShelfRow{flex-wrap:nowrap;overflow-x:auto}.qaTypeGrid{grid-template-columns:1fr}}

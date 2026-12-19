@@ -50,14 +50,14 @@ function installSeriesDetails(){
   $('seriesNoteForm').onsubmit=e=>{e.preventDefault();void seriesSaveDialog(e.currentTarget,$('seriesNoteDialog'),seriesNoteEdit,s=>seriesUpdateNote(s,seriesNoteEdit.noteId,$('seriesNoteName').value,$('seriesNoteText').value));};
   for(const id of ['seriesRoleDialog','seriesNoteDialog'])$(id).addEventListener('cancel',e=>{if(seriesWriteBusy)e.preventDefault();});
 }
-function renderSeriesNotes(s){const section=el('section','seriesTools'),header=el('div','seriesHeader');header.append(el('h2','','Series Notes'),tlButton('+ Add note',()=>openSeriesNote(s.id)));section.append(header);const list=el('div','seriesNoteList');for(const n of s.notes||[]){const card=el('article','seriesNoteCard'),bar=el('div','seriesHeaderActions');bar.append(tlButton('Edit',()=>openSeriesNote(s.id,n.id)),tlButton('Delete',()=>void seriesDeleteNote(s.id,n.id)));card.append(el('h3','',n.title),el('p','',n.text),bar);list.append(card);}if(!list.children.length)list.append(el('p','muted','No series notes yet. Notes here belong to the series, not an individual book.'));section.append(list);return section;}
+function renderSeriesNotes(s){const section=el('section','seriesTools'),header=el('div','seriesHeader');header.append(el('h2','','Series Notes'),tlButton('+ Add note',()=>openSeriesNote(s.id)));section.append(header);const list=el('div','seriesNoteList');for(const n of s.notes||[]){const card=el('article','seriesNoteCard'),bar=el('div','seriesHeaderActions');bar.append(tlButton('Edit',()=>openSeriesNote(s.id,n.id)),tlButton('Delete',()=>void seriesDeleteNote(s.id,n.id)));card.dataset.seriesNoteId=n.id;card.append(el('h3','',n.title),el('p','',n.text),bar);list.append(card);}if(!list.children.length)list.append(el('p','muted','No series notes yet. Notes here belong to the series, not an individual book.'));section.append(list);return section;}
 let seriesWriteBusy=false;
 async function persistSeries(next){
   if(seriesWriteBusy)throw Error('A series change is still being saved. Try again when it finishes.');
   seriesWriteBusy=true;
   try{
   if(!state.writerDir)throw Error('Select a writer first.');
-  const dir=state.writerDir,clean=next.map(s=>seriesClean(s));
+  const dir=state.writerDir,clean=next.map(s=>{const value=seriesClean(s),old=state.series.find(x=>x.id===s.id);if(!old||JSON.stringify(value)!==JSON.stringify(old))return {...value,...(!old&&!value.createdAt?{createdAt:dateNow()}:{}),updatedAt:dateNow()};return value;});
   await putJSON(dir,SERIES_FILENAME,{type:'character-bookshelf-series',version:1,series:clean});
   state.series=clean;
   if(!state.series.some(s=>s.id===state.activeSeries))state.activeSeries=state.series[0]?.id||null;

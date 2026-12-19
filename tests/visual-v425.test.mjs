@@ -29,8 +29,16 @@ test('stamp popover only shows for selected stamps and is not inside scrollable 
  assert.match(css,/\.stamp-context\{position:absolute/);
 });
 test('versions match and legacy index schema remains unchanged',()=>{
- assert.match(source('app.js'),/APP_VERSION = '4\.6\.2'/);
- assert.match(source('world-maps.html'),/world-maps\.js\?v=4\.5\.6/);
+ assert.match(source('app.js'),/APP_VERSION = '4\.6\.3'/);
+ assert.match(source('world-maps.html'),/world-maps\.js\?v=4\.6\.3/);
  assert.match(source('world-maps-core.mjs'),/export const SCHEMA = 1/);
- assert.match(source('index.html'),/app\.js\?v=4\.6\.2/);
+ assert.match(source('index.html'),/app\.js\?v=4\.6\.3/);
+});
+
+test('Settings are spaced, topbar actions consolidated, manuscript reference tools swapped and shelf dimensions fixed',()=>{
+ const html=source('index.html'),css=source('refinements-v463.css');
+ assert.match(html,/data-settings-only/);assert.doesNotMatch(html,/id="cbSettingsDone"/);
+ assert.ok(html.indexOf('Chapter Manager &amp; Highlighter')<html.indexOf('Manuscript notes'));
+ assert.match(css,/\.cbSettingsHeader\{margin-bottom:20px\}/);assert.match(css,/width:155px;height:214px;min-height:214px;max-height:214px/);assert.match(css,/#editor #sections\{display:block\}/);
+ assert.match(source('world-maps.html'),/background:#0b1018/);assert.match(source('world-maps.html'),/id="duplicate-map"/);assert.match(source('maps-host-v420.js'),/ready:serial=>reveal\(serial\)/);assert.match(css,/\[data-loading="true"\]\{visibility:hidden\}/);
 });

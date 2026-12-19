@@ -5,7 +5,9 @@
  const page=document.getElementById('worldMapsHostPage');
  const frame=document.getElementById('worldMapsHostFrame');
  const novelBtn=document.getElementById('novelWorldMapsBtn');
- let context=null;
+ let context=null,openSerial=0,loadingTimer=null;
+ const loader=document.getElementById('worldMapsLoading');
+ function reveal(serial){if(serial!==openSerial||page.hidden)return;clearTimeout(loadingTimer);frame.dataset.loading='false';if(loader)loader.hidden=true;}
  const getContext=()=>{
    if(!state.writerDir||!state.writer)throw Error('Open a writer profile first.');
    return {writerDir:state.writerDir,writerId:state.writer.id,writerName:state.writer.name,
@@ -15,6 +17,7 @@
  };
  window.CBWorldMapsBridge={
    getContext,
+   ready:serial=>reveal(serial),
    close:()=>attemptClose(),
    async registerPendingMap(map){
      // Unsaved map annotations are part of the emergency writer snapshot.
@@ -40,19 +43,19 @@
      updateRecoveryMeter();renderStorageStatus();
    }
  };
- const open=async(scope,id)=>{
+ const open=async(scope,id,options={})=>{
    if(!state.writerDir){toast('Select a writer first.',true);return;}
    if(scope==='novel'&&!state.novels.some(n=>n.id===id)){toast('Open a novel to edit its maps.',true);return;}
    if(scope==='series'&&!state.series.some(s=>s.id===id)){toast('Select a series to edit its maps.',true);return;}
    if(!(await flush())){toast('Save your existing changes before opening World Maps.',true);return;}
-   context={scope,id};page.hidden=false;document.body.classList.add('cb-maps-page-open');
-   frame.src='world-maps.html?v=4.5.6&session='+Date.now();
+   const serial=++openSerial;context={scope,id,serial,mapId:typeof options.mapId==='string'?options.mapId:null,exportMap:options.exportMap===true,backup:options.backup===true};frame.dataset.loading='true';if(loader)loader.hidden=false;page.hidden=false;document.body.classList.add('cb-maps-page-open');
+   frame.src='world-maps.html?v=4.6.3&session='+Date.now();clearTimeout(loadingTimer);loadingTimer=setTimeout(()=>reveal(serial),8000);
  };
  const attemptClose=()=>{
    // iframe guard is synchronous: a failed write or unsaved edit blocks closing.
    const mayClose=frame.contentWindow?.CBWorldMapsSession?.canClose;
    if(mayClose&&mayClose()===false){toast('World Map changes are not safely saved. Use Emergency Recovery in the map editor.',true);return false;}
-   page.hidden=true;document.body.classList.remove('cb-maps-page-open');frame.src='about:blank';return true;
+   ++openSerial;clearTimeout(loadingTimer);frame.dataset.loading='true';page.hidden=true;document.body.classList.remove('cb-maps-page-open');frame.src='about:blank';return true;
  };
  // The editor provides its own Back button. Escape is intentionally not an exit: it may close menus or editor dialogs.
  window.CBWorldMapsPageClose=attemptClose;
