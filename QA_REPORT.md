@@ -1,23 +1,22 @@
-# Character Bookshelf v4.6.4 - QA Candidate
-December 19, 2026. Base: complete v4.6.3.
+# Character Bookshelf v4.6.5 - QA Candidate
+December 19, 2026. Base: complete v4.6.4.
 
 ## Results
-- 135 automated checks passed, 0 failures, 0 skips (124 inherited, 11 added). See tests/QA_NODE_RESULTS.txt.
-- Production JavaScript syntax, HTML IDs, local assets and release overlay checked.
-- Browser acceptance attempted: Chromium's executable is missing, zero browser checks completed. See tests/QA_BROWSER_RESULTS.txt and tests/browser-v464-navigation.py.
-- Actual browser rendering, drag/drop, file picker/download interactions, embedded map toolbar and physical USB devices are NOT certified.
+- 147 automated checks passed, 0 failures, 0 skips (135 inherited, 12 added). See tests/QA_NODE_RESULTS.txt.
+- Production JavaScript syntax, HTML unique IDs and local assets, full ZIP and update overlay verified.
+- Chromium browser acceptance attempted: executable missing, zero completed checks. See tests/QA_BROWSER_RESULTS.txt and tests/browser-v465-pins.py. Actual browser rendering, native drag-drop and interaction remain unverified.
 
 ## Added automated checks
-Workspace reference validation and existing reader/desk pin compatibility; complete empty-novel workspace catalog; drag ordering via shared IDs with stale-writer guard; global and per-novel landing preferences including last workspace and isolation; direct pins bypass landing preferences; failed flush/changed writer blocks navigation; map owner scoping and failed map close blocks pin navigation; enabled existing action dispatch and responsive action count; compact pin button structure; toolbar/CSS/Settings markup; embedded map loading/dirty guard and selected-map refresh.
+Bulk novel pinning includes seven unique direct workspaces, preserves legacy reader/desk refs, converts them between grouped/independent form, and handles total capacity atomically. Custom groups support mixed novels, renaming, reordering, moving members, ungrouping, removing group pins, reload, stale writer rejection and invalid membership normalization. Flat order remains compatible with legacy references. Compact date and group shelf visibility, manager DOM structure, shared toolbar member order and group expansion also checked.
 
 ## Chief QA acceptance
-1. Make a full independent library backup. Apply update-only to v4.6.3, refresh, check footer v4.6.4.
-2. Check compact pins, 13 px toggle icons, one Manage pins control and original proportions. Drag several pins in both directions, wrap rows, verify exact dropdown order after reload. Test disabled/missing pins and move-up/down alternative. Confirm pin changes do not change content Undo.
-3. Pin Timeline for one novel, Writing Desk for another and a character. Open each from another workspace. Check optional toolbar pins toggle, no dropdown on bookshelf, legacy pins and writer isolation. Export pins must require deliberate export.
-4. Set global landing, per-novel override and Last opened workspace. Test manually opening book, including empty reader/desk/maps. Check direct pins bypass preference; refresh retains existing workspace. Verify failed saves block switches.
-5. Inspect at 16:9, ultrawide and narrow widths. Check contextual toolbar action labels, disabled states, More and Workspace menu. Open each original dialog/file picker; check series note Edit/Delete, canvas filters, Timeline graph fullscreen export and Add Event. No content controls should disappear.
-6. Open World Maps, test Back, New, Duplicate, Export, map Undo and Refresh. Verify dirty map/open tool/dialog blocks switching; finish or cancel and retry. Confirm drawing tools remain context-local and original map remains unchanged.
-7. Test existing recovery, backup, manuscript, series and profile workflows on disposable library.
+1. Back up complete writer library. Install update-only over v4.6.4 and refresh; confirm v4.6.5. Existing pins and their order remain.
+2. Compare Recent cards at standard, ultrawide and narrow widths: uniform heights, long names truncated with full hover labels, compact month/day + time, no wrapped dates, small top-right pin toggle.
+3. Manage pins > Pin novel: select a novel, Pin all workspaces. Confirm seven direct shortcuts, no duplicate if previously pinned. Repeat; try another novel. Verify explicit shortcuts bypass landing preferences. Test default 12 and all limit; existing stored limits preserved.
+4. Pin as group: collect same seven shortcuts; group starts collapsed. Expand on bookshelf and toolbar. Order identical; each opens directly. Rename, reorder entire group, reorder members.
+5. Custom group: select pins across two novels. Move a member to another group or Ungrouped using manager select or drag. Try dropping on group center, edges and another member. Use arrows as fallback. Ungroup preserves members; Unpin group confirms and removes references only.
+6. Refresh and switch writers. Groups persist per writer/library; pin changes do not appear in content Undo. Missing item remains removable. Existing export pins retain manual/confirmed export.
+7. Verify prior contextual toolbar, map navigation safeguards, manuscript and profile workflows with disposable data.
 
 ## Compatibility
-No forced data-schema migration. The original pin storage key is retained. Added workspace references and local landing options are preferences only; prior versions may not display the new workspace pin type. Existing pin limit applies to bookshelf strip; dropdown lists all pins in the same order. Local storage is not included in portable backups, and no new export format is introduced. Core write handlers are reused. Save full backup and keep v4.6.3 before upgrading. No combined Manuscript/Writing Desk or multi-window change.
+Local groups are metadata only; previous version understands the flat original reference list but not grouping. Groups start collapsed after reload; per-surface expansion state is session only. A group counts as one visible shortcut; All allows the 100-reference cap. Show all sets the saved preference to All. No forced story-data migration, live data edits, multi-window or combined Writing Desk changes. Not deployed.

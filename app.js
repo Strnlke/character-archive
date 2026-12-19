@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.6.4';
+const APP_VERSION = '4.6.5';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.6.5','Quick Access Refinements',['Bulk-pin novel workspaces individually or as a group','Custom groups, rename, reorder, move and ungroup','Uniform recent cards and compact date display']],
   ['4.6.4','Navigation & Quick Access',['Compact draggable shortcuts, shared pin dropdown and workspace targets','Default and per-novel workspace landing preferences','Context-aware global toolbar with responsive action overflow']],
   ['4.6.3','Workspace refinements & Quick Access',['Granular local preferences and pinned references','Refined event details, profiles and bookshelf; cleaner settings and toolbar','Independent map duplication and dark loading transitions']],
   ['4.6.2','Workspace refinements & Series',['Preserve object geometry; expanded profile layout and relationship panel','Expanded Settings navigation, default writer profile and transfer shortcuts','Series relationships, notes and combined calendar, hourly and chronology views']],
@@ -4426,7 +4427,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.6.4','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.6.5','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }

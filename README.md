@@ -1,3 +1,23 @@
+# Character Bookshelf v4.6.5 - Quick Access Refinements
+
+**QA candidate | Base: complete v4.6.4.**
+
+Back up the complete writer library and keep v4.6.4 for rollback. Extract the update-only ZIP over the deployed v4.6.4 application, preserving paths, or extract the full release into a clean app directory. Refresh and confirm footer v4.6.5. Never upload personal writer files.
+
+## v4.6.5 - Quick Access Refinements (QA candidate)
+
+**December 19, 2026 | Base: complete v4.6.4.**
+
+- **Recent cards:** uniform card heights, compact single-line month/day and time without seconds, clipped long labels with full-text tooltips, and unchanged small upper-right pin controls. The complete saved timestamp remains available on hover.
+- **Pin novel:** in Manage pins, select a novel and choose **Pin all workspaces** for independent shortcuts to All Characters, Character Tree, Timeline, Manuscript, Writing Desk, Novel Notes, and World Maps. **Pin as group** collects those seven direct shortcuts into one expandable shortcut group. Already-pinned targets are reused rather than duplicated; selecting independent mode moves those novel workspaces out of groups. Other pins are retained.
+- **Custom groups:** create a named group by selecting existing pins from any novel or series. Rename groups; reorder groups and members with the arrow buttons or drag-and-drop; move pins to another group or Ungrouped using the manager selector. Drop a pin in the center of a group header to add it; drop at the edges to position it outside the group; drop on another member to order it inside that group. Ungroup preserves all member shortcuts in order. Unpin group asks before removing its shortcuts; it does not delete content.
+- **Shared ordering:** the bookshelf and optional workspace toolbar menu use the same group and member order. Groups start collapsed and can be expanded independently in each surface during the session. Each independent pin opens its explicit target immediately. A group counts as one visible bookshelf shortcut; expanded groups show all members. The default visible limit is now 12 for new/default preferences; existing explicitly stored limits are respected. Settings > Quick Access permits 3, 6, 12, 24, 48 or All. Show all sets the limit to All. Total pin cap remains 100.
+- **Storage:** no story-data schema migration, no edits to book dimensions or other workspaces, no changes to content Undo, no automatic exports. The original writer/library-scoped flat pin reference array is preserved for backward compatibility; a separate local group metadata record contains only group IDs, names and reference keys. Missing/duplicate memberships are reconciled against the original flat references. Groups are device/browser-local preferences, not portable library backups.
+
+**QA:** 147 automated Node tests passed (135 inherited, 12 new), zero failures or skips. Production syntax, HTML IDs, asset paths and ZIP overlay checked. Browser acceptance attempted; Chromium runtime executable missing, so visual appearance, real drag-and-drop and browser interactions remain unverified. Test first on a disposable library copy. No live deployment.
+
+---
+
 # Character Bookshelf v4.6.4 - Navigation & Quick Access
 
 **QA candidate | Base: complete v4.6.3.**
