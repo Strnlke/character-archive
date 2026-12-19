@@ -24,13 +24,9 @@
 .tlCalendarDay[aria-pressed=true]{outline:1px solid #b7d5fa}
 body[data-cb-expanded="false"] #timelineView:not(.tlVisualActive){max-width:1600px}
 body[data-cb-expanded="true"] #novelView{max-width:none}
-body[data-cb-expanded="true"] #novelView .characterGallery{grid-template-columns:repeat(auto-fill,minmax(185px,240px));justify-content:start}
 body[data-cb-expanded="true"] .workspace.editorMode .mainPanel{max-width:none;width:100%;padding-left:clamp(22px,2vw,54px);padding-right:clamp(22px,2vw,54px)}
 body[data-cb-expanded="true"] #editor{max-width:2000px}
-body[data-cb-expanded="true"] #editor .fields{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 body[data-cb-expanded="true"] #editor .field:has(textarea){grid-column:span 2}
-body[data-cb-expanded="true"] #editor .field textarea{min-height:125px}
-body[data-cb-expanded="true"] #editor .sectionBody>.notes textarea{min-height:140px}
 body[data-cb-expanded="true"] #timelineView:not(.tlVisualActive) .tlMainArea{grid-template-columns:minmax(0,1fr) minmax(300px,.8fr);gap:16px}
 body[data-cb-expanded="true"] #timelineView:not(.tlVisualActive) .tlMainArea.tlHasCalendar{grid-template-columns:minmax(290px,390px) minmax(390px,1.15fr) minmax(300px,.9fr)}
 body[data-cb-expanded="true"] #timelineView:not(.tlVisualActive) .tlMainArea.tlHasCalendar .tlMonthCalendar{grid-column:1;grid-row:1}
@@ -52,8 +48,74 @@ body[data-cb-expanded="true"] #novelNotesView{max-width:1900px;margin-inline:aut
 body[data-cb-expanded="true"] #novelNotesList{grid-template-columns:repeat(auto-fit,minmax(380px,1fr));align-items:start}
 body[data-cb-expanded="true"] #seriesView,body[data-cb-expanded="true"] #librarySearchView{max-width:1800px}
 @media(max-width:1800px){
- body[data-cb-expanded="true"] #editor .fields{grid-template-columns:repeat(3,minmax(0,1fr))}
  body[data-cb-expanded="true"] .msAdaptiveReader{grid-template-columns:minmax(0,1fr)}
  body[data-cb-expanded="true"] .msReferenceTools{grid-template-columns:repeat(2,minmax(0,1fr))}
  body[data-cb-expanded="true"] .tlMainArea.tlHasCalendar{grid-template-columns:minmax(260px,315px) minmax(0,1fr) minmax(260px,.8fr)}
 }
+
+/* v4.6.2: expand arrangements; preserve the objects' familiar geometry. */
+body[data-cb-expanded="true"] #novelView .characterGallery{grid-template-columns:repeat(auto-fill,168px);justify-content:start}
+body[data-cb-expanded="true"] #editor{max-width:1980px}
+body[data-cb-expanded="true"] #editor #sections{display:grid;grid-template-columns:repeat(2,minmax(0,950px));gap:14px;align-items:start}
+body[data-cb-expanded="true"] #editor #sections .section{margin:0;min-width:0}
+body[data-cb-expanded="true"] #editor .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:17px}
+body[data-cb-expanded="true"] #editor .field:has(textarea){grid-column:1/-1}
+
+@media(max-width:1999px){body[data-cb-expanded="true"] #editor #sections{grid-template-columns:minmax(0,950px);justify-content:center}}
+#bookshelfView[data-shelf-mode="covers"] .bookTile{flex:0 0 155px;width:155px;max-width:155px}
+#bookshelfView[data-shelf-mode="covers"] .bookTile>.bookCover{height:214px;width:155px}
+#bookshelfView[data-shelf-mode="spines"] .bookTile{flex:0 0 49px;width:49px;max-width:49px}
+#bookshelfView[data-shelf-mode="spines"] .bookTile>.bookCover{height:215px}
+.treeRelationshipToggle{display:none}
+body[data-cb-expanded="true"] .treeAdaptiveArea{display:grid;grid-template-columns:minmax(0,1fr) minmax(420px,630px);gap:16px;align-items:start}
+body[data-cb-expanded="true"] .treeAdaptiveArea.treeConnectionsClosed{grid-template-columns:minmax(0,1fr) auto}
+body[data-cb-expanded="true"] .treeCanvasColumn,body[data-cb-expanded="true"] .treeRelationshipColumn{min-width:0}
+body[data-cb-expanded="true"] .treeRelationshipToggle{display:block;margin:0 0 10px auto}
+body[data-cb-expanded="true"] #treeView .treeEditPanel{max-width:none;margin:0;max-height:calc(72vh + 70px);overflow:auto}
+body[data-cb-expanded="true"] .treeConnectionsClosed .treeEditPanel{display:none}
+body[data-cb-expanded="true"] #treeView .treeConnectForm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+body[data-cb-expanded="true"] #treeView .treeTargetsField{grid-column:1/-1}
+body[data-cb-expanded="true"] #treeView .treeConnectionList{min-width:0}
+.timelineEventDialog.tlDockedEvent{position:fixed;inset:auto;margin:0;max-width:calc(100vw - 24px);max-height:calc(100dvh - var(--bookshelf-topbar-height) - 24px);overflow:auto}
+.timelineEventDialog.tlDockedEvent::backdrop{background:rgba(0,0,0,.12)}
+.cbSettingsMenu{display:grid;gap:9px}.cbSettingsMenu.hidden{display:none}
+.cbSettingsMenu button{display:flex;justify-content:space-between;align-items:center;padding:14px;text-align:left;background:#1d2c3e;border:1px solid #3d5269;border-radius:8px;color:#e7edf8;font-weight:700}
+.cbSettingsMenu button span{color:#aac0dc;font-size:20px}.cbSettingsSection.hidden{display:none}.cbSettingsHeader h2{margin-top:5px}
+.cbSettingsReturn{display:block;margin:0 0 12px}
+.cbSignatureDialog{width:min(600px,calc(100vw - 28px))}
+.cbSignaturePaper{position:relative;aspect-ratio:5/7;width:min(100%,360px);max-width:100%;margin:16px auto;overflow:hidden;padding:0}
+.cbSignaturePaper h3{position:absolute;left:8%;right:8%;top:13%;margin:0;font-size:clamp(18px,3vw,28px);line-height:1.13;max-height:25%;overflow:hidden;overflow-wrap:anywhere}
+.cbSignaturePaper p{position:absolute;left:7%;right:7%;top:38%;margin:0;line-height:1.2}
+#cbSignatureCanvas{position:absolute;left:7%;bottom:7%;width:86%;height:49%;border-bottom:1px solid #9c8871}
+.seriesBookRole{font-size:11px;color:#c4d7ed;overflow-wrap:anywhere;min-height:16px}
+.seriesCopyGrid{grid-template-columns:minmax(0,1fr);max-width:520px}
+.seriesCopyGrid label select{max-width:100%}.seriesCopyGrid .primary{justify-self:start}
+.seriesTransferSummary{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.seriesTools .seriesLinkBar select{max-width:320px}
+.seriesTools .seriesEvent{max-width:none}
+.seriesFilterBar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}
+.seriesFilterBar label{display:flex;flex-direction:column;gap:5px}.seriesFilterBar select,.seriesFilterBar input{width:190px;max-width:100%}
+.seriesLayoutModes{display:flex;flex-wrap:wrap;gap:6px}.seriesLayoutModes button[aria-pressed=true]{background:#355b83}
+.seriesTimelineGrid{display:grid;grid-template-columns:minmax(250px,340px) minmax(0,1fr);align-items:start;gap:14px}.seriesTimelineContent{min-width:0}
+.seriesTimelineGrid.seriesNoCalendar{grid-template-columns:minmax(0,1fr)}
+.seriesCalendarPanel{border:1px solid #344b65;border-radius:10px;padding:12px;background:#101b29}
+.seriesVisualViewport{overflow:auto;max-height:72vh;border:1px solid #344b65;border-radius:8px}
+.seriesEvent{border-left:4px solid var(--series-book-color,#658dbb)}
+.seriesNoteList{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}.seriesNoteCard{border:1px solid #344b65;border-radius:8px;padding:14px;background:#152334;min-width:0}
+.seriesNoteCard p{white-space:pre-wrap;overflow-wrap:anywhere}.seriesNoteCard h3{margin-top:0}
+#seriesRoleDialog label,#seriesNoteDialog label{display:block;margin:10px 0}#seriesRoleDialog select,#seriesRoleDialog input,#seriesNoteDialog input,#seriesNoteDialog textarea{width:100%}
+@media(max-width:900px){.seriesTimelineGrid{grid-template-columns:minmax(0,1fr)}}
+.seriesTransferSummary{cursor:pointer;font-weight:700;font-size:19px;margin-bottom:12px}
+.seriesCalendarPanel>label,.seriesCalendarPanel .tlControlLabel{display:flex;flex-direction:column;gap:5px;margin-bottom:9px}
+.seriesCalendarPanel input,.seriesCalendarPanel select{max-width:100%;width:100%}
+.seriesCalendarDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;margin:12px 0}
+.seriesCalendarDays>span{font-size:11px;line-height:24px}
+.seriesCalendarDay{border:1px solid transparent;border-radius:5px;background:transparent;color:#e5edf7;min-height:37px;padding:3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.seriesCalendarDay:hover,.seriesCalendarDay[aria-pressed=true]{border-color:#90b2dc;background:#344c69}
+.seriesCalendarDots{display:flex;gap:2px}.seriesCalendarDots i{display:block;width:4px;height:4px;border-radius:100%}
+.seriesLegendBook{border-left:4px solid;padding:4px 8px;background:#233247;border-radius:4px;font-size:12px}
+.seriesFilterBar input[type=checkbox]{width:auto}.seriesFilterBar label:has(input[type=checkbox]){flex-direction:row;align-items:center;padding:9px}
+.seriesNoteCard .seriesHeaderActions{margin-top:12px}
+
+#seriesRoleCustomWrap[hidden]{display:none!important}
+.cbSettingsSection>button{display:block;margin:10px 0}

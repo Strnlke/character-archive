@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1018">
   <title>Character Bookshelf</title>
-  <link rel="stylesheet" href="styles.css?v=4.6.1">
+  <link rel="stylesheet" href="styles.css?v=4.6.2">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=4.5.6">
   <link rel="stylesheet" href="tree-v44.css?v=4.5.6">
-  <link rel="stylesheet" href="timeline-v452.css?v=4.6.1">
+  <link rel="stylesheet" href="timeline-v452.css?v=4.6.2">
   <script src="tree-v44.js?v=4.5.11" defer></script>
   <script src="pdf-v456.js?v=4.5.6" defer></script>
-  <script src="app.js?v=4.6.1" defer></script>
-  <script src="series-v41.js?v=4.6" defer></script>
+  <script src="app.js?v=4.6.2" defer></script>
+  <script src="series-v41.js?v=4.6.2" defer></script>
   <script src="manuscript-v41.js?v=4.5.6" defer></script>
   <script src="features-v412.js?v=4.5.6" defer></script>
   <link rel="stylesheet" href="mobile-v413.css?v=4.2.3">
@@ -26,8 +26,8 @@
   <script src="maps-host-v420.js?v=4.5.6" defer></script>
   <link rel="stylesheet" href="manuscript-v453.css?v=4.5.6">
   <script src="manuscript-v453.js?v=4.5.10" defer></script>
-  <script src="novel-transfer-v458.js?v=4.5.9" defer></script>
-  <link rel="stylesheet" href="adaptive-v461.css?v=4.6.1">
+  <script src="novel-transfer-v458.js?v=4.6.2" defer></script>
+  <link rel="stylesheet" href="adaptive-v461.css?v=4.6.2">
 </head>
 <body>
   <header class="topbar">
@@ -198,12 +198,12 @@
           <div class="treeHeadingActions"><button id="exportTreePngBtn" class="quiet" type="button">↓ PNG</button><button id="exportTreePdfBtn" class="quiet" type="button">↓ PDF</button><button id="treeAutoLayoutBtn" class="quiet" type="button">↻ Automatic layout</button></div>
         </div>
         <div class="treeInstructions"><span class="treeDot"></span><span>Drag a card to move or link it; drop onto the dot between spouses/partners or ex-spouses to link a child to both. Drag empty space to pan.</span><span id="treeSaveLabel" class="treeSaveLabel">Layout ready</span></div>
-        <div id="tree44Workspace" class="tree44Workspace"><div class="tree44Tools"><button id="tree44Minus" type="button">−</button><span id="tree44Zoom" class="tree44Zoom">100%</span><button id="tree44Plus" type="button">+</button><button id="tree44Fit" type="button">Fit all</button><button id="tree44Full" type="button">Full screen</button><select id="tree44Find" aria-label="Find character"><option value="">Find character…</option></select><button id="tree44NewGroup" type="button">+ Group</button><button id="tree44EditGroup" type="button">Manage groups</button><button id="tree44Collapse" type="button">Collapse all</button><button id="tree44Expand" type="button">Expand all</button><button id="tree44MiniToggle" type="button" aria-pressed="true">Minimap</button></div><div id="treeViewport" class="treeViewport" tabindex="0" aria-label="Character relationship workspace">
+        <div id="treeAdaptiveArea" class="treeAdaptiveArea"><div class="treeCanvasColumn"><div id="tree44Workspace" class="tree44Workspace"><div class="tree44Tools"><button id="tree44Minus" type="button">−</button><span id="tree44Zoom" class="tree44Zoom">100%</span><button id="tree44Plus" type="button">+</button><button id="tree44Fit" type="button">Fit all</button><button id="tree44Full" type="button">Full screen</button><select id="tree44Find" aria-label="Find character"><option value="">Find character…</option></select><button id="tree44NewGroup" type="button">+ Group</button><button id="tree44EditGroup" type="button">Manage groups</button><button id="tree44Collapse" type="button">Collapse all</button><button id="tree44Expand" type="button">Expand all</button><button id="tree44MiniToggle" type="button" aria-pressed="true">Minimap</button></div><div id="treeViewport" class="treeViewport" tabindex="0" aria-label="Character relationship workspace">
           <div id="treeStage" class="treeStage"><svg id="treeLines" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><div id="treeNodes"></div><div id="treeGroups"></div></div>
         </div>
         <svg id="tree44Mini" class="tree44Mini" aria-label="Tree overview; click to navigate" role="img"></svg></div>
         <details id="treeLegend" class="treeLegend"><summary>Relationship color legend <span class="legendHint">Show all relationship types</span></summary><div id="treeLegendItems" class="treeLegendItems"></div></details>
-        <div class="treeEditPanel">
+        </div><div class="treeRelationshipColumn"><button id="treeRelationshipToggle" class="quiet treeRelationshipToggle" type="button" aria-expanded="true" aria-controls="treeEditPanel">Hide connections</button><div id="treeEditPanel" class="treeEditPanel">
           <div class="treeEditTitle"><div><h2>Edit connections</h2><p>Connections from the character profiles appear automatically. Set what they mean here, or add and remove connections.</p></div></div>
           <div id="treeConnectionList" class="treeConnectionList"></div>
           <div class="treeConnectForm">
@@ -213,7 +213,7 @@
             <button id="treeConnectBtn" class="primary" type="button">+ Link selected</button>
           </div>
           <p class="treeFootnote">You can link one character to any number of characters. For directional relationships, “parent of” means the first character is the parent of the selected characters. Relationships and notes stay in the characters’ USB JSON files; dragged positions are saved separately in this novel’s <code>character-tree.json</code>.</p>
-        </div>
+        </div></div></div>
       </section>
       <section id="timelineView" class="timelineView hidden" aria-labelledby="timelineViewTitle">
         <div class="profileNav"><button id="timelineShelfBtn" class="textButton" type="button">Bookshelf</button><span class="navSep">/</span><button id="timelineCharsBtn" class="textButton" type="button">All characters</button><span class="navSep">/</span><button id="timelineTreeBtn" class="textButton" type="button">Character tree</button><span class="navSep">/</span><span>Timeline</span></div>
@@ -455,21 +455,34 @@
   <dialog id="revisionHistoryDialog" class="revisionHistoryDialog" aria-labelledby="revisionHistoryHeading"><div class="dialogBody"><h2 id="revisionHistoryHeading">Character Revision History</h2><p class="helper">Saved snapshots from earlier editing sessions. Restoring a revision first backs up your current profile.</p><div id="revisionHistoryList" class="revisionHistoryList"></div><div class="dialogActions"><button id="closeRevisionsBtn" type="button" class="quiet">Close</button></div></div></dialog>
   <footer class="appFooter" id="appFooter">
     <div class="footerBrand"><span class="footerSymbol" aria-hidden="true">✦</span> Character Bookshelf</div>
-    <div class="footerLinks"><button id="footerStorageBtn" type="button" class="footerLink">Storage status</button><button id="releaseNotesBtn" type="button" class="footerLink">Release notes</button><button id="footerTutorialBtn" type="button" class="footerLink">Tutorial</button><span id="footerVersion" class="footerVersion">v4.6.1</span></div>
+    <div class="footerLinks"><button id="footerStorageBtn" type="button" class="footerLink">Storage status</button><button id="releaseNotesBtn" type="button" class="footerLink">Release notes</button><button id="footerTutorialBtn" type="button" class="footerLink">Tutorial</button><span id="footerVersion" class="footerVersion">v4.6.2</span></div>
   </footer>
   <dialog id="tutorialDialog" class="tutorialDialog" aria-labelledby="tutorialDialogTitle">
     <div class="tutorialDialogBar"><strong id="tutorialDialogTitle">Getting Started · Character Bookshelf</strong><div><button id="tutorialPopBtn" type="button" class="quiet">↗ Pop out</button><button id="tutorialCloseBtn" type="button" class="primary">Close</button></div></div>
-    <iframe id="tutorialFrame" title="Character Bookshelf illustrated tutorial" loading="lazy" src="tutorial.html?v=4.6.1"></iframe>
+    <iframe id="tutorialFrame" title="Character Bookshelf illustrated tutorial" loading="lazy" src="tutorial.html?v=4.6.2"></iframe>
   </dialog>
-  <dialog id="cbSettingsDialog" class="cbSettingsDialog" aria-labelledby="cbSettingsTitle">
-<div class="dialogBody"><div class="cbSettingsHeader"><h2 id="cbSettingsTitle">Settings</h2><button id="cbSettingsClose" class="quiet" type="button">Close</button></div>
-<p class="helper">Preferences are stored in this browser on this device. Your novel files stay unchanged.</p>
-<section class="cbSettingsSection"><h3>Appearance</h3><label>Workspace layout<select id="cbLayoutPref"><option value="auto">Automatic</option><option value="standard">Standard</option><option value="expanded">Expanded when space allows</option></select></label><p class="helper">Automatic preserves the standard layout on ordinary windows and reorganizes wider workspaces.</p><label>Default bookshelf view<select id="cbShelfPref"><option value="covers">Covers</option><option value="spines">Spines</option></select></label><p class="helper">Applies to the current writer; the default is used for writers without a saved view.</p></section>
-<section class="cbSettingsSection"><h3>Timeline</h3><label class="cbSettingsCheck"><input id="cbCalendarPref" type="checkbox"> Show month calendar by default</label><label>Default hourly interval<select id="cbIntervalPref"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option></select></label></section>
-<section class="cbSettingsSection"><h3>Data &amp; Recovery</h3><button id="cbStorageLink" class="quiet" type="button">Storage status &amp; recovery settings</button></section>
-<section class="cbSettingsSection"><h3>About</h3><button id="cbAboutVersion" class="cbVersionButton" type="button">v4.6.1</button><div class="cbSettingsLinks"><button id="cbAboutHistory" class="quiet" type="button">Release history</button><button id="cbAboutTutorial" class="quiet" type="button">Tutorial</button></div></section>
+  <dialog id="seriesRoleDialog" class="backupDialog" aria-labelledby="seriesRoleTitle"><form id="seriesRoleForm" class="dialogBody"><h2 id="seriesRoleTitle">Book relationship</h2><label>Relationship type<select id="seriesRoleType"></select></label><label id="seriesRoleCustomWrap" hidden>Custom relationship<input id="seriesRoleCustom" maxlength="80"></label><label>Related book (optional)<select id="seriesRoleTarget"></select></label><div class="dialogActions"><button id="seriesRoleCancel" class="quiet" type="button">Cancel</button><button class="primary" type="submit">Save</button></div></form></dialog>
+<dialog id="seriesNoteDialog" class="backupDialog" aria-labelledby="seriesNoteTitle"><form id="seriesNoteForm" class="dialogBody"><h2 id="seriesNoteTitle">Series note</h2><label>Title<input id="seriesNoteName" maxlength="120" required></label><label>Note<textarea id="seriesNoteText" maxlength="30000" rows="10"></textarea></label><div class="dialogActions"><button id="seriesNoteCancel" class="quiet" type="button">Cancel</button><button type="submit" class="primary">Save</button></div></form></dialog>
+<dialog id="cbSettingsDialog" class="cbSettingsDialog" aria-labelledby="cbSettingsTitle">
+<div class="dialogBody"><div class="cbSettingsHeader"><div><button id="cbSettingsBack" class="textButton hidden" type="button">← Back to Settings</button><h2 id="cbSettingsTitle">Settings</h2></div><button id="cbSettingsClose" class="quiet" type="button">Close</button></div>
+<div id="cbSettingsHome" class="cbSettingsMenu">
+<button data-cb-settings="general" type="button">General <span>›</span></button>
+<button data-cb-settings="writers" type="button">Writer Profiles <span>›</span></button>
+<button data-cb-settings="appearance" type="button">Appearance <span>›</span></button>
+<button data-cb-settings="workspace" type="button">Workspace Preferences <span>›</span></button>
+<button data-cb-settings="transfer" type="button">Import &amp; Export <span>›</span></button>
+<button data-cb-settings="storage" type="button">Data &amp; Storage <span>›</span></button>
+<button data-cb-settings="about" type="button">About <span>›</span></button>
+<p class="helper">Preferences stay in this browser on this device.</p></div>
+<section class="cbSettingsSection hidden" data-cb-section="general"><label>Workspace layout<select id="cbLayoutPref"><option value="auto">Adaptive (automatic)</option><option value="standard">Standard</option><option value="expanded">Expanded when space allows</option></select></label><p class="helper">Adaptive reorganizes workspaces without changing their objects. Standard keeps the familiar arrangement.</p></section>
+<section class="cbSettingsSection hidden" data-cb-section="writers"><label>Startup behavior<select id="cbWriterMode"><option value="select">Always show writer selection</option><option value="last">Open last-used writer</option><option value="default">Default Writer Profile</option></select></label><label>Default Writer Profile<select id="cbDefaultWriter"></select></label><p class="helper">Startup applies only after connecting this library. If the profile is unavailable, choose a writer normally.</p><button id="cbSwitchWriter" class="quiet" type="button">Switch writer / manage profiles</button></section>
+<section class="cbSettingsSection hidden" data-cb-section="appearance"><label>Default bookshelf view<select id="cbShelfPref"><option value="covers">Covers</option><option value="spines">Spines</option></select></label><p class="helper">Current writer's saved view, or the default for a writer without a preference.</p></section>
+<section class="cbSettingsSection hidden" data-cb-section="workspace"><h3>Timeline</h3><label class="cbSettingsCheck"><input id="cbCalendarPref" type="checkbox"> Show month calendar by default</label><label>Default hourly interval<select id="cbIntervalPref"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option></select></label></section>
+<section class="cbSettingsSection hidden" data-cb-section="transfer"><button id="cbImportNovel" class="quiet" type="button">Import novel</button><button id="cbExportNovel" class="quiet" type="button">Export current novel</button><button id="cbBackupLink" class="quiet" type="button">Writer export, restore &amp; full library backup</button></section>
+<section class="cbSettingsSection hidden" data-cb-section="storage"><button id="cbStorageLink" class="quiet" type="button">Storage status &amp; recovery settings</button><button id="cbChangeFolder" class="quiet" type="button">Change folder</button></section>
+<section class="cbSettingsSection hidden" data-cb-section="about"><button id="cbAboutVersion" class="cbVersionButton" type="button">v4.6.2</button><div class="cbSettingsLinks"><button id="cbAboutHistory" class="quiet" type="button">Release history</button><button id="cbAboutTutorial" class="quiet" type="button">Tutorial</button></div></section>
 <p id="cbSettingsStatus" class="helper" role="status"></p><div class="dialogActions"><button id="cbSettingsReset" type="button" class="quiet">Restore defaults</button><button id="cbSettingsDone" type="button" class="primary">Done</button></div></div></dialog>
-<dialog id="cbSignatureDialog" class="cbSignatureDialog" aria-labelledby="cbSignatureHeading"><div class="dialogBody"><div class="cbSettingsHeader"><h2 id="cbSignatureHeading">Author Signature Simulator</h2><button id="cbSignatureClose" class="quiet" type="button">Close</button></div><div class="cbSignaturePaper"><h3 id="cbSignatureTitle"></h3><p id="cbSignatureAuthor"></p><canvas id="cbSignatureCanvas" aria-label="Signature practice area" width="800" height="300"></canvas></div><div class="dialogActions"><button id="cbSignatureClear" class="quiet" type="button">Clear</button><button id="cbSignatureNext" class="primary" type="button">Next book</button></div><p class="helper">Practice only. Signatures are never saved.</p></div></dialog>
+<dialog id="cbSignatureDialog" class="cbSignatureDialog" aria-labelledby="cbSignatureHeading"><div class="dialogBody"><div class="cbSettingsHeader"><h2 id="cbSignatureHeading">Author Signature Simulator</h2><button id="cbSignatureClose" class="quiet" type="button">Close</button></div><div class="cbSignaturePaper"><h3 id="cbSignatureTitle"></h3><p id="cbSignatureAuthor"></p><canvas id="cbSignatureCanvas" aria-label="Signature practice area" width="800" height="300"></canvas></div><div class="dialogActions"><button id="cbSignatureSave" class="quiet" type="button">Save</button><button id="cbSignatureClear" class="quiet" type="button">Clear</button><button id="cbSignatureNext" class="primary" type="button">Next book</button></div><p class="helper">Practice only. Save downloads a JPEG; nothing is added to your library.</p></div></dialog>
 <dialog id="releaseHistoryDialog" class="releaseHistoryDialog" aria-labelledby="releaseHistoryTitle"><div class="dialogBody"><div class="releaseHistoryHeading"><div><p class="pageKicker">APPLICATION HISTORY</p><h2 id="releaseHistoryTitle">Release notes</h2></div><button id="closeReleaseHistoryBtn" type="button" class="quiet">Close</button></div><p class="helper">The evolution of Character Bookshelf, beginning with its first working USB release.</p><div id="releaseHistoryList" class="releaseHistoryList"></div></div></dialog>
   <!-- Dedicated in-app page: not a dialog. The writer's authorized directory handle remains in the parent tab. -->
   <section id="worldMapsHostPage" class="cb-maps-page" aria-label="World Maps workspace" hidden>

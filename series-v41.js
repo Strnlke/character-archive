@@ -3,25 +3,62 @@
  * All persistent operations use the existing verified File System Access layer.
  */
 const SERIES_FILENAME='character-bookshelf-series.json';
+const SERIES_ROLES={main:'Main story',prequel:'Prequel',sequel:'Sequel',companion:'Companion piece',spinoff:'Spin-off',parallel:'Parallel story',standalone:'Standalone',custom:'Custom'};
+function seriesClean(s,bookIds=s.bookIds){
+  const next={...s,bookIds:[...bookIds]},ids=new Set(bookIds);
+  if(s.roles!==undefined){
+    if(!Array.isArray(s.roles)||s.roles.some(r=>!r||typeof r.bookId!=='string'||!Object.hasOwn(SERIES_ROLES,r.type)||r.type==='custom'&&!String(r.custom||'').trim()))throw Error('Invalid book relationships.');
+    next.roles=s.roles.filter(r=>ids.has(r.bookId)).map(r=>({...r,targetId:ids.has(r.targetId)&&r.targetId!==r.bookId?r.targetId:''}));
+  }
+  if(s.notes!==undefined){
+    if(!Array.isArray(s.notes)||s.notes.some(n=>!n||typeof n.id!=='string'||typeof n.title!=='string'||typeof n.text!=='string')||new Set(s.notes.map(n=>n.id)).size!==s.notes.length)throw Error('Invalid series notes.');
+    next.notes=s.notes.map(n=>({...n}));
+  }
+  return next;
+}
 async function loadSeries(dir){
   try{
     const data=await readJSON(await dir.getFileHandle(SERIES_FILENAME));
     if(data.type!=='character-bookshelf-series'||!Array.isArray(data.series))throw Error('Unexpected series file format.');
     const known=new Set(state.novels.map(n=>n.id)),used=new Set();
     return data.series.filter(s=>s && typeof s.id==='string' && typeof s.name==='string' && Array.isArray(s.bookIds))
-      .map(s=>({id:s.id,name:s.name,bookIds:[...new Set(s.bookIds.filter(id=>known.has(id)))].filter(id=>{
+      .map(s=>seriesClean(s,[...new Set(s.bookIds.filter(id=>known.has(id)))].filter(id=>{
         if(used.has(id))return false;used.add(id);return true;
-      })}));
+      })));
   }catch(e){if(e.name==='NotFoundError')return [];throw Error('Could not read series metadata safely: '+e.message);}
 }
+function seriesRoleLabel(role,books=state.novels){if(!role)return 'Relationship not set';const label=role.type==='custom'?role.custom:SERIES_ROLES[role.type];const target=books.find(b=>b.id===role.targetId);return label+(target?' · '+target.name:'');}
+function seriesForNovelTransfer(s,bookId){const result={id:s.id,name:s.name,bookIds:[bookId]};const role=s.roles?.find(r=>r.bookId===bookId);if(role&&Object.hasOwn(SERIES_ROLES,role.type)&& (role.type!=='custom'||typeof role.custom==='string'&&role.custom.trim()))result.roles=[{bookId,type:role.type,custom:role.type==='custom'?role.custom:'',targetId:''}];return result;}
+let seriesRoleEdit=null,seriesNoteEdit=null;
+function openSeriesRole(seriesId,bookId){
+  const s=state.series.find(s=>s.id===seriesId);if(!s||!s.bookIds.includes(bookId))return;
+  const role=s.roles?.find(r=>r.bookId===bookId);seriesRoleEdit={seriesId,bookId,writer:state.writer?.id};
+  $('seriesRoleTitle').textContent='Relationship · '+(state.novels.find(n=>n.id===bookId)?.name||'Book');
+  const type=$('seriesRoleType');type.replaceChildren(new Option('Not set',''),...Object.entries(SERIES_ROLES).map(([v,n])=>new Option(n,v)));type.value=role?.type||'';
+  const target=$('seriesRoleTarget');target.replaceChildren(new Option('No specific book',''),...state.novels.filter(n=>n.id!==bookId&&s.bookIds.includes(n.id)).map(n=>new Option(n.name,n.id)));target.value=role?.targetId||'';
+  $('seriesRoleCustom').value=role?.custom||'';seriesRoleFields();$('seriesRoleDialog').showModal();
+}
+function seriesRoleFields(){const t=$('seriesRoleType').value;$('seriesRoleCustomWrap').hidden=t!=='custom';$('seriesRoleCustom').required=t==='custom';$('seriesRoleTarget').disabled=!t;}
+function seriesUpdateRole(s,bookId,type,custom,targetId){if(!s.bookIds.includes(bookId))throw Error('Book is no longer linked.');if(type&&!Object.hasOwn(SERIES_ROLES,type))throw Error('Invalid relationship.');if(type==='custom'&&!custom.trim())throw Error('Enter a custom relationship.');const roles=(s.roles||[]).filter(r=>r.bookId!==bookId);if(type)roles.push({bookId,type,custom:type==='custom'?custom.trim():'',targetId:targetId!==bookId&&s.bookIds.includes(targetId)?targetId:''});return {...s,roles};}
+function openSeriesNote(seriesId,noteId=null){const s=state.series.find(s=>s.id===seriesId);if(!s)return;const n=s.notes?.find(n=>n.id===noteId);seriesNoteEdit={seriesId,noteId,writer:state.writer?.id};$('seriesNoteTitle').textContent=n?'Edit series note':'Add series note';$('seriesNoteName').value=n?.title||'';$('seriesNoteText').value=n?.text||'';$('seriesNoteDialog').showModal();}
+function seriesUpdateNote(s,noteId,title,text){title=title.trim();if(!title)throw Error('Enter a note title.');const existing=(s.notes||[]).find(n=>n.id===noteId);if(noteId&&!existing)throw Error('Note is no longer available.');const n={...existing,id:existing?.id||randomId(),title,text,createdAt:existing?.createdAt||dateNow(),updatedAt:dateNow()};return {...s,notes:existing?s.notes.map(x=>x.id===noteId?n:x):[...(s.notes||[]),n]};}
+async function seriesDeleteNote(seriesId,noteId){if(!confirm('Delete this series note?'))return;try{await persistSeries(state.series.map(s=>s.id===seriesId?{...s,notes:(s.notes||[]).filter(n=>n.id!==noteId)}:s));renderSeries();}catch(e){toast('Note not deleted: '+e.message,true);}}
+async function seriesSaveDialog(form,dialog,edit,update){if(!edit||edit.writer!==state.writer?.id||!state.series.some(s=>s.id===edit.seriesId)||seriesWriteBusy)return;const buttons=[...form.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);try{await persistSeries(state.series.map(s=>s.id===edit.seriesId?update(s):s));dialog.close();renderSeries();}catch(e){toast('Not saved: '+e.message,true);}finally{buttons.forEach(b=>b.disabled=false);}}
+function installSeriesDetails(){
+  $('seriesRoleType').onchange=seriesRoleFields;$('seriesRoleCancel').onclick=()=>$('seriesRoleDialog').close();$('seriesNoteCancel').onclick=()=>$('seriesNoteDialog').close();
+  $('seriesRoleForm').onsubmit=e=>{e.preventDefault();void seriesSaveDialog(e.currentTarget,$('seriesRoleDialog'),seriesRoleEdit,s=>seriesUpdateRole(s,seriesRoleEdit.bookId,$('seriesRoleType').value,$('seriesRoleCustom').value,$('seriesRoleTarget').value));};
+  $('seriesNoteForm').onsubmit=e=>{e.preventDefault();void seriesSaveDialog(e.currentTarget,$('seriesNoteDialog'),seriesNoteEdit,s=>seriesUpdateNote(s,seriesNoteEdit.noteId,$('seriesNoteName').value,$('seriesNoteText').value));};
+  for(const id of ['seriesRoleDialog','seriesNoteDialog'])$(id).addEventListener('cancel',e=>{if(seriesWriteBusy)e.preventDefault();});
+}
+function renderSeriesNotes(s){const section=el('section','seriesTools'),header=el('div','seriesHeader');header.append(el('h2','','Series Notes'),tlButton('+ Add note',()=>openSeriesNote(s.id)));section.append(header);const list=el('div','seriesNoteList');for(const n of s.notes||[]){const card=el('article','seriesNoteCard'),bar=el('div','seriesHeaderActions');bar.append(tlButton('Edit',()=>openSeriesNote(s.id,n.id)),tlButton('Delete',()=>void seriesDeleteNote(s.id,n.id)));card.append(el('h3','',n.title),el('p','',n.text),bar);list.append(card);}if(!list.children.length)list.append(el('p','muted','No series notes yet. Notes here belong to the series, not an individual book.'));section.append(list);return section;}
 let seriesWriteBusy=false;
 async function persistSeries(next){
   if(seriesWriteBusy)throw Error('A series change is still being saved. Try again when it finishes.');
   seriesWriteBusy=true;
   try{
   if(!state.writerDir)throw Error('Select a writer first.');
-  const clean=next.map(s=>({id:s.id,name:s.name,bookIds:[...s.bookIds]}));
-  await putJSON(state.writerDir,SERIES_FILENAME,{type:'character-bookshelf-series',version:1,series:clean});
+  const dir=state.writerDir,clean=next.map(s=>seriesClean(s));
+  await putJSON(dir,SERIES_FILENAME,{type:'character-bookshelf-series',version:1,series:clean});
   state.series=clean;
   if(!state.series.some(s=>s.id===state.activeSeries))state.activeSeries=state.series[0]?.id||null;
   status('Saved to folder');
@@ -96,7 +133,7 @@ function renderSeries(){
       b.onclick=()=>void moveBookWithinSeries(series.id,id,delta);bar.append(b);
     }
     const unlink=el('button','textButton','Unlink');unlink.type='button';unlink.onclick=()=>void unlinkSeriesBook(series.id,id);bar.append(unlink);
-    tile.append(cover,ord,open,bar);row.append(tile);
+    const role=seriesRoleLabel(series.roles?.find(r=>r.bookId===id));const editRole=tlButton('Relationship',()=>openSeriesRole(series.id,id));tile.append(cover,ord,open,el('span','seriesBookRole',role),editRole,bar);row.append(tile);
   }
   if(!series.bookIds.length)row.append(el('p','muted','This series is empty. Add a book below.'));
   body.append(row);
@@ -108,8 +145,8 @@ function renderSeries(){
   const add=el('button','primary','Link book');add.type='button';add.disabled=!available.length;
   add.onclick=async()=>{if(!addSelect.value||seriesWriteBusy)return;add.disabled=true;await linkSeriesBook(series.id,addSelect.value);if(add.isConnected)add.disabled=false;};
   linkForm.append(addLabel,addSelect,add);body.append(linkForm);
-  const tool=el('div','seriesTools');
-  const charTitle=el('h2','', 'Copy a character between books');
+  const tool=el('details','seriesTools');
+  const charTitle=el('summary','seriesTransferSummary', 'Copy a character between books');
   tool.append(charTitle,el('p','muted','Copies get their own profile and portrait. Relationships appear only after both characters have been copied. Edits to either book remain separate.'));
   const copyGrid=el('div','seriesCopyGrid');
   const from=el('select');from.id='seriesCopyFrom';from.setAttribute('aria-label','Source novel');
@@ -127,9 +164,9 @@ function renderSeries(){
   }
   copyGrid.append(copy);tool.append(copyGrid);
   if(books.length<2)tool.append(el('p','muted','Link at least two novels before copying characters.'));
-  body.append(tool);
+  body.append(tool,renderSeriesNotes(series));
   void refreshSeriesCopyCharacterOptions(from.value,char);
-  const timeline=el('section','seriesTools');timeline.append(el('h2','','Combined series timeline'),el('p','muted','Events are read from the individual novel timelines, never duplicated. Undated or relative events stay separate. Open an event to add or change its date in the original novel.'));
+  const timeline=el('section','seriesTools');timeline.append(el('h2','','Shared Timeline'),el('p','muted','Compare the original events across linked books. Select an event to edit it in its own novel. Story days are book-specific.'));
   const events=el('div','seriesTimeline');events.id='seriesTimeline';timeline.append(events);body.append(timeline);
   void renderSeriesTimeline(series,events);
 }
@@ -149,7 +186,7 @@ async function renameSeries(id){
   catch(e){toast('Could not rename series: '+e.message,true);}
 }
 async function deleteSeriesLinks(id){
-  const series=state.series.find(s=>s.id===id);if(!series||!confirm('Remove the series “'+series.name+'”? No novels or character files will be deleted.'))return;
+  const series=state.series.find(s=>s.id===id);if(!series||!confirm('Remove the series “'+series.name+'”? Series notes and relationship labels will be removed. No novels or character files will be deleted.'))return;
   try{await persistSeries(state.series.filter(s=>s.id!==id));renderSeries();toast('Series links removed. Your novels were not deleted.');}
   catch(e){toast('Could not remove series: '+e.message,true);}
 }
@@ -219,7 +256,8 @@ async function resolveSeriesRelationshipSeeds(destinationProfiles,destDir){
 async function copySeriesCharacter(seriesId,sourceId,destinationId,characterId){
   const series=state.series.find(s=>s.id===seriesId),source=state.novels.find(n=>n.id===sourceId),dest=state.novels.find(n=>n.id===destinationId);
   if(!series||sourceId===destinationId||!series.bookIds.includes(sourceId)||!series.bookIds.includes(destinationId)||!source||!dest||!characterId){toast('Select two different books and a character.',true);return;}
-  if(!(await flush()))return;
+  if(!(await flush())||seriesWriteBusy)return;
+  seriesWriteBusy=true;
   const button=$('seriesCopyButton');if(button)button.disabled=true;
   try{
     const originals=await listBookCharacters(sourceId),origin=originals.find(c=>c.id===characterId);
@@ -257,7 +295,7 @@ async function copySeriesCharacter(seriesId,sourceId,destinationId,characterId){
     // Destinations are read freshly when opened; don't pollute the current novel.
     toast('Copied '+origin.name+' to '+dest.name+'. Both profiles are independent.');
   }catch(e){toast('Could not copy character: '+e.message,true);}
-  finally{if(button && button.isConnected)button.disabled=sourceId===destinationId;}
+  finally{seriesWriteBusy=false;if(button && button.isConnected)button.disabled=sourceId===destinationId;}
 }
 // Years are never inferred from relative prose. Recognize only an explicit
 // numeric year or clearly absolute ISO/English date with a four-digit year.
@@ -283,38 +321,86 @@ function seriesEventDay(event){
   if(!isIso&&!isEnglish)return null;
   const date=new Date(value);return Number.isNaN(date.getTime())?null:date.getUTCMonth()*32+date.getUTCDate();
 }
+const SERIES_COLORS=['#79a8da','#e1b26c','#76c5a4','#d99dcb','#baa6ee','#ed9693','#72c6d6'];
+function seriesProjection(entry){const {event,book}=entry;return {...event,id:JSON.stringify([book.id,event.id]),title:book.name+' · '+event.title,year:entry.year,characterIds:(event.characterIds||[]).map(id=>JSON.stringify([book.id,id])),_bookId:book.id};}
+function seriesFilterEvents(events,view){return events.filter(e=>{
+  if(view.book&&e._bookId!==view.book||view.character&&!e.characterIds.includes(view.character))return false;
+  if(view.key)return tlDayKey(tlTiming(e))===view.key||tlIsContinuation(e,view.key);
+  if(view.month){const t=tlTiming(e),next=t.date&&tlShiftDate(t.date,1);return tlEventMonth(e)===view.month||!!(next&&next.startsWith(view.month+'-')&&tlIsContinuation(e,'date:'+next));}
+  return view.year===null||e.year===view.year;
+});}
+async function seriesOpenEvent(entry){if(!entry)return;const writer=state.writer?.id;await chooseNovel(entry.book.id);if(state.writer?.id===writer&&state.novel?.id===entry.book.id){await showTimeline();if(pageType()==='timeline'&&state.timelineEvents.some(e=>e.id===entry.event.id))openTimelineEventDialog(entry.event.id);else toast('Event is no longer available.',true);}}
 let seriesTimelineRequest=0;
 async function renderSeriesTimeline(series,host){
-  const request=++seriesTimelineRequest,writer=state.writer?.id;
+  const request=++seriesTimelineRequest,writer=state.writer?.id,writerDir=state.writerDir;
   host.replaceChildren(el('p','muted','Reading book timelines…'));
   try{
-    const events=[];
-    for(const bookId of series.bookIds){
-      const book=state.novels.find(n=>n.id===bookId);if(!book)continue;
-      const dir=await state.writerDir.getDirectoryHandle(book.folder);
-      const own=await loadTimelineEvents(dir);
-      for(const event of own)events.push({event,book,year:seriesEventYear(event),day:seriesEventDay(event)});
+    const entries=[],characters=[],books=series.bookIds.map(id=>state.novels.find(n=>n.id===id)).filter(Boolean);
+    for(const book of books){
+      if(request!==seriesTimelineRequest||writer!==state.writer?.id||writerDir!==state.writerDir)return;
+      const dir=await writerDir.getDirectoryHandle(book.folder),own=await loadTimelineEvents(dir);
+      let chars=[];try{chars=await listBookCharacters(book.id);}catch(e){if(request!==seriesTimelineRequest)return;}
+      const used=new Set(own.flatMap(e=>e.characterIds||[]));
+      for(const id of used){const c=chars.find(c=>c.id===id);characters.push({id:JSON.stringify([book.id,id]),name:(c?.name||'Unknown character')+' · '+book.name,bookId:book.id});}
+      for(const event of own)entries.push({event,book,year:seriesEventYear(event),day:seriesEventDay(event)});
     }
-    if(request!==seriesTimelineRequest||writer!==state.writer?.id||!host.isConnected)return;
-    host.replaceChildren();
-    const dated=events.filter(x=>x.year!==null).sort((a,b)=>a.year-b.year||((a.day??-1)-(b.day??-1))||a.event.order-b.event.order);
-    const undated=events.filter(x=>x.year===null);
-    if(!events.length)host.append(el('p','muted','No events in the linked books yet. Add them in each book’s Timeline.'));
-    const groups=new Map();for(const e of dated){if(!groups.has(e.year))groups.set(e.year,[]);groups.get(e.year).push(e);}
-    for(const [year,items] of groups){
-      const section=el('section','seriesEventGroup');section.append(el('h3','',String(year)));
-      for(const entry of items)section.append(seriesEventButton(entry));host.append(section);
+    if(request!==seriesTimelineRequest||writer!==state.writer?.id||writerDir!==state.writerDir||!host.isConnected)return;
+    const projected=entries.map(seriesProjection),byId=new Map(projected.map((e,i)=>[e.id,entries[i]])),seed=tlCalendarSeed(projected),view={book:'',character:'',year:null,month:'',key:'',mode:'list',calendar:cbPrefs.calendar,browseYear:seed.year,browseMonth:seed.month,spacing:'chronological',interval:cbPrefs.interval,lanesOpen:false,lanes:new Set()};
+    const color=e=>SERIES_COLORS[books.findIndex(b=>b.id===e._bookId)%SERIES_COLORS.length]||SERIES_COLORS[0];
+    function render(){
+      if(!host.isConnected)return;
+      host.replaceChildren();
+      const filters=el('div','seriesFilterBar'),change=(fn)=>{fn();render();};
+      const select=(label,choices,val,fn)=>tlLabel(label,tlSelect(choices,val,v=>change(()=>fn(v)),label));
+      filters.append(select('Book',[['','All books'],...books.map(b=>[b.id,b.name])],view.book,v=>{view.book=v;view.character='';if(view.key.startsWith('story:'))view.key='';}),select('Character',[['','All characters'],...characters.filter(c=>!view.book||c.bookId===view.book).map(c=>[c.id,c.name])],view.character,v=>view.character=v));
+      const scope=projected.filter(e=>(!view.book||e._bookId===view.book)&&(!view.character||e.characterIds.includes(view.character)));
+      const years=[...new Set(scope.map(e=>e.year).filter(Number.isInteger))].sort((a,b)=>a-b);
+      filters.append(select('Year',[['','All years'],...years.map(y=>[y,String(y)])],view.year??'',v=>{view.year=v===''?null:Number(v);view.key='';view.month='';if(tlCalendarYear(view.year)){view.browseYear=view.year;view.browseMonth=view.browseMonth||1;}}));
+      const keys=[...new Set(scope.map(e=>tlDayKey(tlTiming(e))).filter(k=>k&&(k.startsWith('date:')||view.book)))].sort();
+      filters.append(select('Event day',[['','All days'],...keys.map(k=>[k,k.startsWith('date:')?k.slice(5):'Story day '+k.slice(6)]),...view.key&&!keys.includes(view.key)?[[view.key,view.key.slice(5)]]:[]],view.key,v=>{view.key=v;view.year=null;view.month='';if(v.startsWith('date:')){view.browseYear=+v.slice(5,9);view.browseMonth=+v.slice(10,12);}}));
+      if(view.mode==='hourly'&&!view.key)view.mode='list';
+      const modes=el('div','seriesLayoutModes');
+      for(const [mode,label] of [['list','List'],['hourly','Hourly'],['graph','Chronology Map']]){const b=tlButton(label,()=>change(()=>view.mode=mode));b.disabled=mode==='hourly'&&!view.key;b.setAttribute('aria-pressed',String(mode===view.mode));if(b.disabled)b.title='Select a calendar date or a story day in one book';modes.append(b);}
+      filters.append(modes);
+      if(view.mode==='graph')filters.append(select('Spacing',[['chronological','Chronological'],['sequential','Evenly spaced']],view.spacing,v=>view.spacing=v));
+      if(view.mode==='hourly')filters.append(select('Interval',[15,30,60,120].map(n=>[n,n+' minutes']),view.interval,v=>view.interval=+v));
+      const calendarCheck=el('input');calendarCheck.type='checkbox';calendarCheck.checked=view.calendar;calendarCheck.onchange=()=>change(()=>view.calendar=calendarCheck.checked);const label=el('label');label.append(calendarCheck,el('span','','Show calendar'));filters.append(label);host.append(filters);
+      const grid=el('div','seriesTimelineGrid'+(!view.calendar?' seriesNoCalendar':'')),content=el('div','seriesTimelineContent');
+      if(view.calendar){
+        const cal=el('aside','seriesCalendarPanel');
+        const yr=el('input');yr.type='number';yr.min=1;yr.max=9999;yr.placeholder='Year';yr.value=view.browseYear??'';yr.onchange=()=>{const n=+yr.value;if(tlCalendarYear(n))change(()=>{view.browseYear=n;view.browseMonth=view.browseMonth||1;});else yr.value=view.browseYear??'';};
+        const mo=tlSelect([['','Choose month'],...TL_MONTHS.map((m,i)=>[i+1,m])],view.browseMonth??'',v=>{if(v)change(()=>view.browseMonth=+v);},'Browse month');cal.append(tlLabel('Browse year',yr),tlLabel('Browse month',mo));
+        if(tlMonthKey(view.browseYear,view.browseMonth)){
+          const prefix=tlMonthKey(view.browseYear,view.browseMonth),markers=tlDateMarkers(scope,view.browseYear,view.browseMonth);
+          const move=delta=>change(()=>{const m=view.browseMonth+delta,y=view.browseYear+(m<1?-1:m>12?1:0);if(tlCalendarYear(y)){view.browseYear=y;view.browseMonth=m<1?12:m>12?1:m;}});
+          const head=el('div','seriesLayoutModes');head.append(tlButton('‹',()=>move(-1)),el('strong','',TL_MONTHS[view.browseMonth-1]+' '+view.browseYear),tlButton('›',()=>move(1)));cal.append(head);
+          const dates=el('div','seriesCalendarDays');for(const d of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'])dates.append(el('span','muted',d));const offset=new Date(prefix+'-01T00:00:00Z').getUTCDay();for(let i=0;i<offset;i++)dates.append(el('span'));
+          for(let i=1;i<=tlMonthDays(view.browseYear,view.browseMonth);i++){const date=prefix+'-'+String(i).padStart(2,'0'),b=tlButton(String(i),()=>change(()=>{view.key='date:'+date;view.month='';view.year=null;}));b.className='seriesCalendarDay';b.setAttribute('aria-pressed',String(view.key==='date:'+date));const hits=markers.get(date)||[];b.title=date+(hits.length?' · '+hits.length+' events':'');if(hits.length){const dots=el('span','seriesCalendarDots');for(const c of [...new Set(hits.map(color))].slice(0,5)){const dot=el('i');dot.style.background=c;dots.append(dot);}b.append(dots);}dates.append(b);}
+          cal.append(dates,tlButton('View month',()=>change(()=>{view.month=prefix;view.key='';view.year=null;})));
+        }
+        cal.append(tlButton('All events',()=>change(()=>{view.key='';view.year=null;view.month='';})),el('p','muted','Month-only events have no assumed day. Browse freely without filtering until you select a day or month.'));grid.append(cal);
+      }
+      const visible=seriesFilterEvents(projected,view),legend=el('div','seriesLayoutModes');for(const b of books){const item=el('span','seriesLegendBook',b.name);item.style.borderLeftColor=color({_bookId:b.id});legend.append(item);}content.append(legend,el('p','muted',visible.length+' event'+(visible.length===1?'':'s')+(view.month?' · '+view.month:view.key?' · '+view.key.replace('date:','').replace('story:','Story day '):'')));
+      if(!visible.length)content.append(el('p','muted','No events match these filters.'));
+      if(view.mode==='graph'||view.mode==='hourly'){
+        const viz=el('div','seriesVisualViewport');content.append(viz);grid.append(content);host.append(grid);
+        const ctx={view,name:series.name,width:Math.max(600,viz.clientWidth-4),key:view.key,characters,color,onOpen:e=>void seriesOpenEvent(byId.get(e.id))};
+        if(view.mode==='graph')viz.append(tlGraph(visible,ctx));else viz.append(tlHourly(visible,ctx).svg);
+        return;
+      }
+      const ordered=[...visible].sort((a,b)=>((a.year??Infinity)-(b.year??Infinity))||((byId.get(a.id).day??-1)-(byId.get(b.id).day??-1))||a.order-b.order);
+      const groups=new Map();for(const e of ordered){const k=e.year??'Undated / relative events';if(!groups.has(k)){const group=el('section','seriesEventGroup'+(e.year===null?' seriesUndated':''));group.append(el('h3','',String(k)));groups.set(k,group);content.append(group);}groups.get(k).append(seriesEventButton(byId.get(e.id),color(e),characters,e));}
+      grid.append(content);host.append(grid);
     }
-    const section=el('section','seriesEventGroup seriesUndated');section.append(el('h3','','Undated / relative events'));
-    if(!undated.length)section.append(el('p','muted','No undated events.'));
-    for(const entry of undated)section.append(seriesEventButton(entry));host.append(section);
+    render();
   }catch(e){if(request===seriesTimelineRequest)host.replaceChildren(el('p','errorText','Could not read the series timelines: '+e.message));}
 }
-function seriesEventButton(entry){
-  const b=el('button','seriesEvent');b.type='button';
+function seriesEventButton(entry,color,characters=[],projected=null){
+  const b=el('button','seriesEvent');b.type='button';if(color)b.style.setProperty('--series-book-color',color);
   b.append(el('strong','',entry.event.title));
   const meta=el('span','muted',[entry.book.name,entry.event.dateText,tlEventLabel(entry.event)].filter(Boolean).join(' · '));b.append(meta);
+  if(projected){const names=projected.characterIds.map(id=>characters.find(c=>c.id===id)?.name).filter(Boolean);if(names.length)b.append(el('span','muted',names.join(' · ')));}
   if(entry.event.notes)b.append(el('span','muted',entry.event.notes.slice(0,140)));
-  b.onclick=async()=>{await chooseNovel(entry.book.id);if(state.novel?.id===entry.book.id){await showTimeline();openTimelineEventDialog(entry.event.id);}};
+  b.onclick=()=>void seriesOpenEvent(entry);
   return b;
 }

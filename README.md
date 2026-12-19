@@ -1,3 +1,27 @@
+# Character Bookshelf v4.6.2 — Workspace Refinements & Series
+
+**QA candidate | Base: complete v4.6.1.**
+
+Back up the complete writer library and keep v4.6.1. Extract the GitHub Update Only ZIP over your deployed v4.6.1 application, preserving paths. Alternatively use the Full Release in a clean app folder. Refresh and confirm the footer reads v4.6.2. Do not upload personal library files.
+
+## v4.6.2 — Workspace Refinements & Series (QA candidate)
+
+**December 19, 2026 | Base: complete v4.6.1, confirmed deployed by Aaron.**
+
+- **Smart layouts:** expand the workspace, not the objects. Expanded All Characters uses fixed classic-width cards. Bookshelf retains the narrow furniture view and fixed cover/spine geometry, wrapping rows. Character Builder places existing sections side by side at sufficient width while retaining familiar field sizes; Standard stays single-column. Expanded Character Tree puts Edit connections beside the canvas, with a hide/show control. Canvas positions remain unchanged.
+- **Timeline:** expanded List uses the right-hand detail area for the existing Add/Edit Event dialog; it remains modal so pending edits retain existing save/cancel safeguards. Standard still uses the original centered dialog. Existing calendar, floating Add Event, date precision, Undo, and editing logic are retained.
+- **Settings:** independent Back navigation with General, Writer Profiles, Appearance, Workspace Preferences, Import & Export, Data & Storage and About submenus. Switch writer and existing novel/backup transfer options are accessible. Default Writer Profile, last-used writer, or always show selection apply AFTER the user connects a library. Startup preferences are local to this browser and keyed by library creation identity; missing profiles fall back safely. No automatic permission requests or portable settings file.
+- **Series:** optional per-book relationships (Main story, Prequel, Sequel, Companion piece, Spin-off, Parallel story, Standalone, Custom), optionally related to another linked book. Reading order stays independent. Compact collapsible Copy character reuses original independent-copy logic. Series Notes add/edit/delete with explicit save, stored at the series level.
+- **Shared Timeline:** book/character/year/day filters, calendar that browses independently and applies calendar day or month only on selection, color key per source book, List, Hourly and Chronology Map. Events are read-only projections of source novels, with qualified transient IDs. Clicking opens the original novel event. Story days are book-specific, not shared across books; choose one book to use those days. Freeform and month-only events never receive an invented exact date. Calendar markers include overnight continuations. Shared visuals reuse the original visual renderer; no shared-event creation or independent editing.
+- **Private extra:** Settings > About version, seven clicks. Portrait title page and one **Save** button download a JPEG of title, author and current ink. No automatic signature storage or library write. Next/Clear/Close clears session ink.
+
+**Compatibility:** Optional `roles` and `notes` on existing version-1 writer series records; no forced migration. Full writer and library backups carry them; standalone novel JSON/ZIP includes only that novel's relationship type, not series notes or cross-book targets. Deleting a series removes its metadata and notes, not novels. Unlinking retains notes and unrelated relationships. Older builds can discard new optional series fields on editing: keep a pre-update backup and do not edit these new series records in older versions. Existing storage, recovery, manuscript, novel, profile and timeline files retain their save paths. Single-instance only. Combined Manuscript/Writing Desk, multi-window, and Glass UI remain deferred.
+
+**QA:** 115/115 fresh Node checks (107 inherited, 8 new). Four inherited version/layout expectations updated. Production scripts syntax and HTML IDs/asset references checked. Simulated storage, series projection/rendering, writer preference isolation, and JPEG composition verified. Browser acceptance is outstanding: Chromium executable missing; zero browser checks completed. Chief QA should test actual Edge/Chrome on a disposable writer copy before using live data.
+
+
+---
+
 # Character Bookshelf v4.6.1 — Smart Workspaces & Settings
 
 **QA candidate | Base: complete v4.6.**

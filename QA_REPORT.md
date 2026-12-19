@@ -1,26 +1,25 @@
-# Character Bookshelf v4.6.1 — QA report
+# Character Bookshelf v4.6.2 — QA Candidate
+December 19, 2026. Base: verified v4.6.1.
 
-**Smart Workspaces & Settings | December 19, 2026 | Base: v4.6**
-**QA candidate: 107/107 automated Node checks passed; browser acceptance outstanding.**
+## Results
+- 115 automated checks passed; 0 failures, 0 skips (107 inherited, 8 added). See tests/QA_NODE_RESULTS.txt.
+- Production JavaScript parses; HTML IDs unique and local asset references resolve.
+- Browser: attempted production Timeline suite; Chromium executable missing, zero checks completed. See tests/QA_BROWSER_RESULTS.txt.
+- Actual display, touch/stylus, live Edge, physical USB and production deployment are not certified.
 
-## Fresh results
+## New checks
+Role independence/unlink cleanup; series note edit and export isolation; verified metadata persistence/reload and failed write preservation; qualified shared event/character IDs and explicit date filters; graph/hourly context without mutation; scoped writer startup; JPEG title, author and normalized ink; synthetic shared list/calendar rendering.
+Existing profile/tree/manuscript/timeline/import/recovery tests remain.
 
-- 97 inherited checks, 10 new focused checks. 107 passed, zero failures or skips.
-- Five old expectations updated for the approved calendar behavior/version (no removed regression tests).
-- New checks: calendar seed and independent browse, explicit month and all-event filtering, empty/year-only/month-only data, remembered visibility, sanitized preferences and blocked storage, viewport mode, full-detail projection, seven-click activation, book selection with no immediate repeats, simulated normalized canvas stroke redraw and clear, CSS/DOM layout constraints.
-- Production scripts execute in Node VM with synthetic DOM, mocked canvas/storage and simulated file handles. The original save/readback, Undo, recovery and legacy metadata tests still pass.
-- JavaScript syntax, Python browser-test syntax, local asset references, duplicate IDs and HTML structure verified. ZIP integrity and exact baseline overlay checked at packaging.
-- Chromium launch attempted; missing /usr/lib/chromium/chromium (exit 127), zero actual browser checks completed. The browser suite has new real viewport, click, pointer and settings checks but remains unexecuted.
+## Chief QA acceptance
+1. Make a separate complete library backup before applying update-only over v4.6.1. Confirm v4.6.2 in footer.
+2. Compare 16:9 and ultrawide. Check bookshelf covers/spines, gallery proportions, expanded character sections, canvas and side relationship panel. Toggle Standard and resize.
+3. Check List calendar and preview, Add/Edit dialog in the right pane, save/cancel and Undo. Standard dialog centered.
+4. Check each Settings submenu, Back, startup modes after selecting folder, switch writer, transfer shortcuts, storage and preferences.
+5. In About, seven clicks; test signed portrait page and Save JPEG, Clear, Next, close/reopen. No ink stored in library.
+6. Series: link books, set prequel/companion/custom + target; reorder, unlink test book, verify notes and unrelated roles retained. Add/edit/delete note and verify reload. Copy character into a different book.
+7. Compare source timelines to shared list, calendar, filters, Hourly and Chronology Map. Same-day events across books appear separately. Story day selection requires one book, month-only remains unplaced on days; opening source record never duplicates it.
+8. Export a single book and full writer backup; verify single book excludes series notes/other book relationships, full writer preserves them. Test on disposable copy.
+9. Verify existing manuscript, writing desk, maps, profile, recovery/backup behavior.
 
-## Chief QA acceptance (not run)
-
-1. Back up the library and test with a copy. Verify footer v4.6.1.
-2. At approximately 1440/1920 CSS pixels, confirm Automatic layout is familiar; at 3440 CSS pixels check more character cards per row, four-column basic profile sections, wider fields, note cards, and no stretched bookshelf. Resize back and verify inputs stay intact and no clipping. Tree and map unchanged.
-3. Confirm Manuscript reader stays readable with notes/chapter tools alongside at wide width. Toggle standalone Writing Desk and Focus Mode; enter unsaved text in a disposable draft, save/reopen, Undo, and Add to Manuscript to check original source remains untouched. Combined editor not included.
-4. Open Timeline with a single-year story. Calendar visible by default; first known month shown; entire event list visible. Browse next/previous month without losing events. Choose a day, View month, then All events. Month-only and undated entries must stay unassigned. Toggle calendar and reopen.
-5. Check wide Timeline calendar/list/details layout, full notes, Edit event button, floating Add Event, character filter, ordering, Hourly and Chronology Map, then shrink and verify direct editing. Check calendar date controls on narrow screen.
-6. Settings: change Automatic/Standard/Expanded and hourly default, default shelf view, calendar visibility; refresh and verify same-device settings persist. Check Restore defaults and storage/recovery and About links. Try when no writer is connected.
-7. Easter egg: in Settings > About, six version clicks do nothing; seventh opens simulator. Confirm real writer title, mouse and touchscreen/stylus strokes, Clear, Next book (no immediate repeat if multiple) and Close/reopen with no previous signature. Empty and single-book collections should behave sensibly. No files, signatures or external calls.
-8. Verify saved writer data and current novel unaffected by layout/settings changes. Keep v4.6 for application rollback and pre-update writer backup.
-
-No new schema migration, multi-window, OS snapping, combined Writing Desk/Reader, or Glass UI. Device preferences are browser-local, not portable across devices. Data/workspace tests are simulated; visual layout, touch, physical USB, live deployment and real browser workflow remain unverified.
+Compatibility: additive optional roles/notes in version-1 series file. Older builds may discard these fields when saving; keep the earlier app and pre-update data backup. No new multi-window editing or combined Manuscript/Writing Desk. No live data has been changed.
