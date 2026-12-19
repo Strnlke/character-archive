@@ -274,6 +274,9 @@ function seriesEventYear(event){
   return match?Number(match[1]):null;
 }
 function seriesEventDay(event){
+  const t=tlTiming(event);
+  if(t.dayType==='date'&&tlDateValid(t.date))return (Number(t.date.slice(5,7))-1)*32+Number(t.date.slice(8));
+  if(t.dayType==='month'&&tlMonthValid(t.month))return (Number(t.month.slice(5))-1)*32;
   const value=String(event.dateText||'').trim();
   const isIso=/^\d{4}-\d{1,2}-\d{1,2}$/.test(value);
   const isEnglish=/^(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:,?\s+\d{4})?$/i.test(value);
@@ -310,7 +313,7 @@ async function renderSeriesTimeline(series,host){
 function seriesEventButton(entry){
   const b=el('button','seriesEvent');b.type='button';
   b.append(el('strong','',entry.event.title));
-  const meta=el('span','muted',entry.book.name+(entry.event.dateText?' · '+entry.event.dateText:''));b.append(meta);
+  const meta=el('span','muted',[entry.book.name,entry.event.dateText,tlEventLabel(entry.event)].filter(Boolean).join(' · '));b.append(meta);
   if(entry.event.notes)b.append(el('span','muted',entry.event.notes.slice(0,140)));
   b.onclick=async()=>{await chooseNovel(entry.book.id);if(state.novel?.id===entry.book.id){await showTimeline();openTimelineEventDialog(entry.event.id);}};
   return b;

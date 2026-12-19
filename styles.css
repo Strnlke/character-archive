@@ -549,3 +549,9 @@ html{scroll-padding-top:calc(var(--bookshelf-topbar-height) + 20px)}
 /* v4.5.1 recovery-only layout */
 .recoveryHelp{padding:12px 14px;border:1px solid #42536a;border-radius:10px;background:rgba(85,120,170,.08)}
 .recoveryHelp p{margin:7px 0;line-height:1.45}.recoveryHelp ol{padding-left:22px;margin:8px 0 6px}.recoveryNameRow{display:flex;gap:8px;align-items:center}.recoveryNameRow input{min-width:0;flex:1}.recoveryOtherOptions{margin-top:12px}.recoveryOtherOptions summary{cursor:pointer;color:var(--muted,#aab9cf)}#recoveryTechnical{overflow-wrap:anywhere}
+
+/* v4.6 adaptive canvases: only wide visual workspaces consume available width.
+   Bookshelf, novel gallery, editor, notes and manuscript retain their own caps. */
+#treeView,#timelineView{width:100%;max-width:none;min-width:0}
+#treeView .treeEditPanel{max-width:1240px;margin-left:auto;margin-right:auto}
+#treeView .tree44Workspace,#treeView .treeViewport{min-width:0;width:100%}

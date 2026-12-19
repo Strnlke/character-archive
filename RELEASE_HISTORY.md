@@ -1,5 +1,20 @@
 # Release History — Character Bookshelf
 
+## v4.6 — Timeline Workspace & Adaptive Scaling (QA candidate)
+
+**December 19, 2026 | Base: complete v4.5.11, confirmed as Aaron's deployed version.**
+
+- **Standard** combines the list and hourly day layouts in one workspace. Shared date controls navigate all years, a selected year, month and exact day, or numbered story days. Hourly is available only for an exact calendar or story day. Character filters, optional character lanes, time intervals and original event editing are retained.
+- Optional **Month Calendar** marks exact event dates and overnight continuations. Events can be year-only, month-only, exact-day, numbered story-day, or relative/undated. Month-only events appear under Unspecified day, not on an invented calendar date. Freeform date text remains supported.
+- **Chronology Map** replaces Timeline Graph: use it for the broad order and distance between story events across years, with chronological or evenly spaced markers, not as a daily planner. Month-only events use a month-range marker. Zoom, pan, Full screen and SVG export remain.
+- One floating **Add Event** stays accessible while scrolling and prefills only the selected precision. The existing event editor, verified save, Undo and recovery paths are retained. Filtered manual reordering preserves the relative order of unrelated events.
+- **Adaptive scaling:** Timeline and Character Tree canvases now expand to use available workspace width, supporting ultrawide displays without automatically enlarging cards or changing saved tree positions. Wide hourly tracks use spare space. Narrow layouts retain scrollable canvases and stack the optional calendar. The maps workspace retains its existing responsive viewport. Bookshelf, character forms, reader/manuscript, notes and Writing Desk keep their existing comfortable widths.
+- No multi-window, docking, Windows snapping, Binder Export, or Glass UI in this release. Multi-window remains independent development; no version number assigned here. The app remains user-controlled and non-AI.
+
+**Compatibility:** Additive optional `timing.dayType: "month"` and `timing.month: "YYYY-MM"`; timeline schema version remains 1. No forced migration, automatic date assignment, new dependencies, or live library modification. Do not edit new month-only events using v4.5.11 or earlier; older editors do not understand the new precision. Export/back up the complete library before trying this build and keep v4.5.11.
+
+**QA:** 97 fresh Node checks passed (73 inherited, 24 focused on v4.6), including simulated storage, failed-write recovery, Undo, partial precision, filters, calendar markers, legacy metadata, SVG projection and adaptive geometry. Two prior Node version assertions and two browser version assertions were updated, and the Timeline browser suite was adapted for shared controls and real ultrawide viewport checks. The Chromium launch was attempted but failed because its executable is missing; no browser tests completed. Real desktop/mobile geometry, live Edge, physical USB behavior, and live deployment remain unverified. See current QA report for acceptance steps before using live data.
+
 ## v4.5.11 — Character Profile & Parent-Link Hotfix (QA candidate)
 
 **December 16, 2026 | Base: complete v4.5.10.** Add the optional free-text **Hometown / Place of Origin** field to Basic Information for new and existing character sheets, stored as `basic.hometown`. Existing profiles without the field display it blank and are not migrated on open. Reviewed character JSON imports, search, profile export section models and revision comparisons use the field. Absence in an import is not a deletion.

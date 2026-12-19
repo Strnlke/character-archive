@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1018">
   <title>Character Bookshelf</title>
-  <link rel="stylesheet" href="styles.css?v=4.5.6">
+  <link rel="stylesheet" href="styles.css?v=4.6">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=4.5.6">
   <link rel="stylesheet" href="tree-v44.css?v=4.5.6">
-  <link rel="stylesheet" href="timeline-v452.css?v=4.5.10">
+  <link rel="stylesheet" href="timeline-v452.css?v=4.6">
   <script src="tree-v44.js?v=4.5.11" defer></script>
   <script src="pdf-v456.js?v=4.5.6" defer></script>
-  <script src="app.js?v=4.5.11" defer></script>
-  <script src="series-v41.js?v=4.2.3" defer></script>
+  <script src="app.js?v=4.6" defer></script>
+  <script src="series-v41.js?v=4.6" defer></script>
   <script src="manuscript-v41.js?v=4.5.6" defer></script>
   <script src="features-v412.js?v=4.5.6" defer></script>
   <link rel="stylesheet" href="mobile-v413.css?v=4.2.3">
@@ -215,12 +215,18 @@
       </section>
       <section id="timelineView" class="timelineView hidden" aria-labelledby="timelineViewTitle">
         <div class="profileNav"><button id="timelineShelfBtn" class="textButton" type="button">Bookshelf</button><span class="navSep">/</span><button id="timelineCharsBtn" class="textButton" type="button">All characters</button><span class="navSep">/</span><button id="timelineTreeBtn" class="textButton" type="button">Character tree</button><span class="navSep">/</span><span>Timeline</span></div>
-        <div class="novelHeading"><div><p class="pageKicker">STORY CHRONOLOGY</p><h1 id="timelineViewTitle">Timeline</h1><p>Events added in character profiles appear here automatically. Add your own events, choose the people involved, and set the order.</p></div><button id="addTimelineEventBtn" type="button" class="primary">＋ Add Event</button></div>
-        <div class="timelineViewControls"><nav id="timelineViewNav" class="timelineViewNav" aria-label="Timeline views"><button type="button" data-mode="standard" aria-pressed="true">Standard</button><button type="button" data-mode="graph" aria-pressed="false">Graph</button><button type="button" data-mode="hourly" aria-pressed="false">Hourly</button></nav>
-        <div class="timelineToolbar"><div class="timelineModes"><button id="timelineAllMode" type="button" class="timelineMode selected">All Characters</button><button id="timelineCharacterMode" type="button" class="timelineMode">By Character</button></div><label id="timelineFilterWrap" class="hidden">Character <select id="timelineCharacterFilter"></select></label><span id="timelineEventCount" class="count"></span></div></div>
-        <div id="timelineEntries" class="timelineEntries"></div>
-        <section id="timelineVisual" class="timelineVisual hidden" aria-label="Visual timeline"></section>
-        <p id="timelineStandardTip" class="timelineTip">Date is optional. Events with known years are grouped chronologically; within a year, use the arrows to change the order. Relative or undated events are kept in a separate group. No story events are generated from freeform notes automatically.</p>
+        <div class="novelHeading"><div><p class="pageKicker">STORY CHRONOLOGY</p><h1 id="timelineViewTitle">Timeline</h1><p>Organize story events at any level of date and time precision.</p></div></div>
+        <div class="timelineViewControls"><nav id="timelineViewNav" class="timelineViewNav" aria-label="Timeline views"><button type="button" data-mode="standard" aria-pressed="true">Standard</button><button type="button" data-mode="graph" aria-pressed="false">Chronology Map</button></nav></div>
+        <div class="tlWorkspace">
+          <div id="tlWorkspaceControls" class="tlWorkspaceControls"></div>
+          <div class="timelineToolbar"><div class="timelineModes"><button id="timelineAllMode" type="button" class="timelineMode selected">All Characters</button><button id="timelineCharacterMode" type="button" class="timelineMode">By Character</button></div><label id="timelineFilterWrap" class="hidden">Character <select id="timelineCharacterFilter"></select></label><span id="timelineEventCount" class="count"></span></div>
+          <div id="tlMainArea" class="tlMainArea">
+            <div class="tlMainContent"><div id="timelineEntries" class="timelineEntries"></div><section id="timelineVisual" class="timelineVisual hidden" aria-label="Visual timeline"></section></div>
+            <aside id="tlMonthCalendar" class="tlMonthCalendar hidden" aria-label="Month calendar"></aside>
+          </div>
+          <p id="timelineStandardTip" class="timelineTip">Dates and times are optional. Use the arrows or drag within a group to adjust manual order. Events from character profiles appear here automatically; freeform notes are never converted into events.</p>
+        </div>
+        <button id="addTimelineEventBtn" type="button" class="primary tlFloatingAdd">＋ Add Event</button>
       </section>
       <section id="manuscriptView" class="manuscriptView hidden" aria-labelledby="manuscriptTitle">
         <nav class="profileNav" aria-label="Manuscript navigation"><button id="manuscriptShelfBtn" class="textButton" type="button">Bookshelf</button><span class="navSep">/</span><button id="manuscriptNovelBtn" class="textButton" type="button">All characters</button><span class="navSep">/</span><span class="navNow" aria-current="page">Manuscript</span></nav>
@@ -395,7 +401,7 @@
     <form id="timelineEventForm" class="dialogBody">
       <h2 id="timelineDialogHeading">Add Timeline Event</h2>
       <div class="timelineFormGrid"><label class="wide">Event title<input id="eventTitleInput" maxlength="180" required placeholder="Event title"></label><label>Year (optional)<input id="eventYearInput" type="number" min="-9999" max="9999" placeholder="2008"></label><label>Date or relative time<input id="eventDateInput" maxlength="100" placeholder="July 12, or three days later"></label></div>
-      <details id="tlTimingFields" class="tlTimingFields" hidden><summary>Optional day, time &amp; color</summary><div class="tlTimingGrid"><label>Day type<select id="tlDayType"><option value="none">No exact day</option><option value="date">Calendar date</option><option value="story">Numbered story day</option></select></label><label id="tlDateWrap" hidden>Calendar date<input id="tlEventDate" type="date" min="0001-01-01" max="9999-12-31"></label><label id="tlStoryWrap" hidden>Story day<input id="tlEventStoryDay" type="number" min="1" max="999999" step="1" placeholder="1"></label><label>Start time<input id="tlStartTime" type="time"></label><label>End time (optional)<input id="tlEndTime" type="time"></label><label class="tlCheck"><input id="tlNextDay" type="checkbox"> Ends next day</label><label>Event color<select id="tlEventColor"><option value="default">Default</option><option value="blue">Blue</option><option value="green">Green</option><option value="purple">Purple</option><option value="amber">Amber</option><option value="rose">Rose</option><option value="teal">Teal</option></select></label><p class="helper tlWide">All fields are optional. A calendar date supplies the year if blank. Times without an exact day stay unplaced; durations can span midnight but must be shorter than 24 hours.</p><p id="tlPrecisionError" class="errorText tlWide" role="alert"></p></div></details>
+      <details id="tlTimingFields" class="tlTimingFields" hidden><summary>Optional day, time &amp; color</summary><div class="tlTimingGrid"><label>Day type<select id="tlDayType"><option value="none">No exact day</option><option value="month">Year and month only</option><option value="date">Calendar date</option><option value="story">Numbered story day</option></select></label><label id="tlMonthWrap" hidden>Month and year<input id="tlEventMonth" type="month" min="0001-01" max="9999-12"></label><label id="tlDateWrap" hidden>Calendar date<input id="tlEventDate" type="date" min="0001-01-01" max="9999-12-31"></label><label id="tlStoryWrap" hidden>Story day<input id="tlEventStoryDay" type="number" min="1" max="999999" step="1" placeholder="1"></label><label>Start time<input id="tlStartTime" type="time"></label><label>End time (optional)<input id="tlEndTime" type="time"></label><label class="tlCheck"><input id="tlNextDay" type="checkbox"> Ends next day</label><label>Event color<select id="tlEventColor"><option value="default">Default</option><option value="blue">Blue</option><option value="green">Green</option><option value="purple">Purple</option><option value="amber">Amber</option><option value="rose">Rose</option><option value="teal">Teal</option></select></label><p class="helper tlWide">All fields are optional. A calendar date or month supplies the year if blank. A month-only event has no assumed day. Times without an exact day stay unplaced; durations can span midnight but must be shorter than 24 hours.</p><p id="tlPrecisionError" class="errorText tlWide" role="alert"></p></div></details>
       <fieldset class="eventCharacterField"><legend>Characters involved (choose any)</legend><div id="eventCharacterChoices" class="eventCharacterChoices"></div></fieldset>
       <label>Event notes<textarea id="eventNotesInput" rows="4" placeholder="Describe this event…"></textarea></label>
       <div class="dialogActions"><button id="cancelEventBtn" type="button" class="quiet">Cancel</button><button class="primary" type="submit">Save event</button></div>
@@ -446,11 +452,11 @@
   <dialog id="revisionHistoryDialog" class="revisionHistoryDialog" aria-labelledby="revisionHistoryHeading"><div class="dialogBody"><h2 id="revisionHistoryHeading">Character Revision History</h2><p class="helper">Saved snapshots from earlier editing sessions. Restoring a revision first backs up your current profile.</p><div id="revisionHistoryList" class="revisionHistoryList"></div><div class="dialogActions"><button id="closeRevisionsBtn" type="button" class="quiet">Close</button></div></div></dialog>
   <footer class="appFooter" id="appFooter">
     <div class="footerBrand"><span class="footerSymbol" aria-hidden="true">✦</span> Character Bookshelf</div>
-    <div class="footerLinks"><button id="footerStorageBtn" type="button" class="footerLink">Storage status</button><button id="releaseNotesBtn" type="button" class="footerLink">Release notes</button><button id="footerTutorialBtn" type="button" class="footerLink">Tutorial</button><span id="footerVersion" class="footerVersion">v4.5.11</span></div>
+    <div class="footerLinks"><button id="footerStorageBtn" type="button" class="footerLink">Storage status</button><button id="releaseNotesBtn" type="button" class="footerLink">Release notes</button><button id="footerTutorialBtn" type="button" class="footerLink">Tutorial</button><span id="footerVersion" class="footerVersion">v4.6</span></div>
   </footer>
   <dialog id="tutorialDialog" class="tutorialDialog" aria-labelledby="tutorialDialogTitle">
     <div class="tutorialDialogBar"><strong id="tutorialDialogTitle">Getting Started · Character Bookshelf</strong><div><button id="tutorialPopBtn" type="button" class="quiet">↗ Pop out</button><button id="tutorialCloseBtn" type="button" class="primary">Close</button></div></div>
-    <iframe id="tutorialFrame" title="Character Bookshelf illustrated tutorial" loading="lazy" src="tutorial.html?v=4.5.11"></iframe>
+    <iframe id="tutorialFrame" title="Character Bookshelf illustrated tutorial" loading="lazy" src="tutorial.html?v=4.6"></iframe>
   </dialog>
   <dialog id="releaseHistoryDialog" class="releaseHistoryDialog" aria-labelledby="releaseHistoryTitle"><div class="dialogBody"><div class="releaseHistoryHeading"><div><p class="pageKicker">APPLICATION HISTORY</p><h2 id="releaseHistoryTitle">Release notes</h2></div><button id="closeReleaseHistoryBtn" type="button" class="quiet">Close</button></div><p class="helper">The evolution of Character Bookshelf, beginning with its first working USB release.</p><div id="releaseHistoryList" class="releaseHistoryList"></div></div></dialog>
   <!-- Dedicated in-app page: not a dialog. The writer's authorized directory handle remains in the parent tab. -->
