@@ -52,7 +52,7 @@ const folderSafe = value => {
 };
 const randomId = () => crypto.randomUUID();
 const dateNow = () => new Date().toISOString();
-const status = (message, kind = '') => { $('saveStatus').textContent = message; $('saveStatus').dataset.kind = kind; };
+const status = (message, kind = '') => { const lost=storageWatchIncident(); $('saveStatus').textContent = lost?'Storage unavailable — recovery needed':message; $('saveStatus').dataset.kind = lost?'bad':kind; };
 let toastTimer;
 function toast(message, isError = false) {
   const t = $('toast');
@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.7.2';
+const APP_VERSION = '4.7.3';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.7.3','Storage Disconnect Hotfix',['Detect unavailable library storage while idle and during navigation','Restore the storage recovery prompt and persistent warning','Require a verified original-location retry or independent recovery copy']],
   ['4.7.2','Navigation Restoration and Maps Hotfix',['Restored the v4.7 toolbar layout','Click outside map dropdowns to dismiss without editing','Navigation design freeze through January 3, 2027']],
   ['4.7.1','Design and Binder Refinement',['Centered Character Tree opening and fit','Refined light appearance, workspace layout and toolbar','Print-ready binder pagination and updated tutorial']],
   ['4.7','Writing Workspace Expansion',['Optional side-by-side Manuscript and Writing Desk with adjustable panels','Dark, Light and System appearance preferences; existing covers and map colors preserved','Configurable Novel Binder Export in Word and PDF','Writer preferences remain portable; verified draft save and recovery paths unchanged']],
@@ -146,6 +147,72 @@ const memoryRecovery = {
   lastVerified:null, lastFailure:null, disconnected:false, active:false, refreshing:false,
   scanId:0, writeSerial:0, lastReport:null, lastRecoveryFolder:null, lastRecoveryHandle:null
 };
+// A folder handle can remain present after its physical drive is removed.
+// Read the small, required manifest from disk; optional missing files are not
+// evidence of a disconnect. No permission prompts, writes or library scans.
+const STORAGE_WATCH_INTERVAL=3000, STORAGE_WATCH_TIMEOUT=8000;
+const storageWatch={installed:false,root:null,generation:0,incident:null,flight:null,retry:false};
+function storageWatchReset(){
+  storageWatch.root=state.root;storageWatch.generation++;storageWatch.incident=null;
+  storageWatch.flight=null;storageWatch.retry=false;
+}
+function storageWatchIncident(){return !!(state.root&&storageWatch.root===state.root&&storageWatch.incident);}
+function storageWatchBlocked(){return storageWatchIncident()&&!storageWatch.retry;}
+function storageWatchPresent(){
+  if(!storageWatchIncident()||recoveryBusy||$('recoveryDialog').open)return;
+  if(memoryRecovery.lastRecoveryHandle&&memoryRecovery.lastReport){
+    $('recoveryDialog').showModal();return; // Preserve an already verified recovery copy.
+  }
+  recoveryOffer('The selected library is unavailable. Reconnect your drive and try the original location again, or choose a new recovery location. '+storageWatch.incident);
+}
+function storageWatchMark(error){
+  if(!state.root||storageWatch.root!==state.root)return;
+  const first=!storageWatch.incident;
+  storageWatch.incident=String(error?.message||error||'Storage could not be read.');
+  memoryRecovery.lastFailure=storageWatch.incident;memoryRecovery.disconnected=true;
+  status('Storage unavailable','bad');renderStorageStatus();
+  if(first&&!recoveryBusy&&!$('recoveryDialog').open)recoveryOffer('The selected library is unavailable. Reconnect your drive and try the original location again, or choose a new recovery location. '+storageWatch.incident);
+}
+async function storageWatchRead(root,timeout=STORAGE_WATCH_TIMEOUT){
+  let timer;
+  try{
+    return await Promise.race([(async()=>{
+      if(typeof root.queryPermission==='function'&&await root.queryPermission({mode:'readwrite'})!=='granted')throw Error('Library folder permission is unavailable.');
+      const handle=await root.getFileHandle('character-archive-manifest.json');
+      const file=await handle.getFile();
+      const manifest=JSON.parse(new TextDecoder().decode(await file.arrayBuffer()));
+      validateManifest(manifest);
+      return true;
+    })(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Library storage is not responding.')),timeout);})]);
+  }finally{clearTimeout(timer);}
+}
+function storageWatchCheck(){
+  if(!state.root||!memoryRecovery.active||recoveryBusy)return Promise.resolve(true);
+  if(storageWatch.root!==state.root)storageWatchReset();
+  if(storageWatchIncident())return Promise.resolve(false);
+  if(storageWatch.flight)return storageWatch.flight;
+  const root=state.root,generation=storageWatch.generation;
+  const current=()=>root===state.root&&generation===storageWatch.generation;
+  const flight=storageWatchRead(root).then(()=>{
+    if(current()&&!storageWatchIncident()&&memoryRecovery.disconnected){memoryRecovery.disconnected=false;renderStorageStatus();}
+    return true;
+  },error=>{
+    if(current())storageWatchMark(error);
+    return false;
+  }).finally(()=>{if(current()&&storageWatch.flight===flight)storageWatch.flight=null;});
+  storageWatch.flight=flight;return flight;
+}
+function storageWatchInstall(){
+  if(storageWatch.installed)return;
+  storageWatch.installed=true;
+  const probe=()=>{if(!document.hidden)void storageWatchCheck();};
+  setInterval(probe,STORAGE_WATCH_INTERVAL);
+  window.addEventListener('focus',probe);
+  document.addEventListener('visibilitychange',probe);
+}
+function storageWatchFailure(root=state.root){
+  if(storageWatch.installed&&root===state.root&&!storageWatch.retry)void storageWatchCheck();
+}
 const encoder = new TextEncoder();
 function sameBytes(a,b) {
   if(!a||!b||a.byteLength!==b.byteLength)return false;
@@ -254,12 +321,14 @@ async function captureRecoverySnapshot() {
   }
 }
 function beginVolatileRecovery(seed=null) {
+  storageWatchReset();
   memoryRecovery.scanId++;
   memoryRecovery.files.clear();memoryRecovery.pending.clear();memoryRecovery.versions.clear();
   memoryRecovery.handles=new WeakMap();memoryRecovery.bytes=0;
   memoryRecovery.complete=false;memoryRecovery.scanning=false;
   memoryRecovery.partialReason='Loading library into RAM';
   memoryRecovery.lastVerified=null;memoryRecovery.lastFailure=null;
+  memoryRecovery.lastRecoveryHandle=null;memoryRecovery.lastReport=null;memoryRecovery.lastRecoveryFolder=null;
   memoryRecovery.disconnected=false;memoryRecovery.active=true;
   // On a verified recovery switch, keep the recovered bytes in RAM rather
   // than discarding them while a second drive is being read. Normal library
@@ -280,8 +349,9 @@ async function rememberRead(handle,bytes) {
 }
 function storageFailed(error) {
   memoryRecovery.lastFailure=String(error?.message||error);
-  memoryRecovery.disconnected=error?.name==='NotFoundError'||error?.name==='NotAllowedError'||error?.name==='NotReadableError';
+  memoryRecovery.disconnected=storageWatchIncident()||error?.name==='NotFoundError'||error?.name==='NotAllowedError'||error?.name==='NotReadableError';
   renderStorageStatus();
+  storageWatchFailure();
 }
 function renderStorageStatus() {
   const host=$('storageStatusDetails');if(!host)return;
@@ -343,7 +413,7 @@ function recoveryControls(busy){
   for(const id of ['saveRecoveryElsewhereBtn','closeRecoveryDialogBtn','retryRecoveryOriginalBtn','downloadRecoveryZipBtn','openRecoveredLibraryBtn'])$(id).disabled=busy;
 }
 function recoveryOffer(message='The original storage location could not be accessed.') {
-  if(recoveryBusy)return;
+  if(recoveryBusy||(storageWatchIncident()&&$('recoveryDialog').open))return;
   $('recoveryHeading').textContent='Storage recovery';
   $('recoveryReason').textContent='Character Bookshelf could not access or safely save to your original location. You can save your available work somewhere else.';
   $('recoveryTechnical').textContent=message;
@@ -483,11 +553,26 @@ async function emergencyDownloadRecoveryZip(){
 async function retryRecoveryOriginal(){
   if(recoveryBusy)return;recoveryControls(true);
   try{
+    if(storageWatchIncident()){
+      const root=state.root;
+      // Only this user-initiated retry may request permission or restore writes.
+      if(typeof root.queryPermission==='function'&&await root.queryPermission({mode:'readwrite'})!=='granted'){
+        if(await root.requestPermission({mode:'readwrite'})!=='granted')throw Error('Library folder permission was not granted.');
+      }
+      await storageWatchRead(root);
+      if(root!==state.root)throw Error('Library location changed during retry.');
+      storageWatch.retry=true;
+    }
+    if(typeof qaLeaveMaps==='function'&&!qaLeaveMaps())throw Error('World Maps still has unsaved work or an open tool. Close this warning temporarily to finish or recover that map, then retry.');
     if(await refreshCurrentView()){$('recoveryDialog').close();return;}
     $('recoverySaveStatus').textContent='The original location still cannot be used safely. Choose another folder to save your work.';
-  }finally{recoveryControls(false);}
+  }catch(error){
+    $('recoverySaveStatus').textContent='The original location still cannot be used safely. Choose another folder to save your work.';
+    $('recoveryTechnical').textContent=String(error?.message||error);
+  }finally{storageWatch.retry=false;recoveryControls(false);}
 }
 async function openRecoveredLibrary() {
+  if(typeof qaLeaveMaps==='function'&&!qaLeaveMaps()){toast('Finish or recover the open map before switching libraries. Close this warning temporarily to access the map.',true);return;}
   if(typeof ms455Unconfirmed==='function'&&ms455Unconfirmed()){toast('Finish or cancel the open manuscript editor before switching libraries. You can close this recovery window and keep your writing.',true);return;}
   const root=memoryRecovery.lastRecoveryHandle;if(!root||recoveryBusy)return;
   recoveryControls(true);
@@ -651,6 +736,7 @@ async function retryPendingWrites() {
 }
 async function refreshCurrentView() {
   if (!state.root || undoBusy) return;
+  if(storageWatchBlocked()){storageWatchPresent();return false;}
   const refreshBtn = $('refreshViewBtn');
   refreshBtn.disabled = true;
   const page = pageType(), writerId = state.writer?.id, novelId = state.novel?.id, characterId = state.active?.id, seriesId=state.activeSeries;
@@ -672,9 +758,9 @@ async function refreshCurrentView() {
     if (page === 'writers') {
       setStage('writer');
     } else if (writerId && manifest.writers.some(w => w.id === writerId)) {
-      await chooseWriter(writerId);
+      if(!(await chooseWriter(writerId)))throw Error('Could not reload the writer.');
       if (!['bookshelf','search','series'].includes(page) && novelId && state.novels.some(n => n.id === novelId)) {
-        await chooseNovel(novelId);
+        if(!(await chooseNovel(novelId)))throw Error('Could not reload the novel.');
         if (page === 'manuscript') {await showManuscript();if(manuscriptMode&&typeof msSwitch==='function')await msSwitch(manuscriptMode);}
         else if (page === 'tree') await showTree();
         else if (page === 'timeline') await showTimeline();
@@ -694,6 +780,10 @@ async function refreshCurrentView() {
     }
     undoByPage.delete(oldScope);
     updateUndoButton();
+    if(storageWatchIncident()){
+      if(!storageWatch.retry)throw Error('Original library requires recovery.');
+      await storageWatchRead(state.root);storageWatchReset();
+    }
     memoryRecovery.lastFailure=null;memoryRecovery.disconnected=false;renderStorageStatus();
     memoryRecovery.refreshing=false;
     void captureRecoverySnapshot(); // reconcile other writers/files when possible
@@ -744,7 +834,17 @@ async function readJSON(handle) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 async function putFile(directory, filename, content) {
-  const handle = await directory.getFileHandle(filename, { create: true });
+  let handle;
+  try{
+    if(storageWatchBlocked()){storageWatchPresent();throw Error('Storage unavailable. Reconnect or recover your library first.');}
+    handle=await directory.getFileHandle(filename, { create: true });
+  }
+  catch(error){
+    const base=await recoveryPath(directory);
+    const path=base===null?null:[base,filename].filter(Boolean).join('/');
+    if(path&&memoryRecovery.active&&!isManuscriptReferencePath(path))memoryRecovery.pending.set(path,{bytes:await contentBytes(content),reason:error.message});
+    storageFailed(error);throw error;
+  }
   await writeHandle(handle, content);
   return handle;
 }
@@ -753,6 +853,7 @@ async function writeHandle(handle, content) {
   const tracked=path!==null&&memoryRecovery.active && !isManuscriptReferencePath(path);
   const baseline=tracked?memoryRecovery.files.get(path):null;
   try {
+    if(storageWatchBlocked()){storageWatchPresent();throw Error('Storage unavailable. Reconnect or recover your library first.');}
     // Compare with the original read to avoid overwriting changes made by another
     // computer or an external editor. Never silently replace a conflicting file.
     if(tracked&&baseline){
@@ -773,8 +874,9 @@ async function writeHandle(handle, content) {
       memoryRecovery.pending.delete(path);
     }
     if(path && /\.json$/i.test(path))invalidateSearchIndex();
-    memoryRecovery.lastVerified=dateNow();memoryRecovery.lastFailure=null;
-    memoryRecovery.disconnected=false;renderStorageStatus();
+    memoryRecovery.lastVerified=dateNow();
+    if(!storageWatchIncident()){memoryRecovery.lastFailure=null;memoryRecovery.disconnected=false;}
+    renderStorageStatus();
   }catch(error){
     if(tracked)memoryRecovery.pending.set(path,{bytes:bytes.slice(),reason:error.message});
     storageFailed(error);
@@ -924,6 +1026,7 @@ async function flushProfile() {
   state.saveTimer = null;
   if (state.saving) return state.saving;
   if (!state.active || !hasUnsaved()) return true;
+  if(storageWatchBlocked()){storageWatchPresent();return false;}
   const character = state.active;
   const epoch = state.epoch;
   state.saving = (async () => {
@@ -968,7 +1071,9 @@ async function flushProfile() {
   finally { state.saving = null; }
 }
 async function flush() {
+  if(storageWatchBlocked()){storageWatchPresent();return false;}
   if(typeof qaDiskFlush==='function')await qaDiskFlush();
+  if(storageWatchBlocked()){storageWatchPresent();return false;}
   if(typeof seriesWriteBusy!=='undefined'&&seriesWriteBusy){toast('Wait for the series save to finish.',true);return false;}
   if(typeof msFlush==='function'&&!(await msFlush()))return false;
   const profileOk = await flushProfile();
@@ -1002,7 +1107,7 @@ function clearNovelState() {
 function clearRootState() {
   memoryRecovery.scanId++; memoryRecovery.active=false;
   clearUndo();
-  state.root = null; state.selectedLocation = null; state.manifest = null; state.writer = null; state.writerDir = null;
+  state.root = null; storageWatchReset(); state.selectedLocation = null; state.manifest = null; state.writer = null; state.writerDir = null;
   state.novels = []; clearNovelState();
 }
 async function askName(title, label, hint = '') {
@@ -1087,6 +1192,7 @@ function validateManifest(manifest) {
   }
 }
 async function selectFolder() {
+  if(storageWatchBlocked()){storageWatchPresent();return;}
   if(writerFolderBusy||seriesWriteBusy){toast('Finish saving or importing before changing libraries.',true);return;}
   $('folderError').classList.add('hidden');
   if (!window.isSecureContext || typeof window.showDirectoryPicker !== 'function') {
@@ -1106,8 +1212,10 @@ async function selectFolder() {
         toast('Folder write permission was not granted.', true); return;
       }
     }
+    if(state.root&&!(await storageWatchCheck())){storageWatchPresent();return;}
     const { root, manifest, existing } = await resolveLibraryLocation(selected);
     const routeToRestore = savedNavigation();
+    if(storageWatchBlocked()){storageWatchPresent();return;}
     clearRootState();
     state.root = root;
     state.selectedLocation = selected;
@@ -1497,12 +1605,13 @@ async function deleteWriter(id) {
 }
 
 async function chooseWriter(id) {
-  if(writerFolderBusy){toast('Finish importing the writer first.',true);return;}
-  if (!(await flush())) { toast('Save your changes before switching writers.', true); return; }
+  if(writerFolderBusy){toast('Finish importing the writer first.',true);return false;}
+  if (!(await flush())) { toast('Save your changes before switching writers.', true); return false; }
   const writer = state.manifest.writers.find(w => w.id === id);
-  if (!writer) return;
+  if (!writer) return false;
+  const root=state.root;
   try {
-    const directory = await state.root.getDirectoryHandle(writer.folder);
+    const directory = await root.getDirectoryHandle(writer.folder);
     const novels = [];
     for await (const [folderName, handle] of directory.entries()) {
       if (handle.kind !== 'directory') continue;
@@ -1511,6 +1620,7 @@ async function chooseWriter(id) {
         if (novel.type === 'character-archive-novel') novels.push({ ...novel, folder: folderName });
       } catch (error) { if (error.name !== 'NotFoundError') throw error; }
     }
+    if(root!==state.root||storageWatchBlocked()){storageWatchPresent();return false;}
     invalidateSearchIndex(); state.series=[];state.activeSeries=null;
     state.writer = writer; state.writerDir = directory; state.novels = novels.sort((a,b) => a.name.localeCompare(b.name));
     state.series=await loadSeries(directory);
@@ -1522,8 +1632,8 @@ async function chooseWriter(id) {
     setStage('workspace');
     status('Library ready');
     await showBookshelf();
-    cbRememberWriter(writer.id);maybeShowBackupReminder();
-  } catch (error) { toast('Could not open writer: ' + error.message, true); }
+    cbRememberWriter(writer.id);maybeShowBackupReminder();return !storageWatchBlocked();
+  } catch (error) { storageWatchFailure(root);toast('Could not open writer: ' + error.message, true);return false; }
 }
 function renderNovelSelect() {
   const select = $('novelSelect'); select.replaceChildren();
@@ -1574,7 +1684,7 @@ async function chooseNovel(id) {
   if (!(await flush())) { toast('Save your changes before switching novels.', true); renderNovelSelect(); return false; }
   const novel = state.novels.find(n => n.id === id);
   if (!novel) return false;
-  const writerDir=state.writerDir,writerId=state.writer?.id;
+  const writerDir=state.writerDir,writerId=state.writer?.id,root=state.root;
   try {
     const directory = await writerDir.getDirectoryHandle(novel.folder);
     const charsDir = await directory.getDirectoryHandle('characters', { create: true });
@@ -1592,7 +1702,7 @@ async function chooseNovel(id) {
       profile._filename = filename;
       characters.push(profile);
     }
-    if(state.writerDir!==writerDir||state.writer?.id!==writerId)return false;
+    if(state.writerDir!==writerDir||state.writer?.id!==writerId||storageWatchBlocked()){storageWatchPresent();return false;}
     clearNovelState();
     state.novel = novel; state.novelDir = directory;if(typeof qaRememberNovel==='function')qaRememberNovel(novel.id);if(typeof qaPrefs==='object')$('gallerySort').value=qaPrefs.sort; state.charsDir = charsDir; state.portraitsDir = portraitsDir;
     state.characters = characters.sort((a,b) => a.name.localeCompare(b.name));
@@ -1600,7 +1710,7 @@ async function chooseNovel(id) {
     renderNovelSelect(); renderCharacterList();
     if(typeof qaSuppressLanding==='number')qaSuppressLanding++;try{await showCharacters();}finally{if(typeof qaSuppressLanding==='number')qaSuppressLanding--;}
     if(state.novel?.id!==id||pageType()!=='characters')return false;status('Library ready');return true;
-  } catch (error) { toast('Could not open novel: ' + error.message, true); renderNovelSelect();return false; }
+  } catch (error) { storageWatchFailure(root);toast('Could not open novel: ' + error.message, true); renderNovelSelect();return false; }
 }
 function blankCharacter(name) {
   const now = dateNow();
@@ -2537,6 +2647,7 @@ async function flushTree() {
   clearTimeout(state.treeTimer); state.treeTimer = null;
   if (state.treeSaving) return state.treeSaving;
   if (!treeUnsaved() || !state.novelDir) return true;
+  if(storageWatchBlocked()){storageWatchPresent();return false;}
   const dir = state.novelDir, meta = state.treeMeta;
   state.treeSaving = (async () => {
     while (treeUnsaved()) {
@@ -4461,11 +4572,12 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.7.2','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.7.3','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }
 function init() {
+  storageWatchInstall();
   cbInstallSettings();if(typeof qaInstall==='function')qaInstall();
   $('treeRelationshipToggle').onclick=()=>{const closed=$('treeAdaptiveArea').classList.toggle('treeConnectionsClosed');$('treeRelationshipToggle').textContent=closed?'Show connections':'Hide connections';$('treeRelationshipToggle').setAttribute('aria-expanded',String(!closed));};
   if(typeof installSeriesDetails==='function')installSeriesDetails();
@@ -4478,7 +4590,7 @@ function init() {
   renderReleaseHistory();
   $('releaseNotesBtn').onclick=()=>$('releaseHistoryDialog').showModal();
   $('closeReleaseHistoryBtn').onclick=()=>$('releaseHistoryDialog').close();
-  $('footerStorageBtn').onclick=()=>{if(!state.root){toast('Connect your library to view storage status.');return;}renderStorageStatus();renderReminderSettings();$('storageStatusDialog').showModal();};
+  $('footerStorageBtn').onclick=()=>{if(!state.root){toast('Connect your library to view storage status.');return;}if(storageWatchBlocked()){storageWatchPresent();return;}renderStorageStatus();renderReminderSettings();$('storageStatusDialog').showModal();};
   renderTreeLegend();
 
   initImportTools();

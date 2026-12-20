@@ -1,5 +1,19 @@
 # Release History — Character Bookshelf
 
+## v4.7.3 — Storage Disconnect Hotfix
+
+**December 20, 2026 | Base: complete v4.7.2. QA candidate; not deployed.**
+
+- Restores the storage recovery prompt after selected library storage becomes unavailable, including when idle on the bookshelf. The supported desktop browser checks the required library manifest every three seconds while visible, and immediately on focus/visibility return or failed navigation/save. It reads the manifest bytes without scanning the library, requesting permissions, or writing files. Slow reads are treated as unavailable after eight seconds; this is not proof of physical removal.
+- A confirmed incident keeps the original folder handle, available RAM snapshot and pending edits, displays a persistent storage warning, and reuses the existing **Storage recovery** dialog. Reconnect and choose **Try original location again**, or choose **Choose new location** to make an independent verified copy. Closing the warning temporarily does not clear the incident; attempting ordinary navigation, Refresh view or changing folders opens recovery again.
+- A successful idle read cannot silently clear a detected incident; the explicit original-location retry checks access, flushes/verifies pending writes and reloads the current view. A failed retry retains the warning. No automatic destination change, new library creation, or fallback to browser-only storage. A late result for a previously selected root cannot flag a new library.
+- Core writes and navigation are guarded while the incident is active. The existing map guard still requires finishing/recovering an open dirty map before switching libraries. Source manuscript and map image files remain excluded from volatile recovery; an incomplete snapshot is not a full backup.
+- No data schema, storage limits, appearance, dimensions, or navigation layout changes. Navigation freeze through January 3, 2027 remains in effect. Per-novel Show Calendar and mobile layout/performance work are deferred.
+- **Verification:** 211 Node checks passed (196 inherited + 15 dedicated recovery checks); browser acceptance attempted but Chromium is unavailable. Actual USB removal in Edge must be confirmed on a disposable copy before relying on this build for writing.
+
+---
+
+
 ## v4.7 - Writing Workspace Expansion (QA candidate)
 
 **December 20, 2026 | Base: complete v4.6.6 Portable Writer Setup.**

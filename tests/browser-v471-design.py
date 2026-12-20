@@ -46,7 +46,7 @@ try:
   page.evaluate("cbPrefs.layout='standard';cbApplyLayout()")
   check('standard tree retains stacked layout',page.locator('#treeAdaptiveArea').evaluate("e=>getComputedStyle(e).display")!='grid')
   check('v4.7 toolbar breakpoints restored',page.evaluate("[qaDirectCount(420),qaDirectCount(1920),qaDirectCount(2200)].join(',')")=='1,3,4')
-  check('updated tutorial uses current version',page.request.get('http://127.0.0.1:'+str(server.server_port)+'/tutorial.html').text().find('Getting Started · v4.7.2')>=0)
+  check('updated tutorial uses current version',page.request.get('http://127.0.0.1:'+str(server.server_port)+'/tutorial.html').text().find('Getting Started · v4.7.3')>=0)
   check('no JavaScript page errors',not errors)
   b.close()
 finally:
