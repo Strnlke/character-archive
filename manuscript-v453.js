@@ -30,7 +30,7 @@ async function msSwitch(mode){
  const serial=msUI.serial,dir=msUI.dir;
  if(mode==='reader'&&!(await msFlush()))return false;
  if(serial!==msUI.serial||dir!==msUI.dir||$('manuscriptView').classList.contains('hidden'))return false;
- return msSetMode(mode);
+ const ok=msSetMode(mode);if(ok&&typeof window.scrollTo==='function')window.scrollTo(0,0);return ok;
 }
 function msLock(){const busy=!!msUI.busy||msUI.loading;for(const b of [...$('msTools').querySelectorAll('button,select,input'),...$('msQuickTools').querySelectorAll('button,select')])b.disabled=busy||!msUI.source||!msUI.marks||!!msUI.pending;for(const b of $('msMarkList').querySelectorAll('button,input,select'))b.disabled=busy||!msUI.source||!!msUI.pending;$('msRetryMarks').disabled=busy||!msUI.pending;$('msRetryMarks').classList.toggle('hidden',!msUI.pending);msDraftStatus();ms454Manage();ms455SyncControls();if(typeof ms47SyncToolbar==='function')ms47SyncToolbar();}
 async function msSave(kind,proposed){if(msUI.busy)return false;const dir=msUI.dir;if(!dir||dir!==state.novelDir||!msValid(kind,proposed))return false;

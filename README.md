@@ -1,3 +1,22 @@
+# Character Bookshelf v4.7.1 - Design and Binder Refinement
+
+Back up the writer library, then extract the update-only ZIP over deployed **v4.7**, preserving paths. Refresh and confirm v4.7.1. Keep the prior app and a separate verified backup. Do not upload writer files.
+
+## v4.7.1 - Design and Binder Refinement (QA candidate)
+
+**December 20, 2026 | Base: complete v4.7 Writing Workspace Expansion.**
+
+- **Appearance:** muted blue-gray Light mode, softer surfaces and shelf shadows, a matching light Character Tree canvas and relationship labels. Dark mode remains default; cover art, character card proportions and maps are not rescaled or recolored. The context toolbar uses More for excess actions and wraps as needed so Settings is accessible.
+- **Combined writing workspace:** unified reader/desk chrome, compact headings and reference metadata, aligned paper surfaces when a reference is loaded, and hidden replacement drop zone once a source exists. Replace manuscript remains available via the context toolbar/More. The reader and draft remain separate, with one instance of each. Narrow windows stack the reader and draft. Existing divider, panel controls, draft saves and standalone Reader/Desk are retained.
+- **Character Tree:** center and fit the visible characters and group frames on entry, Fit all, and fullscreen, with padding on all sides; never write positions just to fit the camera. Manual pan, zoom and find take over the camera. In Adaptive/Expanded layouts at 1450px and up, Edit connections moves beside the canvas; Standard and narrower layouts keep the stacked arrangement. Automatic layout remains the explicit arrangement action.
+- **Binder Export:** cover/title page, actual paginated contents with section and character entries, optional section title pages (on by default), new page for each character, continuation context and numbered footers. PDF pages are laid out before index references are assigned. Editable Word uses bookmarks and PAGE/PAGEREF fields; update fields on open or after editing. Letter/A4; total binding margin None (ordinary 44pt), 0.75, 1 or 1.25 inches; single-sided left or double-sided mirrored margins. Default 1 inch. Color or ink-friendly grayscale, optional saved cover artwork and character portraits (off by default); printed artwork fitted, not stretched. Draft/additions remain explicit opt-ins. No source manuscript or maps. PDF and Word may use different page counts. The cover counts as page 1, without a printed folio. Use actual-size printing and long-edge duplex for portrait pages.
+- **Tutorial:** rewritten current workflow guide, with theme-aware, explicitly illustrative control labels instead of stale screenshots. Covers navigation and pins, storage, settings, workspaces, backups and Binder print options. No current browser screenshots are claimed.
+- **Storage contract:** no content schema change or new migration. Preserve the v4.6.6 verified portable writer setup and v4.7 writer-level workspace preferences; device-local theme, adaptive layout, split width and font sizes remain device-local. Binder selections are transient. No automatic export or new story feature; one active editing instance. Test on a disposable library copy, retain separate backup and prior app release.
+
+**QA:** 187 automated tests passed (174 inherited, 13 new), zero failures/skips. Generated actual 18-page synthetic PDF, checked printed folios, six contents targets and mirrored margins; rendered first four pages. Genuine DOCX opened in LibreOffice and rendered to 17 pages, with six page references resolved to the correct targets. JavaScript syntax and release overlay checked. Browser acceptance attempted but blocked by missing Chromium executable; zero browser checks completed. Visual app layout, native folder access and physical flash-drive acceptance remain user QC. Not deployed.
+
+---
+
 # Character Bookshelf v4.7 - Writing Workspace Expansion
 
 ## v4.7 - Writing Workspace Expansion (QA candidate)

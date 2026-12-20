@@ -14,9 +14,9 @@ def background(h,s,l):
  if s>.4 and (h<.07 or h>.94): return '#fbe8eb' if l<.35 else '#f6dce2'
  if s>.35 and .07<=h<.17: return '#fff1d9'
  if s>.35 and .2<=h<.44: return '#e5f4eb'
- if l<.10:return '#f2f5f9'
- if l<.15:return '#ffffff'
- if l<.20:return '#f1f4f8'
+ if l<.10:return '#e5eaf0'
+ if l<.15:return '#f1f4f9'
+ if l<.20:return '#e8eef5'
  if l<.25:return '#e9eff5'
  if l<.30:return '#e0e9f3'
  if l<.40:return '#d3e1f2'
@@ -117,7 +117,7 @@ def generate(s):
 
 html=(ROOT/'index.html').read_text()
 files=re.findall(r'<link\b[^>]*?href="([^"?]+\.css)(?:\?[^"]*)?"',html)
-files=[f for f in files if f!='theme-v47.css']
+files=[f for f in files if f not in ('theme-v47.css','design-v471.css')]
 header='/* Generated v4.7 light palette. Dark mode is the unchanged base CSS. Art / reader paper / canvas colors are intentionally preserved. */\n'
 app=header+'\n'.join(generate((ROOT/f).read_text()) for f in files)
 app+='''\n/* Preserve art and diagram palette while the surrounding chrome changes. */

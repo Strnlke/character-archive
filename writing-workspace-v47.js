@@ -15,11 +15,12 @@ function ms47ApplyRatio(){
 function ms47ApplyMode(mode){
  const view=$('manuscriptView');if(!view)return;
  const on=mode==='combined';
+ if(on)$('ms471CombinedTitle').textContent=(state.novel?.name||'Novel')+' · Writing workspace';
  view.classList.toggle('ms47Combined',on);
  $('ms47PanelControls').classList.toggle('hidden',!on);$('ms47Divider').classList.toggle('hidden',!on);
  if(!on)$('ms47Panels').open=false;
  ms47ApplyPanels();if(typeof cb47Device!=='undefined')ms47ApplyRatio();
- ms47SyncToolbar(mode);
+ ms47SyncToolbar(mode);ms471ScheduleAlign();
 }
 function ms47SyncToolbar(mode=msUI.mode){
  const select=$('ms47LayoutSelect');if(!select)return;
@@ -32,8 +33,21 @@ function cb47RenderSettings(){
  $('cb47SettingsBinder').disabled=!state.novel||!state.novelDir;
  if(!cb47DeviceOK)$('cbSettingsStatus').textContent='Display preferences apply to this session only.';
 }
+let ms471AlignQueued=false;
+function ms471ScheduleAlign(){
+ if(ms471AlignQueued||typeof requestAnimationFrame!=='function')return;ms471AlignQueued=true;requestAnimationFrame(()=>{
+  ms471AlignQueued=false;const desk=$('msDesk'),spacer=$('ms471DraftSpacer'),draft=$('msDraftText'),view=$('manuscriptView');
+  if(!desk||!spacer||!view||!draft)return;
+  if(!view.classList.contains('ms47Combined')||desk.classList.contains('msFocus')||window.innerWidth<1200||$('manuscriptReady').classList.contains('hidden')){spacer.style.setProperty('--ms471-align','0px');return;}
+  const reader=$('manuscriptPdfLayout').classList.contains('hidden')?$('manuscriptText'):$('manuscriptPdfFrame');
+  const current=spacer.getBoundingClientRect().height,delta=reader.getBoundingClientRect().top-draft.getBoundingClientRect().top+current;
+  const next=Math.max(0,Math.min(270,Math.round(delta)));if(Math.abs(next-current)>1)spacer.style.setProperty('--ms471-align',next+'px');
+ });
+}
 function ms47Install(){
  ms47ApplyMode(msUI.mode);
+ if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(ms471ScheduleAlign);for(const n of [$('manuscriptView'),$('ms47Layout'),$('manuscriptReady'),$('msReaderPanel'),$('manuscriptTextLayout'),$('msQuickTools'),$('manuscriptPdfLayout'),$('msDesk')])if(n)ro.observe(n);}
+ window.addEventListener('resize',ms471ScheduleAlign,{passive:true});
  const select=$('ms47LayoutSelect');
  select.onchange=async()=>{const mode=select.value;select.disabled=true;try{await msSwitch(mode);}finally{ms47SyncToolbar();}};
  for(const [id,k] of Object.entries(MS47_PANEL_FIELDS)){
@@ -76,10 +90,10 @@ function cb47BinderRows(snapshot,selected,breaks=true){
  const head=t=>push(t,{heading:true});
  const detail=(name,text)=>{if(String(text??'').trim()){push(name,{heading:true,size:11,ink:'#536479'});push(text);}};
  for(const k of keys){
-  push(CB47_BINDER_SECTIONS[k],{heading:true,size:21,breakBefore:!!breaks});
+  push(CB47_BINDER_SECTIONS[k],{heading:true,size:21,breakBefore:!!breaks,binderRole:'section',binderKey:k});
   const entries=snapshot[k]||[];
   if(!entries.length){push('No saved entries in this section.');continue;}
-  if(k==='characters')for(const c of entries){head(c.name);for(const sec of c.sections||[]){const filled=sec.entries.filter(r=>r.value);if(!filled.length)continue;head(sec.title);for(const r of filled)detail(r.label,r.value);}}
+  if(k==='characters')for(const c of entries){push(c.name,{heading:true,binderRole:'character',binderId:c.id});for(const sec of c.sections||[]){const filled=sec.entries.filter(r=>r.value);if(!filled.length)continue;head(sec.title);for(const r of filled)detail(r.label,r.value);}}
   else if(k==='timeline')for(const e of entries){head(e.title);detail('When',e.when||'Date unspecified');detail('Characters',e.characters);detail('Notes',e.notes);}
   else if(k==='notes')for(const [i,n] of entries.entries()){head(n.title||'Note '+(i+1));push(n.text);}
   else if(k==='annotations')for(const [i,n] of entries.entries()){head((n.type==='passage'?'Passage':'Chapter / page')+' note '+(i+1));detail('Saved reference',n.reference);push(n.text);}
@@ -105,14 +119,14 @@ function cb47OpenBinder(){
  cb47BinderOwner={root:state.root,writerDir:state.writerDir,dir:state.novelDir,writerId:state.writer.id,novelId:state.novel.id};
  $('cb47BinderNovel').textContent=state.novel.name;
  $('cb47BinderStatus').textContent='';
- const dlg=$('cb47BinderDialog');if(!dlg.open){for(const i of $('cb47BinderForm').querySelectorAll('input[name="binderPart"]'))i.checked=['characters','timeline','notes','annotations'].includes(i.value);dlg.showModal();}return true;
+ const dlg=$('cb47BinderDialog');if(!dlg.open){for(const i of $('cb47BinderForm').querySelectorAll('input[name="binderPart"]'))i.checked=['characters','timeline','notes','annotations'].includes(i.value);$('cb471Cover').checked=false;$('cb471Portraits').checked=false;dlg.showModal();}return true;
 }
 function cb47BinderGuard(owner){if(!cb47BinderCurrent(owner))throw Error('The selected writer or novel changed. Reopen Binder Export.');}
 async function cb47BinderRead(owner,selected){
  cb47BinderGuard(owner);
  const keys=cb47BinderSelection(selected),snapshot={title:state.novel.name,writer:state.writer.name};
  const chars=[...state.characters],charNames=new Map(chars.map(c=>[c.id,c.name]));
- if(keys.includes('characters'))snapshot.characters=chars.sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({name:c.name,sections:exportSections(c)}));
+ if(keys.includes('characters'))snapshot.characters=chars.sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({id:c.id,name:c.name,sections:exportSections(c)}));
  if(keys.includes('timeline')){
   const events=await loadTimelineEvents(owner.dir);cb47BinderGuard(owner);
   snapshot.timeline=sortedTimelineEvents(events).map(e=>({title:e.title,when:[tlEventLabel(e),e.year==null?'':String(e.year),e.dateText].filter((s,i,a)=>s&&a.indexOf(s)===i&&!(i===1&&a[0]?.startsWith(s+'-'))).join(' · '),characters:e.characterIds.map(id=>charNames.get(id)||'Unavailable character').join(', '),notes:e.notes}));
@@ -130,7 +144,7 @@ async function cb47BinderRead(owner,selected){
 async function cb47ExportBinder(){
  if(cb47BinderBusy)return;
  const owner=cb47BinderOwner,form=$('cb47BinderForm'),dialog=$('cb47BinderDialog');
- const selected=cb47BinderSelection([...form.querySelectorAll('input[name="binderPart"]:checked')].map(i=>i.value)),format=$('cb47BinderFormat').value,breaks=$('cb47BinderBreaks').checked;
+ const selected=cb47BinderSelection([...form.querySelectorAll('input[name="binderPart"]:checked')].map(i=>i.value)),format=$('cb47BinderFormat').value,breaks=$('cb47BinderBreaks').checked,print=CB471Binder.options({paper:$('cb471Paper').value,gutter:Number($('cb471Gutter').value),duplex:$('cb471Duplex').value,ink:$('cb471Ink').value,dividers:breaks,cover:$('cb471Cover').checked,portraits:$('cb471Portraits').checked});
  const msg=$('cb47BinderStatus');if(!selected.length){msg.textContent='Select at least one section.';return;}
  if(!['pdf','docx'].includes(format))return;
  cb47BinderBusy=true;const controls=[...form.querySelectorAll('button,input,select')];controls.forEach(c=>c.disabled=true);msg.textContent='Saving pending changes and reading the selected sections…';
@@ -142,7 +156,8 @@ async function cb47ExportBinder(){
   const snapshot=await cb47BinderRead(owner,selected),rows=cb47BinderRows(snapshot,selected,breaks);
   msg.textContent='Preparing reference document…';
   if(format==='pdf'&&rows.reduce((n,r)=>n+r.text.length,0)>CB47_BINDER_PDF_LIMIT)throw Error('This PDF would exceed the 300,000 character limit. Select fewer sections or export Word.');
-  const blob=format==='pdf'?await CBPDF.documentPdf(rows):cb47BinderWord(rows);
+  const artwork=await cb471BinderArtwork(owner,snapshot,print);cb47BinderGuard(owner);
+  const blob=format==='pdf'?await CBPDF.binderPdf(snapshot,rows,print,artwork):CB471Binder.word(snapshot,rows,print,artwork);
   cb47BinderGuard(owner);
   downloadBlob(blob,folderSafe(snapshot.title)+' - Binder.'+format);dialog.close();toast('Binder exported. Original files are unchanged.');
  }catch(e){msg.textContent='Export not prepared: '+e.message;toast(msg.textContent,true);}

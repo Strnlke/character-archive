@@ -46,7 +46,7 @@ function qaSyncAction(b,spec){const st=qaActionState(spec);b.textContent=st.labe
 function qaHideSources(){for(const specs of Object.values(QA_TOOL_ACTIONS))for(const [id,,kind] of specs){const source=$(id);if(source&&kind!=='file')source.dataset.qaSource='true';}
  for(const id of ['coverInput','portraitInput','manuscriptFileInput'])for(const label of document.querySelectorAll('label[for="'+id+'"]'))if(!label.closest('.manuscriptEmpty'))label.dataset.qaSource='true';
  for(const id of ['novelTreeBtn','novelTimelineBtn','novelManuscriptBtn','novelNotesBtn','novelWorldMapsBtn','msNav'])if($(id))$(id).dataset.qaSource='true';}
-function qaDirectCount(width=window.innerWidth){return width>=2000?4:width>=1560?3:1;}
+function qaDirectCount(width=window.innerWidth){return width>=2450?4:width>=2100?3:width>=1750?2:1;}
 function qaCurrentSpecs(){if(qaActiveRoute()==='manuscript'&&typeof msUI!=='undefined'&&msUI.mode==='combined')return [...QA_TOOL_ACTIONS.desk,...QA_TOOL_ACTIONS.manuscript.filter(s=>s[0]!=='cb47BinderBtn')];return QA_TOOL_ACTIONS[qaActiveRoute()]||[];}
 function qaMenuPosition(){if(!qaMenuAnchor||!qaMenuKind)return;const menu=$('qaGlobalMenu'),r=qaMenuAnchor.getBoundingClientRect();menu.style.top=Math.max(4,r.bottom+6)+'px';menu.style.left=Math.max(8,Math.min(r.left,window.innerWidth-menu.offsetWidth-8))+'px';menu.style.maxHeight=Math.max(90,window.innerHeight-r.bottom-14)+'px';}
 function qaCloseMenu(focus=false){const anchor=qaMenuAnchor;qaMenuSerial++;if(anchor)anchor.setAttribute('aria-expanded','false');qaMenuAnchor=null;qaMenuKind='';const menu=$('qaGlobalMenu');if(menu){menu.classList.add('hidden');menu.replaceChildren();}if(focus)anchor?.focus();}

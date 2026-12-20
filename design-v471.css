@@ -1,0 +1,95 @@
+/* v4.7.1 - deliberate light palette and responsive workspace refinements. */
+:root {--cb471-surface:#141f2e;--cb471-border:#35485f;--cb471-muted:#9db2c9;--cb471-paper:#f1eee5;--cb471-paper-ink:#303941}
+html[data-cb-theme="light"]{--cb471-surface:#edf2f7;--cb471-border:#b7c7d9;--cb471-muted:#465f78;--cb471-paper:#f6f3eb;--cb471-paper-ink:#263746;background:#e5eaf0;color:#233c56}
+html[data-cb-theme="light"] body{background:#e5eaf0;color:#233c56}
+html[data-cb-theme="light"] .topbar{background:#edf2f7;border-bottom-color:#b7c7d9;box-shadow:0 2px 12px #233c5610}
+html[data-cb-theme="light"] .profileNav,html[data-cb-theme="light"] .recentBox,html[data-cb-theme="light"] .qaGlobalMenu,html[data-cb-theme="light"] #treeEditPanel{background:#f1f4f9;border-color:#b7c7d9}
+html[data-cb-theme="light"] .brand{color:#233c56}
+html[data-cb-theme="light"] .shelfPlank{background:linear-gradient(180deg,#8197ad,#5d7690);border-color:#647e97;box-shadow:0 4px 9px #233c5624}
+html[data-cb-theme="light"] .bookCover{box-shadow:0 3px 8px #233c5633}
+html[data-cb-theme="light"] .bookTile .bookCover:hover{box-shadow:0 5px 12px #233c5644}
+html[data-cb-theme="light"] .treeViewport{background-color:#dce6f0;background-image:radial-gradient(#8ca3bc55 1px,transparent 1px);border-color:#a6bbcF;scrollbar-color:#91a8c1 #e1e9f2}
+html[data-cb-theme="light"] .tree44Workspace.tree44Full,html[data-cb-theme="light"] .tree44Workspace:fullscreen{background:#e5eaf0}
+html[data-cb-theme="light"] .tree44Workspace .treeNode{background:linear-gradient(150deg,#f1f4f9,#dce7f2);border-color:#9eb2c8;box-shadow:0 2px 6px #253e571a}
+html[data-cb-theme="light"] .tree44Workspace .treeNodeOpen{color:#233c56}
+html[data-cb-theme="light"] .tree44Workspace .treeNodeRole,html[data-cb-theme="light"] .tree44Workspace .treeNodeCaption{color:#3e5975}
+html[data-cb-theme="light"] .tree44Workspace .treeNodeHandle{background:#d4dfed;color:#233c56;border-color:#9eb2c8}
+html[data-cb-theme="light"] .tree44GroupFrame{background:#8ea7c114}
+html[data-cb-theme="light"] .tree44GroupFrame .tree44GroupHead{background:#d0dceb}
+html[data-cb-theme="light"] .tree44GroupHead button{background:#dbe5f0;color:#233c56;border-color:#9eb2c8}
+html[data-cb-theme="light"] .tree44Workspace .treeEdgeLabelBacking{fill:#f1f4f9;stroke:#8ca4bc}
+html[data-cb-theme="light"] .tree44Workspace .treeEdgeLabel{fill:#233c56}
+html[data-cb-theme="light"] .tree44Junction{fill:#d4dfed;stroke:#416586}
+html[data-cb-theme="light"] .tree44Junction.active{fill:#a7d9ac;stroke:#337450}
+html[data-cb-theme="light"] .tree44Mini{background:#d8e3efed;border-color:#91a8c1}
+html[data-cb-theme="light"] .tree44Mini rect:last-child{stroke:#365d82;fill:#547aa020}
+/* Never crop Settings or action menus. Keep real text sizes; wrap only when necessary. */
+.qa464-ready .topbar{flex-wrap:wrap;align-items:center;max-width:100vw}
+.qa464-ready .topbar>.brand{flex:0 0 auto;min-width:0}
+.qa464-ready .topactions{display:flex;flex:1 1 580px;justify-content:flex-end;flex-wrap:wrap;min-width:0;width:auto;max-width:100%;overflow:visible;white-space:normal;align-items:center}
+.qa464-ready .qaContextToolbar,.qa464-ready .qaContextDirect{min-width:0;max-width:100%;flex-wrap:wrap}
+.qa464-ready #settingsBtn,.qa464-ready #qaPinsBtn{flex:0 0 auto;white-space:nowrap}
+.qa464-ready #saveStatus{width:auto;max-width:100%;white-space:normal}
+@media(max-width:900px){.qa464-ready .topactions{justify-content:flex-start;flex-basis:100%;max-width:100%}}
+@media(max-width:600px){.qa464-ready .topbar .topactions{display:flex;grid-column:1/-1;justify-content:flex-start}.qa464-ready .topbar .topactions button{max-width:100%;white-space:normal}.qa464-ready .qaContextToolbar{border:0;padding:0}}
+/* Tree viewport always opens on graph bounds. The sidebar fits typical wide desktop as well as ultrawide. */
+#treeViewport{overflow-anchor:none;overscroll-behavior:contain}
+.tree44Workspace .treeViewport{height:clamp(365px,calc(100dvh - var(--bookshelf-topbar-height,74px) - 260px),850px);scrollbar-gutter:stable}
+.tree44Workspace.tree44Full .treeViewport,.tree44Workspace:fullscreen .treeViewport{height:auto;min-height:0;flex:1}
+#treeAdaptiveArea{min-width:0}
+#treeAdaptiveArea .treeRelationshipToggle{display:block;margin:0 0 9px auto}
+#treeAdaptiveArea.treeConnectionsClosed #treeEditPanel{display:none}
+@media(min-width:1450px){
+ body:not([data-cb-layout="standard"]) #treeView #treeAdaptiveArea{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,360px);gap:14px;align-items:start}
+ body:not([data-cb-layout="standard"]) #treeView #treeAdaptiveArea.treeConnectionsClosed{grid-template-columns:minmax(0,1fr) auto}
+ #treeAdaptiveArea .treeCanvasColumn,#treeAdaptiveArea .treeRelationshipColumn{min-width:0}
+ body:not([data-cb-layout="standard"]) #treeView #treeEditPanel{max-width:none;margin:0;max-height:calc(100dvh - var(--bookshelf-topbar-height,74px) - 220px);min-height:280px;overflow:auto;padding:13px}
+ body:not([data-cb-layout="standard"]) #treeView #treeEditPanel .treeConnectionRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:9px}
+ body:not([data-cb-layout="standard"]) #treeView #treeEditPanel .treeConnectionNames{grid-column:1/-1;white-space:normal;overflow-wrap:anywhere}
+ body:not([data-cb-layout="standard"]) #treeView #treeEditPanel select{width:100%;min-width:0;max-width:100%}
+ body:not([data-cb-layout="standard"]) #treeView #treeEditPanel .treeConnectForm{display:grid;grid-template-columns:minmax(0,1fr)}
+ body:not([data-cb-layout="standard"]) #treeView #treeEditPanel .treeTargetsField{grid-column:1}
+}
+@media(min-width:2200px){#treeView #treeAdaptiveArea:not(.treeConnectionsClosed){grid-template-columns:minmax(0,1fr) minmax(350px,440px)}}
+@media(max-width:1449px){#treeView #treeAdaptiveArea{display:block}#treeView #treeEditPanel{max-height:none;margin:0 auto 24px}#treeAdaptiveArea .treeRelationshipColumn{margin-top:12px}}
+/* Reader already loaded: keep replace available in toolbar, no empty import billboard. */
+#msReaderPanel:has(#manuscriptReady:not(.hidden)) #manuscriptDropZone{display:none}
+#ms471DraftSpacer{display:none}
+#manuscriptView.ms47Combined{max-width:2520px}
+#manuscriptView.ms47Combined .ms471CombinedTitle{margin:0 auto 0 0;font-size:clamp(19px,1.45vw,26px);line-height:1.3;overflow-wrap:anywhere}
+#manuscriptView.ms47Combined .ms47PanelControls{align-items:center;gap:10px;margin:0 0 12px;padding:2px 0}
+#manuscriptView.ms47Combined .ms47Layout{gap:0;background:var(--cb471-surface);border:1px solid var(--cb471-border);border-radius:12px;padding:12px;align-items:start;overflow:visible}
+#manuscriptView.ms47Combined #msReaderPanel,#manuscriptView.ms47Combined #msDesk:not(.msFocus){background:transparent;border:0;border-radius:0;padding:0;margin:0;min-width:0;width:100%;max-width:none}
+#manuscriptView.ms47Combined #msReaderPanel{padding-right:9px}
+#manuscriptView.ms47Combined #msDesk:not(.msFocus){padding-left:9px}
+#manuscriptView.ms47Combined #msReaderPanel .manuscriptHeading,#manuscriptView.ms47Combined #msDesk:not(.msFocus) .msDeskHeader{margin:0 0 8px;padding:0 0 8px;border-bottom:1px solid var(--cb471-border);min-height:36px}
+#manuscriptView.ms47Combined #msReaderPanel .manuscriptHeading h1,#manuscriptView.ms47Combined #msDesk:not(.msFocus) .msDeskHeader h1{font-size:17px;line-height:1.4;margin:0}
+#manuscriptView.ms47Combined #msReaderPanel .manuscriptHeading .pageKicker,#manuscriptView.ms47Combined #msReaderPanel #manuscriptDescription,#manuscriptView.ms47Combined #msDesk:not(.msFocus) .msDeskHeader .pageKicker,#manuscriptView.ms47Combined #msDesk:not(.msFocus) .msDeskHeader p{display:none}
+#manuscriptView.ms47Combined .manuscriptFileInfo{padding:7px 10px;min-height:38px;gap:5px}
+#manuscriptView.ms47Combined .manuscriptFileInfo strong{font-size:12px}
+#manuscriptView.ms47Combined #manuscriptFileDetails{display:none}
+#manuscriptView.ms47Combined .readingToolbar{padding:6px 10px;gap:5px}
+#manuscriptView.ms47Combined .msQuickTools{padding:6px;gap:5px}
+#manuscriptView.ms47Combined .msQuickTools button,#manuscriptView.ms47Combined .msQuickTools select{padding:5px 7px;font-size:11px}
+#manuscriptView.ms47Combined .ms471DraftLabel{display:block;font-size:12px;margin:0;color:var(--cb471-muted)}
+#manuscriptView.ms47Combined #msDesk:not(.msFocus) #ms471DraftSpacer{display:block;height:var(--ms471-align,0px)}
+#manuscriptView.ms47Combined #msDesk:not(.msFocus) textarea,#manuscriptView.ms47Combined #manuscriptText,#manuscriptView.ms47Combined #manuscriptPdfFrame{height:clamp(350px,calc(100dvh - var(--bookshelf-topbar-height,74px) - 295px),900px);min-height:350px}
+#manuscriptView.ms47Combined #msDesk:not(.msFocus) textarea{margin:0 0 8px;resize:vertical;border-radius:7px;padding:22px max(18px,calc((100% - 76ch)/2));background:var(--cb471-paper);color:var(--cb471-paper-ink)}
+#manuscriptView.ms47Combined #manuscriptText{background:var(--cb471-paper);color:var(--cb471-paper-ink);padding:22px max(18px,calc((100% - 76ch)/2))}
+#manuscriptView.ms47Combined .ms47Divider{min-height:0}
+#manuscriptView.ms47Combined .msReferenceTools{margin-top:12px}
+#manuscriptView.ms47Combined .msDeskFooter{font-size:12px}
+.ms47Divider:before{background:var(--cb471-border)}
+@media(max-width:1199px){
+ #manuscriptView.ms47Combined .ms47Layout{gap:18px}
+ #manuscriptView.ms47Combined #msReaderPanel{order:0;padding:0}
+ #manuscriptView.ms47Combined #msDesk:not(.msFocus){order:1;padding:0}
+ #manuscriptView.ms47Combined #msDesk:not(.msFocus) #ms471DraftSpacer{display:none}
+}
+#cb47BinderDialog{width:min(660px,calc(100vw - 28px));max-height:90dvh}
+#cb47BinderDialog .cb471PrintGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#cb47BinderDialog .cb471PrintGrid label{display:grid;gap:5px;margin:0;align-items:start}
+#cb47BinderDialog .cb471PrintGrid select{width:100%;min-width:0}
+@media(max-width:440px){#cb47BinderDialog .cb471PrintGrid{grid-template-columns:1fr}}
+html[data-cb-theme="light"] .tree44Workspace .treeEdge{stroke:var(--tree-light-edge,#486987)}
+html[data-cb-theme="light"] .tree44Workspace .treeEdgeGlow{stroke:var(--tree-light-edge,#486987)}

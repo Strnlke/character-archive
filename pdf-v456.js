@@ -24,5 +24,15 @@ async function drawRun(pdf,p,run,x,y,size,font,measure){const text=run.text;if(!
 async function documentPdf(rows,{serif=false}={}){const pdf=new PDF(),m=48,measure=ctx();let p=pdf.page(),y=m;const newPage=()=>{p=pdf.page();y=m;};for(const row of rows){if(row.breakBefore&&y>m)newPage();if(row.image){const im=await loadImage(row.image),scale=Math.min(1,160/im.width,145/im.height);const w=im.width*scale,h=im.height*scale;if(y+h>p.h-m)newPage();await pdf.image(p,im,m,y,w,h);y+=h+12;continue;}const size=row.size|| (row.heading?16:11.5),font=serif?(row.heading?4:3):(row.heading?2:1),leading=size*1.5;measure.font=cssFont(size,font);const max=p.w-m*2-4;let line=[],width=0;const emit=async()=>{if(y+leading>p.h-m)newPage();let x=m;for(const r of line){const w=await drawRun(pdf,p,r,x,y+size,size,font,measure);x+=w;}y+=leading;line=[];width=0;};const add=async(text,color,ink)=>{if(!text)return;const w=measure.measureText(text).width;if(width+w>max&&line.length)await emit();if(w>max){for(const ch of text){const cw=measure.measureText(ch).width;if(width+cw>max&&line.length)await emit();const last=line.at(-1);if(last&&last.color===color&&last.ink===ink)last.text+=ch;else line.push({text:ch,color,ink});width+=cw;}return;}const last=line.at(-1);if(last&&last.color===color&&last.ink===ink)last.text+=text;else line.push({text,color,ink});width+=w;};for(const segment of row.segments||[{text:row.text||''}]){const text=String(segment.text??'').replace(/\r\n?/g,'\n').replace(/\t/g,'    ');for(const token of text.split(/(\n|[^\S\n]+|[^\s]+)/u).filter(Boolean)){if(token==='\n')await emit();else await add(token,segment.color,segment.ink||row.ink);}}await emit();y+=row.heading?8:5;}
  return pdf.finish();}
 async function graphicPdf(blob,{title=''}={}){const pdf=new PDF(),im=await loadImage(blob),wide=im.width>=im.height,p=pdf.page(wide?792:612,wide?612:792),m=24,top=title?48:m,scale=Math.min((p.w-2*m)/im.width,(p.h-top-m)/im.height);const w=im.width*scale,h=im.height*scale;if(title){const measure=ctx();measure.font=cssFont(15,2);let t=title;while(t.length&&measure.measureText(t).width>p.w-2*m)t=t.slice(0,-1);if(t!==title)t=t.slice(0,-1)+'…';await drawRun(pdf,p,{text:t},m,30,15,2,measure);}await pdf.image(p,im,(p.w-w)/2,top,w,h);return pdf.finish();}
-root.CBPDF=Object.freeze({documentPdf,graphicPdf});
+async function binderPdf(snapshot,rows,options,artwork={}){
+ const pdf=new PDF(),measure=ctx();
+ const plan=root.CB471Binder.plan(snapshot,rows,options,(t,size,bold)=>{measure.font=cssFont(size,bold?2:1);return measure.measureText(t).width;},artwork);
+ for(const q of plan.pages){const g=q.geometry,p=pdf.page(g.w,g.h);
+  for(const i of q.items){const x=g.left+i.x;if(i.kind==='line'){p.commands.push(`q ${rgb(i.ink)} RG 0.6 w ${n(x)} ${n(p.h-i.y)} m ${n(x+i.w)} ${n(p.h-i.y)} l S Q`);}
+   else if(i.kind==='image'){await pdf.image(p,i.asset.canvas,x,i.y,i.w,i.h);}
+   else{const font=i.bold?2:1;measure.font=cssFont(i.size,font);await drawRun(pdf,p,{text:i.text,ink:i.ink},x,i.y,i.size,font,measure);}
+  }
+ }return pdf.finish();
+}
+root.CBPDF=Object.freeze({documentPdf,graphicPdf,binderPdf});
 })(globalThis);
