@@ -1,169 +1,175 @@
-# Character Bookshelf v4.6.6 — Complete File Manifest
+# Character Bookshelf v4.7 release files
 
-Total files (including manifest): 164
+SHA-256 hashes (manifest excludes itself).
 
-| File | Bytes | SHA-256 |
-|---|---:|---|
-| `Character_Bookshelf_Project_Knowledge_v4.2.2.md` | 40305 | `675ea93327400d449c9acb2034efe0d03da3773aaffc1e04ebcd4c54320402c6` |
-| `Character_Bookshelf_Project_Knowledge_v4.2.3.md` | 42007 | `baae3e490bc5e7b3b2e96c35e7f88e67eb4e9b393793d3236f232e764f79de9b` |
-| `Character_Bookshelf_Project_Knowledge_v4.2.4.md` | 44010 | `3c7cf58e5acd18310e36709d48a970db4ad5f3b444a3464d51032fed4e8290d4` |
-| `Character_Bookshelf_Project_Knowledge_v4.2.5.md` | 45837 | `c3bbf1a4327c8996792756824fc1ec25ee3e727f2ad101bfcc63af6a21fb7446` |
-| `Character_Bookshelf_Project_Knowledge_v4.2.6.md` | 47783 | `7ae5ffa553a3812c880dfba316f56c517d1a4539f931de22789a96f2aac1df40` |
-| `Character_Bookshelf_Project_Knowledge_v4.2.7.md` | 50016 | `3824d4a97fb2dd0e4bc514bc83a4a4b3edeb54be5f3c3b1a874fa78e76052c1f` |
-| `Character_Bookshelf_Project_Knowledge_v4.2.8.md` | 1163 | `2822490ac360b6add09be157fc4d5a6c851e565520401a546cd2520664b11933` |
-| `Character_Bookshelf_Project_Knowledge_v4.3.1.md` | 55723 | `ed4d5e5f692aabd285a2f8e0dc6e7c7e311e5a417ec071e91fefc8cdd2deb123` |
-| `Character_Bookshelf_Project_Knowledge_v4.3.2.md` | 57038 | `0501b4f5a14348e2721877912e5f204d5590efd853ca4e6efe6e3c6355da282b` |
-| `Character_Bookshelf_Project_Knowledge_v4.3.md` | 53717 | `7696961c4751b94bde0f488dd2f8426d5caba4d5265265279367044d39dbd62f` |
-| `Character_Bookshelf_Project_Knowledge_v4.4.md` | 60951 | `e428eff559e56281f332ea95a399e62f2194b8e6ad0978d0af03fdb3d48dcc49` |
-| `Character_Bookshelf_Project_Knowledge_v4.5.1.md` | 66006 | `e739743d7bac6e330afe93cad64620a1fef751b2cb1abca26cb94df0114e67a5` |
-| `Character_Bookshelf_Project_Knowledge_v4.5.10.md` | 99526 | `476c6e181f40d543d38374ee3fc002670e8d3e161c3888d1213d9c5da3f06cc4` |
-| `Character_Bookshelf_Project_Knowledge_v4.5.11.md` | 101635 | `5135677355bed9f63800854bcceb5299bcb1e43aefd51cd1912eff6d087fb5a5` |
-| `Character_Bookshelf_Project_Knowledge_v4.5.2.md` | 71263 | `edc83fd99f18374e784d2ee3e4f7179713e9e014c9bb8c0da25970ed52f3dc90` |
-| `Character_Bookshelf_Project_Knowledge_v4.5.3.md` | 76700 | `a1c753e3bddd921009df8b4f2bc33b851a910f88892fd823ce99211a173fb6fa` |
-| `Character_Bookshelf_Project_Knowledge_v4.5.4.md` | 81227 | `3013d03ae6bb746580794ca02ec21443d54063550b7dcfe7643778faf8f7b025` |
-| `Character_Bookshelf_Project_Knowledge_v4.5.5.md` | 86003 | `97528d224c41f92ca7557a8d2addf90d93c6c01d2a8862ff35ec0602439aecb5` |
-| `Character_Bookshelf_Project_Knowledge_v4.5.6.md` | 88584 | `3cf5adc5550067df1b0c53b74d65300523533d6acfc528d43a10d33259d403bf` |
-| `Character_Bookshelf_Project_Knowledge_v4.5.7.md` | 90667 | `3ea717bdc251bf639865115e004a1976d910bdce8745d954436cfc12fae4b427` |
-| `Character_Bookshelf_Project_Knowledge_v4.5.8.md` | 94669 | `2bc1db0db2f89d9ee57d92453ce37391272bfbedf6b81859147d176aebb55747` |
-| `Character_Bookshelf_Project_Knowledge_v4.5.9.md` | 97169 | `26f3d845d425c81264ec3504584a299ea7d5e7fbfe71b1142a82062b5506aa43` |
-| `Character_Bookshelf_Project_Knowledge_v4.5.md` | 62627 | `f1227b5497380c5bcb66921cd5a39b8ca3402e8fc549180b024e0b40ed4da8f9` |
-| `Character_Bookshelf_Project_Knowledge_v4.6.1.md` | 108997 | `05c414a021b12a05893f1e422e14482aa2fd3f5bf6d9f0e9b2dedffe2ea409c9` |
-| `Character_Bookshelf_Project_Knowledge_v4.6.2.md` | 112906 | `db47dd06f85e4c0f0198c91f6f49cbabcf9676a67aba8dacba759d638a617b85` |
-| `Character_Bookshelf_Project_Knowledge_v4.6.3.md` | 115853 | `402830689b9f13e28338616e26015f6544f44846a801d82333037d2f92c368a5` |
-| `Character_Bookshelf_Project_Knowledge_v4.6.4.md` | 119155 | `5cd8ca751206ad324c2a4ba8eed04236c665f8e6f1fa913675705ea863dc258c` |
-| `Character_Bookshelf_Project_Knowledge_v4.6.5.md` | 121954 | `e1d265991ddc9cd6e9e559fefd176e488a89cc75970411a50399b479da2e4f89` |
-| `Character_Bookshelf_Project_Knowledge_v4.6.6.md` | 125895 | `d401d080d15f825245f9dc284086bce63a0be02e69178f6fd607237fee4e2241` |
-| `Character_Bookshelf_Project_Knowledge_v4.6.md` | 104788 | `49847b9c3fe518fc5aae717bbcce33e521ff44b5c1d4a253a8dd7897ddbabce0` |
-| `QA_REPORT.md` | 2993 | `c7f445a1297310510db2dc0b659036adc7d88f3851e392d86b6b5b6400fdb65e` |
-| `QA_REPORT.pdf` | 5168 | `cff0bf678993da141b740e6ef3ac7c53db9ec4e679e2ce1a8422aae5cf3de4d5` |
-| `README.md` | 75070 | `c2b80b0adce32f2854dabe56fa4b98612e05be641f800d68f3ec4b7cbbdbdbeb` |
-| `RELEASE_HISTORY.md` | 81445 | `a45399b62e77b2ffa4e4f58ac3c38c517f2c91fedd3ca67b84b658680daca651` |
-| `THIRD_PARTY_LICENSES.md` | 1272 | `a73c12e27ee4e512525d5c4fc46747a3d9a1e8f4d58ad618a8ed64cf7bf85822` |
-| `adaptive-v461.css` | 12014 | `fc9b6129e7ba3f0e03c967dfa13d659a8cc0ecfa092baffdf4bc0bd5858d9122` |
-| `app.js` | 440351 | `124afc0af1ba2e4990af53bcc0b02e8a8d745a954844913547d28e7f6f5272fa` |
-| `bookshelf-v423.css` | 3432 | `078251c2ff6ef8186f95a35b72bac99282114ebc8043137ac36b006f6c83825b` |
-| `bookshelf-v424.css` | 2735 | `23c809bf825cd12c3e73675eaca74d9468a9c0e487e5e9827a3ae61121d7afe5` |
-| `favicon.svg` | 202 | `6e78a86c9352c38bcd682ed77df113da8e0aa9a420467017a588822e472969d0` |
-| `features-v412.js` | 28706 | `fb236bf6b8747f5e42dabb93d6b1204f2bae725570b9968e67a3c1662e7374fd` |
-| `index.html` | 77370 | `576cd025f61a4c76041151a269c70946726359da60db67666f666557309968b4` |
-| `manuscript-v41.js` | 7648 | `94f3fbd46e87ff232b6ae2a648bbd021cfe0e960e4fac9ef11405be221c0952d` |
-| `manuscript-v453.css` | 6351 | `2ee74af1d92f52bee12ec77221b1ed07956c8a450060210a4a080df5f1efdfa4` |
-| `manuscript-v453.js` | 54315 | `22d60fb1874da98806215d25a9be27dcb71ca508bec28e65c80342b2c29fe07f` |
-| `maps-host-v420.css` | 374 | `6058e2445f9c8995d4e322c149e9ac39a3f8c576b769bfe76933f02d57446dfb` |
-| `maps-host-v420.js` | 4941 | `79619760837b897f23edbf1edbaeca9aca53dc7fe27017cf1704500bcc46f018` |
-| `mobile-v413.css` | 9965 | `15dff71b928a767700453645a8a3ac266c37626982fc8bbbca782e49a7f410e8` |
-| `mobile-v413.js` | 2397 | `8ebe665a34eaf526231d660141282332c2b50b4c4c5bb848ce2e560100bb55fc` |
-| `navigation-v464.css` | 8497 | `27bb60103256cb8c66b5663a1f83768d9e2df68381af13521ba4dbbab5c6afb1` |
-| `navigation-v464.js` | 18423 | `d68d45283997018da26386a8a45d45a46ea533331b1b76f2ed271052ce158aa5` |
-| `novel-transfer-v458.js` | 26545 | `8cfce69918603ca5096f4c99b4d590395c86a664044413b429448548b93f2a6b` |
-| `pdf-v456.js` | 7561 | `09856006ae109033df2373a8f8dab1ae129739350f493baba10cde8594e8929d` |
-| `portable-setup-v466.js` | 14634 | `702935d1f8aca83befc1fbbfda616b651f546bdd5511f6df82de7d696d56af4b` |
-| `quick-access-v463.js` | 44923 | `a594f27f53f32c18d53592d8ecf08a907e3eb6e252c18c7776478162223d539b` |
-| `refinements-v463.css` | 5785 | `aaba05133da1ab77301768963483bc598af365323e746d9132ad0fea0dae74b8` |
-| `series-v41.js` | 36571 | `623bf6fff7283e27088704fbcf73c6d52c7505932e7b6c0c2dbf3cd810d661cc` |
-| `styles.css` | 61105 | `dddc15e8d5c8aef8912a91fbb8b31e1fbe7bb95cd01a03f91d16e59b0433102c` |
-| `tests/QA_BROWSER_RESULTS.txt` | 5858 | `4cae87529893db711da181c0b3cc050041ca060b641444e696a0e0ec8ec3fb26` |
-| `tests/QA_NODE_RESULTS.txt` | 15999 | `b2e52dff64445e60e6329ea04dc28ca4bfe1e1a9d3269fb05dfe7aa78f62416d` |
-| `tests/browser-v43.py` | 10449 | `f8b92c2f50ddf36494aae2b5ac7764b818cffdb9e95a57a51427bd0d224b951e` |
-| `tests/browser-v432.py` | 14167 | `9852a80ec07018f6c15d6fb2a197d1d5e895199556ab51bbb561d8791d460396` |
-| `tests/browser-v44-maps.py` | 15083 | `a05ee5ddfe0abee66143b0bdeb763fa6976911642ee926ff7ebc00b0552dc427` |
-| `tests/browser-v44-tree.py` | 10101 | `de022313cb02fbde3a9d973f00a3c7a0b44ab0bfadbdb10113a63d02e9458749` |
-| `tests/browser-v45-profile.py` | 8118 | `330ed192a0f3202393fa26ccace74ee7dc417d25736c5f9af539423b2ed17a31` |
-| `tests/browser-v451-recovery.py` | 10938 | `b50d2a602a6d928c4aeb29c7a57b7d976de365f1e17e6c70df7de9a4f1f597fe` |
-| `tests/browser-v4511-profile.py` | 10642 | `99ae0fc6c329f1a58d2faeee8183f76454a0f6e9187c3fda7c0daefa246958b2` |
-| `tests/browser-v4511-tree.py` | 6507 | `766058774d894a2dc28d75248bb50fb894236b8a3cf654af1027f8d711bfd40e` |
-| `tests/browser-v452-timeline.py` | 25445 | `6d6427c23c7b38b27675b56042107f13f71b36f190ac9b88864cb1f7a7238693` |
-| `tests/browser-v453-manuscript.py` | 17037 | `94361ec8a9ce3d15f58c0362dcd4aa5e216c17de881e3791713d506dac0bfd5e` |
-| `tests/browser-v454-refinements.py` | 16380 | `ce7713ae9758ae6272b78b410920c399f4e3dc7016b5a79e42e9e2e3f5222545` |
-| `tests/browser-v455-workflow.py` | 13891 | `1ef1eeefa4d8a6d568721a2c05ec9fa0fcaba847fe9f0085b3e5e63167b601c4` |
-| `tests/browser-v456-map-pdf.py` | 4903 | `2d937dce8f9e228e18f647bc07c8f671266ca33b4d65de65ec54d6c881212987` |
-| `tests/browser-v456-pdf.py` | 9820 | `e64777951098dac51f19b103100e21f0b8182adecb8d4ae1e73c55b3e94ba068` |
-| `tests/browser-v457-tree-png.py` | 7739 | `be35923609689a7a3dbd0af4533efaaaf4835b4ae9e6a74c4ef4c26669b3a52c` |
-| `tests/browser-v458-transfer.py` | 16431 | `25a3b3651bfcf06ebf544a97a276afa952d887d5d02254624a94f0884926590e` |
-| `tests/browser-v459-json.py` | 10834 | `55f604d899b86039aedc646eb1dea47a726f707a0757dbc17dbe989e2e6ff6d2` |
-| `tests/browser-v464-navigation.py` | 5683 | `8095116df57b46438d4dfbd29eadae3cc7cd1eef89fc41105f46724a507da9c4` |
-| `tests/browser-v465-pins.py` | 6756 | `2e34d50f2def8ccf5e0e66213d01a83aa0ee18274edf767212b26bcf61f51b1a` |
-| `tests/browser-v466-portability.py` | 4975 | `343c65562d2dcc93213fc975d6fe61954efb2a69e86c8838a7dff9232092f1e4` |
-| `tests/cancel-import-v428.test.mjs` | 754 | `831a2cd613a3e596737bad9ce3dee69af9ff90a0ec11630b96551e43c0a229e9` |
-| `tests/cover-title-v425.test.mjs` | 922 | `a8bedbde1e8efbd32dca5b6c53267bd070c6a30202354d3695ac010b97cd6281` |
-| `tests/fixtures/novel-transfer-qa.json` | 98417 | `0db4780989d0f825ba87d3c7a15116c0bb47f83e1c2f0698169e5bceca8df896` |
-| `tests/fixtures/novel-transfer-qa.zip` | 81492 | `0517c0b9f2ce2eeba8aa54d419398f8e184f5e5186a7ac016a576ef57a0e371c` |
-| `tests/geography-v431.test.mjs` | 1712 | `639732e15022a45b3d7f60a1e1686aeb1331932f6f38adfc0faa456a4036a829` |
-| `tests/geometry-v43.test.mjs` | 4739 | `281819c7bca1fce03368a99399cee1425c0958750f5c29c1ce4c2225b63e05a2` |
-| `tests/import-saved-maps-v427.test.mjs` | 4418 | `37abb48f806246be2e4e9a351aed805f8d30ccb45d3b8479eaa55078b1b55884` |
-| `tests/interactions-v423.test.mjs` | 3425 | `75a9a4e7a07ffcb312bf615c61519818fa20dbb44f2089c16f8576dd11ea356e` |
-| `tests/map-startup-v422.test.mjs` | 1116 | `b76bf8e5a179498a7eb023555c68dbfa541bf4d308f2dcd68f26c8211cfb6eb1` |
-| `tests/maps-core-v421.test.mjs` | 3896 | `d7091da0ed4858cfdbf4b339372161280d3269535297b89616b559ac8b681498` |
-| `tests/navigation-v464-maps.test.mjs` | 1954 | `059bb7da3644480cd7b736cc57205bcf8bd647428dca10664a5f61dbdd82182d` |
-| `tests/profile-parent-v4511.test.mjs` | 4288 | `527c9ac7c8a1466fdfe2b20e71078971146668fdb6dddaebeebdae579f91db0d` |
-| `tests/timeline-v46.test.mjs` | 68145 | `7bb93c979bdce7aa16a9a4cef8156bbaf790e92640ee88efebcfb6fa93346785` |
-| `tests/tree-v44.test.mjs` | 4774 | `030ad6d3ba90475f69d4eb147f31e4ee7fc9ed08316979ee6ee43ad16892533a` |
-| `tests/visual-v425.test.mjs` | 3844 | `f0e4f2fd230b5cf3c2c9ba68ef7ea7f646c039da720c1564e088797f6305a0ef` |
-| `tests/writer-discovery-v426.test.mjs` | 2031 | `e0a3bf4fa09beb732cd9b1c4f45da6af518aab4c37acd9cda47f0fe94a42ebde` |
-| `timeline-v452.css` | 11409 | `27ae8cd2cdffa77c47998421d821a3a392306d09e5c1b75e726305bc32f54cc8` |
-| `tree-v44.css` | 3952 | `18d0ee98c10d3b2f24426e032791165dffd96843e644c6c214b56f2649cee1d2` |
-| `tree-v44.js` | 9936 | `91ec78a4f91eef667dc69a65f2ae931de8745e54c75ed7332b64ce4eab0e7d77` |
-| `tutorial-assets/bookshelf-compact-v425-qa.png` | 642810 | `67974867f2dd4a3e7596cec1c368416edf9d64fca4b4154c5027ed82098bfcb2` |
-| `tutorial-assets/bookshelf-covers-v424-qa.png` | 67825 | `77245aa3e207d8e90788fb64d4c8b668910bc5a7eaac85661463325ecc33b605` |
-| `tutorial-assets/bookshelf-spines-v424-qa.png` | 142146 | `0d02f972f0c788c9ab47b07d3403c77ef12e599b8bbdb529a696c0c88da88221` |
-| `tutorial-assets/bookshelf-standard-v425-qa.png` | 217244 | `5f5fa6be513c9a3f90e864e7c2071cae21ba778ff30ba9d9b2c982f8143addaf` |
-| `tutorial-assets/bookshelf.png` | 324612 | `48f917eb6e754bd39df3300b1c46969e56d6379a33af201ee2f9817845301667` |
-| `tutorial-assets/character-questions-v412.png` | 46921 | `d3869f6e8c5a21a116562faf0404c65f4d74c4ace174f0b4396232fb38dda902` |
-| `tutorial-assets/character.png` | 94599 | `23b5d4e7d781db3242281001214a57304975e3d979dd7349c09c3b3b879a3af3` |
-| `tutorial-assets/coastline-v431-clusters.png` | 66786 | `cb1f644f1e7b836eb086aa04c616aa5e0bddfa734c2c356b4b556fa36b64389c` |
-| `tutorial-assets/coastline-v431-samples.png` | 490664 | `6e43dd79cd3b9f15dbe485535cd8c0d11a38d2ca9982407828d7e78f34b8f1c2` |
-| `tutorial-assets/manuscript-notes-v412.png` | 46307 | `7a50b604a0107f8f6408493ba6b156fc2d2ac5b90efffe7271d32eaadaeef629` |
-| `tutorial-assets/manuscript-v453-desk-qa.png` | 73028 | `335190561955fc82f3e3a3cd15452e0a12ed7b16939db9929b88ac9bf9c7976e` |
-| `tutorial-assets/manuscript-v453-reader-qa.png` | 225196 | `7cb4ba9ffe2f0a7c5e3d67a1dc72c48059d1d9e6dcb17c51ea80f873224927fd` |
-| `tutorial-assets/manuscript-v454-desk-qa.png` | 68735 | `0771632c288350995a76f123cca5638ca4a65ed15870869aca2459b3040b69ba` |
-| `tutorial-assets/manuscript-v454-reader-qa.png` | 283312 | `23e1bb5697b0371d768a85d83efc09f170d0b99db3c5f0962fbc1f560bb02906` |
-| `tutorial-assets/manuscript-v455-desk-qa.png` | 89676 | `91104a6da7ba532e6bf1cdc51f4d59d05e74202038fe55b9de0e6f4acc7aed77` |
-| `tutorial-assets/manuscript-v455-download-qa.png` | 135260 | `c3422295f9e48f8730fcb3fd32e32ee95b881bb9565d859c7c4732c24fdeed90` |
-| `tutorial-assets/manuscript-v455-edit-qa.png` | 127650 | `ee48e1e455616a4e99df19e7f1953f73cbec4d437909036db8e3cc6cf1bb9b8f` |
-| `tutorial-assets/manuscript-v455-insertion-qa.png` | 118733 | `d57f794a0b3883e29c00e78743b2957acc76c507517973632a9b19197e3e58ee` |
-| `tutorial-assets/manuscript-v456-export-qa.png` | 150401 | `d32b4a1699df95e9a96b918a29255b4e007b67d7950334a3642c3f29e5c59794` |
-| `tutorial-assets/manuscript.png` | 102730 | `fb45250edd010e9014d6b2ec005f559b684f90bbd93bc0d3e2d45924e2031a25` |
-| `tutorial-assets/mobile-bookshelf-v413.png` | 99232 | `e6e651be81786f3b288d6615b31412f798c5fa290ed7ddfb4c10d7d85fe7b26f` |
-| `tutorial-assets/mobile-novel-v413.png` | 104358 | `73a8ef147ed4787b19180f772676b3779cc583925932d54392e7549eba2da9c1` |
-| `tutorial-assets/novel-notes-v412.png` | 31962 | `5c015ea09c43eca6e1359677c1ca8dbf9f9c0f7df4111f258555f8b2218d2f91` |
-| `tutorial-assets/novel-transfer-v458-qa.png` | 113002 | `66abc9552e6ac6beee90dcfadc1049ddc3e8904e4009add4697c09719bca1a50` |
-| `tutorial-assets/novel-transfer-v458-shelf-qa.png` | 121294 | `0e133f17b143b01cb3696bf85ecef729c86ff532fe17c941b08f4cd09714bfde` |
-| `tutorial-assets/novel-transfer-v459-export-qa.png` | 144981 | `9e41a91d808bd156a1744b9b0dd5860b5a0cb57de223d17c41a37638771b3736` |
-| `tutorial-assets/novel-transfer-v459-import-qa.png` | 112953 | `af72eb1616cd5c53927d2fc29b6cab4531fb7188a01a2a4d78df3cef76f341b5` |
-| `tutorial-assets/profile-v45-qa.png` | 91314 | `32fd5644d874fa4d1817cc594dcfcb38bdd28dde68c4663838b603ddf89eab47` |
-| `tutorial-assets/recovery-size-v412.png` | 70172 | `3189d4cd2b160510402f7da646483e3468b23553836394e5ef3cbd639155e243` |
-| `tutorial-assets/recovery-v451-qa.png` | 157241 | `b7e7df7d803b4dd7229cbfba0ed2764b989e66217f911f04a9b54c2fb3cae9e6` |
-| `tutorial-assets/recovery-v451-retry-qa.png` | 152610 | `d147068bceadc985532ceaeaf96feef3bb82f5e617b6ada61eaa01287e318268` |
-| `tutorial-assets/recovery-v451-saved-qa.png` | 137712 | `d770d7020d3aa38da7d30b24a031f19ce9ce2b1ae535255d45a1fcd481cbb45e` |
-| `tutorial-assets/series.png` | 173117 | `e90d6a25385031f01f997addbe057f54fe8914734bf9971459e55757b1bf0987` |
-| `tutorial-assets/startup.png` | 68166 | `af4c866b933a524df9e0d3dc72528aaffb270f2c4f25f06fc5ca588d7375e031` |
-| `tutorial-assets/storage.png` | 152119 | `9f0e908c501c560a7ff036ed35dd4270521f31027cf9ba8620eab74f098f37d7` |
-| `tutorial-assets/timeline-v4510-graph-full-qa.png` | 69702 | `2692f075acff1d99b0c53c1d914628b3719145cfbdce65149b9cfd9bd5f2034a` |
-| `tutorial-assets/timeline-v4510-hourly-full-qa.png` | 59818 | `fc43721435355acd8a9305acf15ecea421109433360c698d1d47dd83e389c03f` |
-| `tutorial-assets/timeline-v452-graph-qa.png` | 121047 | `a434069b2a3dbe0f3cc5d688e45e080a334f139da9ecc44f7dbebed7cea114db` |
-| `tutorial-assets/timeline-v452-hourly-qa.png` | 101516 | `be3a18e3835b4017e72d4c9e7c58f3b13108cabea198f679cfba2403748da501` |
-| `tutorial-assets/timeline-v452-standard-qa.png` | 113854 | `38ed79f20537a74c860313f03cf9b2963d9fb0101f7fdd3fe060c125e7b12361` |
-| `tutorial-assets/timeline.png` | 86879 | `3f52ae6fadb8cb4027522f825fb292b6c3279ce71381c7ae00cfa5094185592e` |
-| `tutorial-assets/tree-v44-qa.png` | 171786 | `22bc7edafcdc3063f9aead241373359019e247226d941b84e4f36c3fdcf784ef` |
-| `tutorial-assets/tree-v457-png-qa.png` | 307721 | `76a8c168153069e933e3e2310f0cdcd79f04cce25020b4febf6a6db6265c0172` |
-| `tutorial-assets/tree.png` | 102604 | `f6f7aa6141ead4be6d28791a03f5ed7b823779cde115f098c189ab51a296dae3` |
-| `tutorial-assets/world-maps-v420.png` | 73986 | `ea5b91c282c6d097d97a2582e78898f424d8b2f71dfe8edcecdd39a3880f9115` |
-| `tutorial-assets/world-maps-v422-qa.png` | 58743 | `39d50b5a809ecf40ec266ce41057f18e79d8f842214a3b7b7c09902e8d4feadb` |
-| `tutorial-assets/world-maps-v423-qa.png` | 63436 | `b9f7e7ebad458bd5fd91cbcaac477ac07f81faaa7a120400c58ce37da45116e4` |
-| `tutorial-assets/world-maps-v424-qa.png` | 70830 | `b96923b0d13007d419375bebcaf6416cf474ff96d5c6a5754e061ed5fb98a630` |
-| `tutorial-assets/world-maps-v43-qa.png` | 91277 | `103dbbbe74e4f1e8764017ac1a6a5bbb0b2712c4bcef85da31490d2da6ff3bdf` |
-| `tutorial-assets/world-maps-v43-tools-qa.png` | 96215 | `2da6fa7f27c99c8aecf7f163292c0ce85afb207b3b807f2e0df6f223472f3d77` |
-| `tutorial-assets/world-maps-v431-qa.png` | 90852 | `01419e05d6246ef9353245b27097a8ee2e93410be37e0800b72fc7e4f62328c5` |
-| `tutorial-assets/world-maps-v431-tools-qa.png` | 97076 | `a0f5248f42f404c7ed7d49e433ec599d00be74438c3517d0f5f2ec1e001086c3` |
-| `tutorial-assets/world-maps-v432-drag-qa.png` | 85419 | `9244e5e373dc83f0f283c84a5219528ef5e9e63c1f5ff27d9e6e3e64c021ab9c` |
-| `tutorial.html` | 52357 | `112ffcc05cec7573512a0c7d35b637f4f4f30699ab0ce89139d73f11c7e32fcd` |
-| `ui-v414.css` | 2304 | `ec4ea230ae49a80e20fe0af60667924c1ec3f1ae8e6c9c992f283c9a309b0b2b` |
-| `ui-v414.js` | 2172 | `ba6b086be6dcec2910b61c20762b7754d288493058406e8d4244d7c38583c30b` |
-| `world-maps-core.mjs` | 4659 | `58c573d97064dba809e03d1f6944e5feab7afeaf06e6df6f80d0ad5b5fe6c313` |
-| `world-maps-geometry-v43.mjs` | 12695 | `c5ea4021ed202f36c91e8a4edf9b20697c93c34cdb7290c3525a2787bffffd85` |
-| `world-maps-import-v427.mjs` | 4160 | `bfc85ae13cccb660b11f191fe5c4531d97f385a85f1c3ce76e7decc7e4fb98c3` |
-| `world-maps-interactions-v423.mjs` | 1054 | `d4a143b5f09c161c4a4ab46844b0ef7589bb0959eabdbdc787e462c604893296` |
-| `world-maps.css` | 11783 | `79831aa6ef6311823f372dd73ca732c7cca25d1187e0c00c6fa8c0dc50a60f0d` |
-| `world-maps.html` | 19704 | `a93d196937513738b9c2bf320a6665aa51432cc6c95e5e1824788cd0ba2b0e39` |
-| `world-maps.js` | 87314 | `b884e6bf471fd890e1b71095c12e40c2433fa07790e03d81c152e5e7564b29b4` |
-| `writer-discovery-v426.css` | 923 | `e714a31b7d3c4124b698b5d558a39871825a99960b0b804c3c3b8e514a93489c` |
+`675ea93327400d449c9acb2034efe0d03da3773aaffc1e04ebcd4c54320402c6`  `Character_Bookshelf_Project_Knowledge_v4.2.2.md`
+`baae3e490bc5e7b3b2e96c35e7f88e67eb4e9b393793d3236f232e764f79de9b`  `Character_Bookshelf_Project_Knowledge_v4.2.3.md`
+`3c7cf58e5acd18310e36709d48a970db4ad5f3b444a3464d51032fed4e8290d4`  `Character_Bookshelf_Project_Knowledge_v4.2.4.md`
+`c3bbf1a4327c8996792756824fc1ec25ee3e727f2ad101bfcc63af6a21fb7446`  `Character_Bookshelf_Project_Knowledge_v4.2.5.md`
+`7ae5ffa553a3812c880dfba316f56c517d1a4539f931de22789a96f2aac1df40`  `Character_Bookshelf_Project_Knowledge_v4.2.6.md`
+`3824d4a97fb2dd0e4bc514bc83a4a4b3edeb54be5f3c3b1a874fa78e76052c1f`  `Character_Bookshelf_Project_Knowledge_v4.2.7.md`
+`2822490ac360b6add09be157fc4d5a6c851e565520401a546cd2520664b11933`  `Character_Bookshelf_Project_Knowledge_v4.2.8.md`
+`ed4d5e5f692aabd285a2f8e0dc6e7c7e311e5a417ec071e91fefc8cdd2deb123`  `Character_Bookshelf_Project_Knowledge_v4.3.1.md`
+`0501b4f5a14348e2721877912e5f204d5590efd853ca4e6efe6e3c6355da282b`  `Character_Bookshelf_Project_Knowledge_v4.3.2.md`
+`7696961c4751b94bde0f488dd2f8426d5caba4d5265265279367044d39dbd62f`  `Character_Bookshelf_Project_Knowledge_v4.3.md`
+`e428eff559e56281f332ea95a399e62f2194b8e6ad0978d0af03fdb3d48dcc49`  `Character_Bookshelf_Project_Knowledge_v4.4.md`
+`e739743d7bac6e330afe93cad64620a1fef751b2cb1abca26cb94df0114e67a5`  `Character_Bookshelf_Project_Knowledge_v4.5.1.md`
+`476c6e181f40d543d38374ee3fc002670e8d3e161c3888d1213d9c5da3f06cc4`  `Character_Bookshelf_Project_Knowledge_v4.5.10.md`
+`5135677355bed9f63800854bcceb5299bcb1e43aefd51cd1912eff6d087fb5a5`  `Character_Bookshelf_Project_Knowledge_v4.5.11.md`
+`edc83fd99f18374e784d2ee3e4f7179713e9e014c9bb8c0da25970ed52f3dc90`  `Character_Bookshelf_Project_Knowledge_v4.5.2.md`
+`a1c753e3bddd921009df8b4f2bc33b851a910f88892fd823ce99211a173fb6fa`  `Character_Bookshelf_Project_Knowledge_v4.5.3.md`
+`3013d03ae6bb746580794ca02ec21443d54063550b7dcfe7643778faf8f7b025`  `Character_Bookshelf_Project_Knowledge_v4.5.4.md`
+`97528d224c41f92ca7557a8d2addf90d93c6c01d2a8862ff35ec0602439aecb5`  `Character_Bookshelf_Project_Knowledge_v4.5.5.md`
+`3cf5adc5550067df1b0c53b74d65300523533d6acfc528d43a10d33259d403bf`  `Character_Bookshelf_Project_Knowledge_v4.5.6.md`
+`3ea717bdc251bf639865115e004a1976d910bdce8745d954436cfc12fae4b427`  `Character_Bookshelf_Project_Knowledge_v4.5.7.md`
+`2bc1db0db2f89d9ee57d92453ce37391272bfbedf6b81859147d176aebb55747`  `Character_Bookshelf_Project_Knowledge_v4.5.8.md`
+`26f3d845d425c81264ec3504584a299ea7d5e7fbfe71b1142a82062b5506aa43`  `Character_Bookshelf_Project_Knowledge_v4.5.9.md`
+`f1227b5497380c5bcb66921cd5a39b8ca3402e8fc549180b024e0b40ed4da8f9`  `Character_Bookshelf_Project_Knowledge_v4.5.md`
+`05c414a021b12a05893f1e422e14482aa2fd3f5bf6d9f0e9b2dedffe2ea409c9`  `Character_Bookshelf_Project_Knowledge_v4.6.1.md`
+`db47dd06f85e4c0f0198c91f6f49cbabcf9676a67aba8dacba759d638a617b85`  `Character_Bookshelf_Project_Knowledge_v4.6.2.md`
+`402830689b9f13e28338616e26015f6544f44846a801d82333037d2f92c368a5`  `Character_Bookshelf_Project_Knowledge_v4.6.3.md`
+`5cd8ca751206ad324c2a4ba8eed04236c665f8e6f1fa913675705ea863dc258c`  `Character_Bookshelf_Project_Knowledge_v4.6.4.md`
+`e1d265991ddc9cd6e9e559fefd176e488a89cc75970411a50399b479da2e4f89`  `Character_Bookshelf_Project_Knowledge_v4.6.5.md`
+`d401d080d15f825245f9dc284086bce63a0be02e69178f6fd607237fee4e2241`  `Character_Bookshelf_Project_Knowledge_v4.6.6.md`
+`49847b9c3fe518fc5aae717bbcce33e521ff44b5c1d4a253a8dd7897ddbabce0`  `Character_Bookshelf_Project_Knowledge_v4.6.md`
+`96890a11425a497340e1f31f900f4e19689f46773b0237f10b1ddc9f32c1bc34`  `Character_Bookshelf_Project_Knowledge_v4.7.md`
+`60708e767e43c51ef1689d1314a2ed7e5f790243b3418eb2a664a10554b8fea1`  `QA_REPORT.md`
+`8321c85f09af5c0a68552323b0180555ead14642065a8dde984f2ccc5045dfe9`  `QA_REPORT.pdf`
+`0c18147c311b11af745ccffa4f36f6f65d59ecf784933d53eef437d8c007e192`  `README.md`
+`096c079d8e211c968fac7940750125e6cee2cc52c6d41141919adb4cc0729fa8`  `RELEASE_HISTORY.md`
+`a73c12e27ee4e512525d5c4fc46747a3d9a1e8f4d58ad618a8ed64cf7bf85822`  `THIRD_PARTY_LICENSES.md`
+`fc9b6129e7ba3f0e03c967dfa13d659a8cc0ecfa092baffdf4bc0bd5858d9122`  `adaptive-v461.css`
+`bbc0bf5db3639df6f9150ddee311d7bf7ad2bd3d419e9c944daddb559aad5028`  `app.js`
+`078251c2ff6ef8186f95a35b72bac99282114ebc8043137ac36b006f6c83825b`  `bookshelf-v423.css`
+`23c809bf825cd12c3e73675eaca74d9468a9c0e487e5e9827a3ae61121d7afe5`  `bookshelf-v424.css`
+`6e78a86c9352c38bcd682ed77df113da8e0aa9a420467017a588822e472969d0`  `favicon.svg`
+`fb236bf6b8747f5e42dabb93d6b1204f2bae725570b9968e67a3c1662e7374fd`  `features-v412.js`
+`3dae9c91284f64752f66a3c73035e93bfb566335c9906a5a9aa3cf9ebeada1b4`  `index.html`
+`94f3fbd46e87ff232b6ae2a648bbd021cfe0e960e4fac9ef11405be221c0952d`  `manuscript-v41.js`
+`2ee74af1d92f52bee12ec77221b1ed07956c8a450060210a4a080df5f1efdfa4`  `manuscript-v453.css`
+`f2c690c50195e6761375c8f1ddb08e1679e0c3b251a0fea1d237c7ebf9f62afd`  `manuscript-v453.js`
+`375231f29d40b9e527b2c28f0475411848e8ac101573f7da58e65de3d4a3dfce`  `map-theme-v47.css`
+`6058e2445f9c8995d4e322c149e9ac39a3f8c576b769bfe76933f02d57446dfb`  `maps-host-v420.css`
+`71c82462c81bc3485844b3816b0ec12c8598d057da3488f4406c53963566c401`  `maps-host-v420.js`
+`15dff71b928a767700453645a8a3ac266c37626982fc8bbbca782e49a7f410e8`  `mobile-v413.css`
+`8ebe665a34eaf526231d660141282332c2b50b4c4c5bb848ce2e560100bb55fc`  `mobile-v413.js`
+`27bb60103256cb8c66b5663a1f83768d9e2df68381af13521ba4dbbab5c6afb1`  `navigation-v464.css`
+`f644afc7801741c4ce6e9feab136145e16b64f403024397afa9f33e2079fc8ea`  `navigation-v464.js`
+`8cfce69918603ca5096f4c99b4d590395c86a664044413b429448548b93f2a6b`  `novel-transfer-v458.js`
+`09856006ae109033df2373a8f8dab1ae129739350f493baba10cde8594e8929d`  `pdf-v456.js`
+`702935d1f8aca83befc1fbbfda616b651f546bdd5511f6df82de7d696d56af4b`  `portable-setup-v466.js`
+`e1cd8cf568030d70481c68949dbc7e11fead9d80690737601822bb2a44011f15`  `quick-access-v463.js`
+`aaba05133da1ab77301768963483bc598af365323e746d9132ad0fea0dae74b8`  `refinements-v463.css`
+`623bf6fff7283e27088704fbcf73c6d52c7505932e7b6c0c2dbf3cd810d661cc`  `series-v41.js`
+`dddc15e8d5c8aef8912a91fbb8b31e1fbe7bb95cd01a03f91d16e59b0433102c`  `styles.css`
+`e99b1ca311d339fec653cd6a6aee62809c39749035396e04bd34893c9d1abee9`  `tests/QA_BROWSER_RESULTS.txt`
+`75207a441a298bbf1606592fa1dda5dba26bd8c38b794cc20757d0fbc1781717`  `tests/QA_NODE_RESULTS.txt`
+`f8b92c2f50ddf36494aae2b5ac7764b818cffdb9e95a57a51427bd0d224b951e`  `tests/browser-v43.py`
+`9852a80ec07018f6c15d6fb2a197d1d5e895199556ab51bbb561d8791d460396`  `tests/browser-v432.py`
+`a05ee5ddfe0abee66143b0bdeb763fa6976911642ee926ff7ebc00b0552dc427`  `tests/browser-v44-maps.py`
+`de022313cb02fbde3a9d973f00a3c7a0b44ab0bfadbdb10113a63d02e9458749`  `tests/browser-v44-tree.py`
+`330ed192a0f3202393fa26ccace74ee7dc417d25736c5f9af539423b2ed17a31`  `tests/browser-v45-profile.py`
+`b50d2a602a6d928c4aeb29c7a57b7d976de365f1e17e6c70df7de9a4f1f597fe`  `tests/browser-v451-recovery.py`
+`99ae0fc6c329f1a58d2faeee8183f76454a0f6e9187c3fda7c0daefa246958b2`  `tests/browser-v4511-profile.py`
+`766058774d894a2dc28d75248bb50fb894236b8a3cf654af1027f8d711bfd40e`  `tests/browser-v4511-tree.py`
+`2805402dbdb7551d1f85474779c8f118c9fdf4f9e32250100b628782db196a07`  `tests/browser-v452-timeline.py`
+`94361ec8a9ce3d15f58c0362dcd4aa5e216c17de881e3791713d506dac0bfd5e`  `tests/browser-v453-manuscript.py`
+`ce7713ae9758ae6272b78b410920c399f4e3dc7016b5a79e42e9e2e3f5222545`  `tests/browser-v454-refinements.py`
+`1ef1eeefa4d8a6d568721a2c05ec9fa0fcaba847fe9f0085b3e5e63167b601c4`  `tests/browser-v455-workflow.py`
+`2d937dce8f9e228e18f647bc07c8f671266ca33b4d65de65ec54d6c881212987`  `tests/browser-v456-map-pdf.py`
+`e64777951098dac51f19b103100e21f0b8182adecb8d4ae1e73c55b3e94ba068`  `tests/browser-v456-pdf.py`
+`be35923609689a7a3dbd0af4533efaaaf4835b4ae9e6a74c4ef4c26669b3a52c`  `tests/browser-v457-tree-png.py`
+`d7b6c745fe4171e971ddc33003aff1b439e69c7e901fba660e7c0cd2ad24b97a`  `tests/browser-v458-transfer.py`
+`55f604d899b86039aedc646eb1dea47a726f707a0757dbc17dbe989e2e6ff6d2`  `tests/browser-v459-json.py`
+`8095116df57b46438d4dfbd29eadae3cc7cd1eef89fc41105f46724a507da9c4`  `tests/browser-v464-navigation.py`
+`2e34d50f2def8ccf5e0e66213d01a83aa0ee18274edf767212b26bcf61f51b1a`  `tests/browser-v465-pins.py`
+`343c65562d2dcc93213fc975d6fe61954efb2a69e86c8838a7dff9232092f1e4`  `tests/browser-v466-portability.py`
+`56329f39df14beceaa2a1d517068cd81ec16a4044116403d380098c1b2446680`  `tests/browser-v47-writing.py`
+`4f7465b60adc192a67b50692ba3a4f3604b95dbf3bcee91d95f1c019733bbb34`  `tests/build-theme-v47.py`
+`831a2cd613a3e596737bad9ce3dee69af9ff90a0ec11630b96551e43c0a229e9`  `tests/cancel-import-v428.test.mjs`
+`a8bedbde1e8efbd32dca5b6c53267bd070c6a30202354d3695ac010b97cd6281`  `tests/cover-title-v425.test.mjs`
+`0db4780989d0f825ba87d3c7a15116c0bb47f83e1c2f0698169e5bceca8df896`  `tests/fixtures/novel-transfer-qa.json`
+`0517c0b9f2ce2eeba8aa54d419398f8e184f5e5186a7ac016a576ef57a0e371c`  `tests/fixtures/novel-transfer-qa.zip`
+`639732e15022a45b3d7f60a1e1686aeb1331932f6f38adfc0faa456a4036a829`  `tests/geography-v431.test.mjs`
+`281819c7bca1fce03368a99399cee1425c0958750f5c29c1ce4c2225b63e05a2`  `tests/geometry-v43.test.mjs`
+`37abb48f806246be2e4e9a351aed805f8d30ccb45d3b8479eaa55078b1b55884`  `tests/import-saved-maps-v427.test.mjs`
+`75a9a4e7a07ffcb312bf615c61519818fa20dbb44f2089c16f8576dd11ea356e`  `tests/interactions-v423.test.mjs`
+`c8fa6ca61f0fcf72672193ec116e8071057fd250b4c0ea803f59abf432b1e4a7`  `tests/map-startup-v422.test.mjs`
+`d7091da0ed4858cfdbf4b339372161280d3269535297b89616b559ac8b681498`  `tests/maps-core-v421.test.mjs`
+`059bb7da3644480cd7b736cc57205bcf8bd647428dca10664a5f61dbdd82182d`  `tests/navigation-v464-maps.test.mjs`
+`527c9ac7c8a1466fdfe2b20e71078971146668fdb6dddaebeebdae579f91db0d`  `tests/profile-parent-v4511.test.mjs`
+`899aaf771f4f2b99f28590350dbec06389146f063a77200f85c03d3ab79be2bd`  `tests/timeline-v46.test.mjs`
+`030ad6d3ba90475f69d4eb147f31e4ee7fc9ed08316979ee6ee43ad16892533a`  `tests/tree-v44.test.mjs`
+`78dda19019e0d82cb226c34059b265d21448cec4aa52ac8f6e2268ce9dff5092`  `tests/visual-v425.test.mjs`
+`f16b56c9ca64facbc8ab488752a67e02c7a31128fe52479601ac301854540f7e`  `tests/writer-discovery-v426.test.mjs`
+`a8fab1d5c9f0b3f134d2a522d47256a569d09c749c04db73a370db41a523cdcd`  `theme-v47.css`
+`3b720f03fe8eddc4b8e1bed2f21979fec34556ddfc083efe3e7f96e3cbe28801`  `theme-v47.js`
+`27ae8cd2cdffa77c47998421d821a3a392306d09e5c1b75e726305bc32f54cc8`  `timeline-v452.css`
+`18d0ee98c10d3b2f24426e032791165dffd96843e644c6c214b56f2649cee1d2`  `tree-v44.css`
+`91ec78a4f91eef667dc69a65f2ae931de8745e54c75ed7332b64ce4eab0e7d77`  `tree-v44.js`
+`67974867f2dd4a3e7596cec1c368416edf9d64fca4b4154c5027ed82098bfcb2`  `tutorial-assets/bookshelf-compact-v425-qa.png`
+`77245aa3e207d8e90788fb64d4c8b668910bc5a7eaac85661463325ecc33b605`  `tutorial-assets/bookshelf-covers-v424-qa.png`
+`0d02f972f0c788c9ab47b07d3403c77ef12e599b8bbdb529a696c0c88da88221`  `tutorial-assets/bookshelf-spines-v424-qa.png`
+`5f5fa6be513c9a3f90e864e7c2071cae21ba778ff30ba9d9b2c982f8143addaf`  `tutorial-assets/bookshelf-standard-v425-qa.png`
+`48f917eb6e754bd39df3300b1c46969e56d6379a33af201ee2f9817845301667`  `tutorial-assets/bookshelf.png`
+`d3869f6e8c5a21a116562faf0404c65f4d74c4ace174f0b4396232fb38dda902`  `tutorial-assets/character-questions-v412.png`
+`23b5d4e7d781db3242281001214a57304975e3d979dd7349c09c3b3b879a3af3`  `tutorial-assets/character.png`
+`cb1f644f1e7b836eb086aa04c616aa5e0bddfa734c2c356b4b556fa36b64389c`  `tutorial-assets/coastline-v431-clusters.png`
+`6e43dd79cd3b9f15dbe485535cd8c0d11a38d2ca9982407828d7e78f34b8f1c2`  `tutorial-assets/coastline-v431-samples.png`
+`7a50b604a0107f8f6408493ba6b156fc2d2ac5b90efffe7271d32eaadaeef629`  `tutorial-assets/manuscript-notes-v412.png`
+`335190561955fc82f3e3a3cd15452e0a12ed7b16939db9929b88ac9bf9c7976e`  `tutorial-assets/manuscript-v453-desk-qa.png`
+`7cb4ba9ffe2f0a7c5e3d67a1dc72c48059d1d9e6dcb17c51ea80f873224927fd`  `tutorial-assets/manuscript-v453-reader-qa.png`
+`0771632c288350995a76f123cca5638ca4a65ed15870869aca2459b3040b69ba`  `tutorial-assets/manuscript-v454-desk-qa.png`
+`23e1bb5697b0371d768a85d83efc09f170d0b99db3c5f0962fbc1f560bb02906`  `tutorial-assets/manuscript-v454-reader-qa.png`
+`91104a6da7ba532e6bf1cdc51f4d59d05e74202038fe55b9de0e6f4acc7aed77`  `tutorial-assets/manuscript-v455-desk-qa.png`
+`c3422295f9e48f8730fcb3fd32e32ee95b881bb9565d859c7c4732c24fdeed90`  `tutorial-assets/manuscript-v455-download-qa.png`
+`ee48e1e455616a4e99df19e7f1953f73cbec4d437909036db8e3cc6cf1bb9b8f`  `tutorial-assets/manuscript-v455-edit-qa.png`
+`d57f794a0b3883e29c00e78743b2957acc76c507517973632a9b19197e3e58ee`  `tutorial-assets/manuscript-v455-insertion-qa.png`
+`d32b4a1699df95e9a96b918a29255b4e007b67d7950334a3642c3f29e5c59794`  `tutorial-assets/manuscript-v456-export-qa.png`
+`fb45250edd010e9014d6b2ec005f559b684f90bbd93bc0d3e2d45924e2031a25`  `tutorial-assets/manuscript.png`
+`e6e651be81786f3b288d6615b31412f798c5fa290ed7ddfb4c10d7d85fe7b26f`  `tutorial-assets/mobile-bookshelf-v413.png`
+`73a8ef147ed4787b19180f772676b3779cc583925932d54392e7549eba2da9c1`  `tutorial-assets/mobile-novel-v413.png`
+`5c015ea09c43eca6e1359677c1ca8dbf9f9c0f7df4111f258555f8b2218d2f91`  `tutorial-assets/novel-notes-v412.png`
+`66abc9552e6ac6beee90dcfadc1049ddc3e8904e4009add4697c09719bca1a50`  `tutorial-assets/novel-transfer-v458-qa.png`
+`0e133f17b143b01cb3696bf85ecef729c86ff532fe17c941b08f4cd09714bfde`  `tutorial-assets/novel-transfer-v458-shelf-qa.png`
+`9e41a91d808bd156a1744b9b0dd5860b5a0cb57de223d17c41a37638771b3736`  `tutorial-assets/novel-transfer-v459-export-qa.png`
+`af72eb1616cd5c53927d2fc29b6cab4531fb7188a01a2a4d78df3cef76f341b5`  `tutorial-assets/novel-transfer-v459-import-qa.png`
+`32fd5644d874fa4d1817cc594dcfcb38bdd28dde68c4663838b603ddf89eab47`  `tutorial-assets/profile-v45-qa.png`
+`3189d4cd2b160510402f7da646483e3468b23553836394e5ef3cbd639155e243`  `tutorial-assets/recovery-size-v412.png`
+`b7e7df7d803b4dd7229cbfba0ed2764b989e66217f911f04a9b54c2fb3cae9e6`  `tutorial-assets/recovery-v451-qa.png`
+`d147068bceadc985532ceaeaf96feef3bb82f5e617b6ada61eaa01287e318268`  `tutorial-assets/recovery-v451-retry-qa.png`
+`d770d7020d3aa38da7d30b24a031f19ce9ce2b1ae535255d45a1fcd481cbb45e`  `tutorial-assets/recovery-v451-saved-qa.png`
+`e90d6a25385031f01f997addbe057f54fe8914734bf9971459e55757b1bf0987`  `tutorial-assets/series.png`
+`af4c866b933a524df9e0d3dc72528aaffb270f2c4f25f06fc5ca588d7375e031`  `tutorial-assets/startup.png`
+`9f0e908c501c560a7ff036ed35dd4270521f31027cf9ba8620eab74f098f37d7`  `tutorial-assets/storage.png`
+`2692f075acff1d99b0c53c1d914628b3719145cfbdce65149b9cfd9bd5f2034a`  `tutorial-assets/timeline-v4510-graph-full-qa.png`
+`fc43721435355acd8a9305acf15ecea421109433360c698d1d47dd83e389c03f`  `tutorial-assets/timeline-v4510-hourly-full-qa.png`
+`a434069b2a3dbe0f3cc5d688e45e080a334f139da9ecc44f7dbebed7cea114db`  `tutorial-assets/timeline-v452-graph-qa.png`
+`be3a18e3835b4017e72d4c9e7c58f3b13108cabea198f679cfba2403748da501`  `tutorial-assets/timeline-v452-hourly-qa.png`
+`38ed79f20537a74c860313f03cf9b2963d9fb0101f7fdd3fe060c125e7b12361`  `tutorial-assets/timeline-v452-standard-qa.png`
+`3f52ae6fadb8cb4027522f825fb292b6c3279ce71381c7ae00cfa5094185592e`  `tutorial-assets/timeline.png`
+`22bc7edafcdc3063f9aead241373359019e247226d941b84e4f36c3fdcf784ef`  `tutorial-assets/tree-v44-qa.png`
+`76a8c168153069e933e3e2310f0cdcd79f04cce25020b4febf6a6db6265c0172`  `tutorial-assets/tree-v457-png-qa.png`
+`f6f7aa6141ead4be6d28791a03f5ed7b823779cde115f098c189ab51a296dae3`  `tutorial-assets/tree.png`
+`ea5b91c282c6d097d97a2582e78898f424d8b2f71dfe8edcecdd39a3880f9115`  `tutorial-assets/world-maps-v420.png`
+`39d50b5a809ecf40ec266ce41057f18e79d8f842214a3b7b7c09902e8d4feadb`  `tutorial-assets/world-maps-v422-qa.png`
+`b9f7e7ebad458bd5fd91cbcaac477ac07f81faaa7a120400c58ce37da45116e4`  `tutorial-assets/world-maps-v423-qa.png`
+`b96923b0d13007d419375bebcaf6416cf474ff96d5c6a5754e061ed5fb98a630`  `tutorial-assets/world-maps-v424-qa.png`
+`103dbbbe74e4f1e8764017ac1a6a5bbb0b2712c4bcef85da31490d2da6ff3bdf`  `tutorial-assets/world-maps-v43-qa.png`
+`2da6fa7f27c99c8aecf7f163292c0ce85afb207b3b807f2e0df6f223472f3d77`  `tutorial-assets/world-maps-v43-tools-qa.png`
+`01419e05d6246ef9353245b27097a8ee2e93410be37e0800b72fc7e4f62328c5`  `tutorial-assets/world-maps-v431-qa.png`
+`a0f5248f42f404c7ed7d49e433ec599d00be74438c3517d0f5f2ec1e001086c3`  `tutorial-assets/world-maps-v431-tools-qa.png`
+`9244e5e373dc83f0f283c84a5219528ef5e9e63c1f5ff27d9e6e3e64c021ab9c`  `tutorial-assets/world-maps-v432-drag-qa.png`
+`9de4cfc86aab9b672b8d090f7db28e7c56e1b3b4b350f551996b42596a41078d`  `tutorial.html`
+`ec4ea230ae49a80e20fe0af60667924c1ec3f1ae8e6c9c992f283c9a309b0b2b`  `ui-v414.css`
+`ba6b086be6dcec2910b61c20762b7754d288493058406e8d4244d7c38583c30b`  `ui-v414.js`
+`58c573d97064dba809e03d1f6944e5feab7afeaf06e6df6f80d0ad5b5fe6c313`  `world-maps-core.mjs`
+`c5ea4021ed202f36c91e8a4edf9b20697c93c34cdb7290c3525a2787bffffd85`  `world-maps-geometry-v43.mjs`
+`bfc85ae13cccb660b11f191fe5c4531d97f385a85f1c3ce76e7decc7e4fb98c3`  `world-maps-import-v427.mjs`
+`d4a143b5f09c161c4a4ab46844b0ef7589bb0959eabdbdc787e462c604893296`  `world-maps-interactions-v423.mjs`
+`79831aa6ef6311823f372dd73ca732c7cca25d1187e0c00c6fa8c0dc50a60f0d`  `world-maps.css`
+`a20b9fab4798bbdfb334bfa27bddf6a7beba779dbfa8f45cb4a814e5f9aa4607`  `world-maps.html`
+`b884e6bf471fd890e1b71095c12e40c2433fa07790e03d81c152e5e7564b29b4`  `world-maps.js`
+`e714a31b7d3c4124b698b5d558a39871825a99960b0b804c3c3b8e514a93489c`  `writer-discovery-v426.css`
+`d5b90b71dd495f3f2a667fd7cd9fadac25d1bfe2d62f48a84cbdc905643941bb`  `writing-workspace-v47.css`
+`ddc62b12f0af5df7544892d7198fd0c61e61d3de54cd35015fe71e60bd0765c3`  `writing-workspace-v47.js`

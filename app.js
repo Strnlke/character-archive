@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.6.6';
+const APP_VERSION = '4.7';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.7','Writing Workspace Expansion',['Optional side-by-side Manuscript and Writing Desk with adjustable panels','Dark, Light and System appearance preferences; existing covers and map colors preserved','Configurable Novel Binder Export in Word and PDF','Writer preferences remain portable; verified draft save and recovery paths unchanged']],
   ['4.6.6','Portable Writer Setup',['Pins and groups saved in the writer folder','Safe migration of the previous browser setup; portable workspace preferences','Verified writes and existing full writer backups']],
   ['4.6.5','Quick Access Refinements',['Bulk-pin novel workspaces individually or as a group','Custom groups, rename, reorder, move and ungroup','Uniform recent cards and compact date display']],
   ['4.6.4','Navigation & Quick Access',['Compact draggable shortcuts, shared pin dropdown and workspace targets','Default and per-novel workspace landing preferences','Context-aware global toolbar with responsive action overflow']],
@@ -628,7 +629,7 @@ async function restoreNavigation(route) {
   if (route.view === 'bookshelf') { await showBookshelf(); return; }
   if (!route.novelId || !state.novels.some(n => n.id === route.novelId)) return;
   await chooseNovel(route.novelId);
-  if (route.view === 'manuscript') {await showManuscript();if(route.manuscriptMode==='desk'&&typeof msSwitch==='function')await msSwitch('desk');}
+  if (route.view === 'manuscript') {await showManuscript();if(['reader','desk','combined'].includes(route.manuscriptMode)&&typeof msSwitch==='function')await msSwitch(route.manuscriptMode);}
   else if (route.view === 'tree') await showTree();
   else if (route.view === 'timeline') await showTimeline();
   else if (route.view === 'editor' && state.characters.some(c => c.id === route.characterId)) await chooseCharacter(route.characterId);
@@ -651,7 +652,7 @@ async function refreshCurrentView() {
   const refreshBtn = $('refreshViewBtn');
   refreshBtn.disabled = true;
   const page = pageType(), writerId = state.writer?.id, novelId = state.novel?.id, characterId = state.active?.id, seriesId=state.activeSeries;
-  const oldScope = pageUndoKey(), deskMode=page==='manuscript'&&typeof msUI!=='undefined'&&msUI.mode==='desk';
+  const oldScope = pageUndoKey(), manuscriptMode=page==='manuscript'&&typeof msUI!=='undefined'?msUI.mode:null;
   try {
     // This is the IN-APP Refresh View button, not F5. Try saving pending edits
     // first, then reload only after all writes have been verified.
@@ -672,7 +673,7 @@ async function refreshCurrentView() {
       await chooseWriter(writerId);
       if (!['bookshelf','search','series'].includes(page) && novelId && state.novels.some(n => n.id === novelId)) {
         await chooseNovel(novelId);
-        if (page === 'manuscript') {await showManuscript();if(deskMode&&typeof msSwitch==='function')await msSwitch('desk');}
+        if (page === 'manuscript') {await showManuscript();if(manuscriptMode&&typeof msSwitch==='function')await msSwitch(manuscriptMode);}
         else if (page === 'tree') await showTree();
         else if (page === 'timeline') await showTimeline();
         else if (page === 'editor' && characterId && state.characters.some(c => c.id === characterId)) await chooseCharacter(characterId);
@@ -3705,7 +3706,7 @@ async function importManuscript(evt){
       try{await removePriorManuscriptIfUnchanged(previous,previousChecksum);}catch(e){toast('Updated manuscript saved, but the previous copy could not be removed. '+e.message,true);}
     }
     toast('Read-only manuscript copy imported. The original file was not changed.');
-    await showManuscript();
+    await showManuscript(typeof msUI!=='undefined'?msUI.mode:null);
   }catch(error){
     toast('Could not import manuscript: '+error.message,true);
     // Do not alter the existing metadata or manuscript. A newly written but
@@ -3733,7 +3734,7 @@ async function removeManuscript(){
       const record=state.novels.find(n=>n.id===state.novel.id);if(record)delete record[field];
     }
     try{await removePriorManuscriptIfUnchanged(previous,previousChecksum);}catch(error){toast('Reference removed, but the old file remains on the drive: '+error.message,true);}
-    releaseManuscriptResources();await showManuscript();
+    releaseManuscriptResources();await showManuscript(typeof msUI!=='undefined'?msUI.mode:null);
     toast('Imported manuscript removed. Your source document was not affected.');
   }catch(error){toast('Could not remove imported manuscript: '+error.message,true);}
 }
@@ -4349,6 +4350,7 @@ function cbRenderSettings(){
   $('cbLayoutPref').value=cbPrefs.layout;$('cbCalendarPref').checked=cbPrefs.calendar;
   $('cbIntervalPref').value=String(cbPrefs.interval);$('cbShelfPref').value=cbSettingsShelf();
   $('cbAboutVersion').textContent='v'+APP_VERSION;
+  if(typeof cb47RenderSettings==='function')cb47RenderSettings();
   if(typeof qaRenderSettings==='function')qaRenderSettings();
   $('cbSettingsStatus').textContent=cbPrefStorageOk?'Writer workspace settings are saved to the selected folder. Device options stay on this device.':'Device preference storage is unavailable; device options apply to this session only.';
 }
@@ -4413,7 +4415,7 @@ function cbInstallSettings(){
   $('cbCalendarPref').onchange=()=>cbApplySettings({calendar:$('cbCalendarPref').checked});
   $('cbIntervalPref').onchange=()=>cbApplySettings({interval:Number($('cbIntervalPref').value)});
   $('cbShelfPref').onchange=()=>{cbSetShelfPreference($('cbShelfPref').value);cbRenderSettings();};
-  $('cbSettingsReset').onclick=()=>{if(cbSettingsSection==='writers')cbSaveWriterPreferences({mode:'last',defaultId:''});else if(cbSettingsSection==='appearance')cbSetShelfPreference(CB_DEFAULT_PREFS.shelf);else if(cbSettingsSection==='general')cbApplySettings({layout:'auto'});else if(cbSettingsSection==='timeline')cbApplySettings({calendar:true,interval:60});if(typeof qaResetGroup==='function')qaResetGroup(cbSettingsSection);cbRenderSettings();};
+  $('cbSettingsReset').onclick=()=>{if(cbSettingsSection==='writers')cbSaveWriterPreferences({mode:'last',defaultId:''});else if(cbSettingsSection==='appearance'){cbSetShelfPreference(CB_DEFAULT_PREFS.shelf);if(typeof cb47SaveDevice==='function')cb47SaveDevice({theme:'dark'});}else if(cbSettingsSection==='general')cbApplySettings({layout:'auto'});else if(cbSettingsSection==='timeline')cbApplySettings({calendar:true,interval:60});if(typeof qaResetGroup==='function')qaResetGroup(cbSettingsSection);cbRenderSettings();};
   $('cbStorageLink').onclick=()=>{if(!state.root){$('cbSettingsStatus').textContent='Connect a library to view storage and recovery settings.';return;}cbOpenSettingsChild('storageStatusDialog',()=>{renderStorageStatus();renderReminderSettings();});};
   $('cbAboutHistory').onclick=()=>cbOpenSettingsChild('releaseHistoryDialog');
   $('cbAboutTutorial').onclick=()=>cbOpenSettingsChild('tutorialDialog');

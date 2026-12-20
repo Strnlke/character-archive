@@ -1,0 +1,61 @@
+/* New arrangement only: no changes to bookshelf/card geometry, or standalone reader dimensions. */
+#ms47LayoutSelect{max-width:145px;min-width:0;font-size:12px;padding:7px 9px}
+#ms47FocusExit{display:none}
+#msDesk.msFocus #ms47FocusExit{display:inline-block;margin:6px 0}
+.ms47PanelControls{display:flex;gap:10px;align-items:center;justify-content:flex-start;flex-wrap:wrap;margin:0 0 14px}
+#ms47Panels{position:relative}
+#ms47Panels summary{cursor:pointer;list-style:none;border:1px solid #35475d;border-radius:8px;background:#1a2839;color:#dbe6f5;font-weight:600;padding:8px 12px;font-size:12px}
+#ms47Panels summary:after{content:"  ▾"}
+#ms47Panels summary::-webkit-details-marker{display:none}
+.ms47PanelMenu{position:absolute;left:0;top:calc(100% + 6px);z-index:20;min-width:205px;padding:10px 12px;display:grid;gap:10px;border:1px solid #405671;border-radius:8px;background:#172334;box-shadow:0 9px 25px #0005}
+.ms47PanelMenu label{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.ms47PanelMenu input{margin:0;width:15px;height:15px;accent-color:#4777bd}
+#ms47Equal{font-size:12px;padding:8px 12px}
+.ms47NarrowHint{display:none}
+#manuscriptView.ms47Combined{max-width:2650px}
+#manuscriptView.ms47Combined .ms47Layout{--ms47-reader:50fr;--ms47-draft:50fr;display:grid;grid-template-columns:minmax(0,var(--ms47-reader)) 15px minmax(0,var(--ms47-draft));gap:0;align-items:start;min-width:0}
+#manuscriptView.ms47Combined #msReaderPanel{grid-column:1;grid-row:1;min-width:0;container-type:inline-size}
+#manuscriptView.ms47Combined #msDesk:not(.msFocus){grid-column:3;grid-row:1;min-width:0;width:100%;max-width:none;margin:0;padding:16px}
+#manuscriptView.ms47Combined #msDesk:not(.msFocus) textarea{width:100%;max-width:100%;height:clamp(370px,66dvh,1000px);min-height:360px;padding:clamp(16px,2vw,34px);margin-inline:0;resize:vertical}
+#manuscriptView.ms47Combined .msDeskHeader{margin-bottom:10px}
+#manuscriptView.ms47Combined .msDeskHeader h1,#manuscriptView.ms47Combined .manuscriptHeading h1{font-size:clamp(20px,1.6vw,28px)}
+#manuscriptView.ms47Combined .manuscriptHeading{margin-bottom:13px}
+#manuscriptView.ms47Combined .msAdaptiveReader{display:block}
+#manuscriptView.ms47Combined .manuscriptReaderShell{display:block}
+#manuscriptView.ms47Combined .manuscriptTextLayout{display:block}
+#manuscriptView.ms47Combined .manuscriptText{height:clamp(370px,66dvh,1000px);min-height:360px;padding:clamp(16px,2vw,34px) max(18px,calc((100% - 76ch)/2))}
+#manuscriptView.ms47Combined .manuscriptPdfLayout iframe{height:clamp(370px,66dvh,1000px);min-height:360px}
+#manuscriptView.ms47Combined .manuscriptChapters{max-height:150px;border-right:0;border-bottom:1px solid #35475d;padding:9px 10px}
+#manuscriptView.ms47Combined #manuscriptMentionsPanel{max-height:320px;overflow:auto;border-left:0;border-top:1px solid #405671}
+#manuscriptView.ms47Combined .msReferenceTools{display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+#manuscriptView.ms47Combined .msReferenceTools .annotationPanel{margin:0;min-width:0}
+#manuscriptView.ms47Combined[data-split-contents="false"] .manuscriptChapters{display:none}
+#manuscriptView.ms47Combined[data-split-mentions="true"] #manuscriptMentionsPanel{display:block!important}
+#manuscriptView.ms47Combined[data-split-mentions="false"] #manuscriptMentionsPanel{display:none!important}
+#manuscriptView.ms47Combined[data-split-tools="false"] #msTools,#manuscriptView.ms47Combined[data-split-notes="false"] #annotationPanel{display:none!important}
+.ms47Divider{grid-column:2;grid-row:1;align-self:stretch;min-height:300px;position:relative;cursor:col-resize;touch-action:none;outline-offset:-1px}
+.ms47Divider:before{content:"";position:absolute;top:0;bottom:0;width:2px;left:calc(50% - 1px);background:#35475d;border-radius:3px}
+.ms47Divider:after{content:"";position:absolute;top:calc(50% - 22px);width:5px;height:44px;left:calc(50% - 2.5px);background:#7293bb;border-radius:5px}
+.ms47Divider:hover:after,.ms47Divider:focus:after{background:#9bbaf1}
+body.ms47Resizing{cursor:col-resize;user-select:none}
+@container (min-width:750px){
+ #manuscriptView.ms47Combined[data-split-contents="true"] .manuscriptTextLayout{display:grid;grid-template-columns:minmax(130px,180px) minmax(0,1fr)}
+ #manuscriptView.ms47Combined[data-split-contents="true"] .manuscriptChapters{max-height:1000px;border-bottom:0;border-right:1px solid #35475d}
+}
+@container (min-width:980px){
+ #manuscriptView.ms47Combined[data-split-mentions="true"] .manuscriptReaderShell{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,225px)!important}
+ #manuscriptView.ms47Combined[data-split-mentions="true"] #manuscriptMentionsPanel{max-height:1000px;border-top:0;border-left:1px solid #35475d}
+}
+@media(max-width:1199px){
+ #manuscriptView.ms47Combined .ms47Layout{display:flex;flex-direction:column;gap:15px}
+ #manuscriptView.ms47Combined #msReaderPanel,#manuscriptView.ms47Combined #msDesk:not(.msFocus){width:100%;max-width:none}
+ #manuscriptView.ms47Combined .ms47Divider,#ms47Equal{display:none!important}
+ .ms47NarrowHint{display:inline}
+}
+@media(max-width:750px){#ms47LayoutSelect{max-width:118px;padding:5px 6px}.ms47PanelControls{gap:6px}#manuscriptView.ms47Combined #msDesk:not(.msFocus){padding:12px}}
+#cb47BinderDialog{width:min(540px,calc(100vw - 28px));max-height:90dvh;overflow:auto}
+.cb47BinderOptions{border:1px solid #35475d;border-radius:8px;padding:12px;margin:12px 0 18px}
+.cb47BinderOptions legend{font-size:12px;font-weight:700;padding:0 6px}
+#cb47BinderDialog .cb47BinderOptions label,#cb47BinderDialog .cb47Check{display:flex;align-items:center;gap:9px;margin:8px 0;font-weight:500;line-height:1.4}
+#cb47BinderDialog input[type="checkbox"]{width:16px;height:16px;flex:0 0 16px;margin:0;accent-color:#4777bd}
+#cb47BinderFormat{display:block;width:100%;margin-top:6px}
