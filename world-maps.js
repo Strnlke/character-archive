@@ -51,7 +51,7 @@ async function workspace(){
 async function connectToBookshelf(){
  attachedBridge=window.parent!==window?window.parent.CBWorldMapsBridge:null;
  if(!attachedBridge)return;
- attached=attachedBridge.getContext();if(attachedBridge.globalToolbar){document.body.classList.add('cb-global-map-toolbar');document.addEventListener('pointerdown',()=>attachedBridge.dismissMenus?.(),{passive:true});}
+ attached=attachedBridge.getContext();if(attachedBridge.globalToolbar)document.body.classList.add('cb-global-map-toolbar');
  root=attached.writerDir;
  work=await getDir(root,'world-maps');
  const old=await readText(work,INDEX);
@@ -747,7 +747,7 @@ if(window.parent===window)$('back-to-bookshelf').classList.add('hidden');
 const mapToolbarIds=['back-to-bookshelf','new-map','duplicate-map','export-map','import-saved-map','backup-full','import-recovery','emergency-save','undo'];
 function mapModalOpen(){return !!document.querySelector('dialog[open]');}
 function mapCanClose(){return !attachedLoading&&!dirty&&!busy&&!gesture&&!designPoints.length&&!mapModalOpen();}
-window.CBWorldMapsSession={canClose:mapCanClose,toolbarState:()=>{const modal=mapModalOpen(),actions={};for(const id of mapToolbarIds){const b=$(id);actions[id]={disabled:!b||b.disabled||attachedLoading||modal||!!busy||(['duplicate-map','export-map','undo'].includes(id)&&!current),hidden:!b};}return {mapId:current?.id||null,status:$('save-status').textContent,canClose:mapCanClose(),canUndo:!!current&&!attachedLoading&&!busy&&!modal&&(pointDraftMode()?!!designPoints.length:!!history.length),actions};},toolbarRun:id=>{if(!mapToolbarIds.includes(id))return false;const status=window.CBWorldMapsSession.toolbarState();if(status.actions[id]?.disabled||id==='undo'&&!status.canUndo)return false;$(id).click();return true;}};
+window.CBWorldMapsSession={dismissMenus:()=>closeMapMenus(document),canClose:mapCanClose,toolbarState:()=>{const modal=mapModalOpen(),actions={};for(const id of mapToolbarIds){const b=$(id);actions[id]={disabled:!b||b.disabled||attachedLoading||modal||!!busy||(['duplicate-map','export-map','undo'].includes(id)&&!current),hidden:!b};}return {mapId:current?.id||null,status:$('save-status').textContent,canClose:mapCanClose(),canUndo:!!current&&!attachedLoading&&!busy&&!modal&&(pointDraftMode()?!!designPoints.length:!!history.length),actions};},toolbarRun:id=>{if(!mapToolbarIds.includes(id))return false;const status=window.CBWorldMapsSession.toolbarState();if(status.actions[id]?.disabled||id==='undo'&&!status.canUndo)return false;$(id).click();return true;}};
 if(window.parent!==window){
  $('choose-folder').classList.add('hidden');
  if(!window.parent.CBWorldMapsBridge){
@@ -764,10 +764,47 @@ if(window.parent!==window){
   }).finally(()=>{attachedLoading=false;try{attachedBridge?.ready(attached?.context?.serial);}catch{}});
  }
 }
-// Only one toolbar menu opens at a time.
-for(const details of document.querySelectorAll('details.menu')){
- details.addEventListener('toggle',()=>{
-  if(details.open)for(const other of document.querySelectorAll('details.menu'))if(other!==details)other.open=false;
- });
- details.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>details.open=false));
+// v4.7.2 menu dismissal: capture before canvas/editor actions, not after.
+function closeMapMenus(doc,keep=null){
+ let closed=false;
+ for(const menu of doc.querySelectorAll('details.menu[open]'))if(menu!==keep){menu.open=false;closed=true;}
+ return closed;
 }
+function installMapMenuDismissal(doc,dismissParent=()=>false){
+ let suppressedPointer=null,dismissedClick=false;
+ const consume=e=>{e.preventDefault();e.stopImmediatePropagation();};
+ for(const menu of doc.querySelectorAll('details.menu')){
+  menu.addEventListener('toggle',()=>{if(menu.open)closeMapMenus(doc,menu);});
+  menu.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>menu.open=false));
+ }
+ doc.addEventListener('pointerdown',e=>{
+  // A new gesture must never inherit click suppression from a canceled gesture.
+  suppressedPointer=null;
+  const menu=e.target.closest?.('details.menu')||null;
+  const insideOpen=!!menu?.open;
+  const switching=!!menu&&!!e.target.closest?.('summary');
+  const localClosed=closeMapMenus(doc,insideOpen?menu:null);
+  const parentClosed=!!dismissParent();
+  // Selecting an item or switching directly to another dropdown remains one click.
+  // Every other outside gesture is dismiss-only, including drawing/erasing.
+  if((localClosed||parentClosed)&&!insideOpen&&!switching&&e.button===0){
+   suppressedPointer=e.pointerId;consume(e);
+  }
+ },true);
+ doc.addEventListener('click',e=>{
+  if(e.detail===0)return; // Keyboard activation is not a pointer gesture.
+  if(suppressedPointer!==null){
+   suppressedPointer=null;dismissedClick=true;consume(e);return;
+  }
+  if(e.detail===1)dismissedClick=false;
+ },true);
+ doc.addEventListener('dblclick',e=>{if(dismissedClick){dismissedClick=false;consume(e);}},true);
+ doc.addEventListener('pointercancel',e=>{if(suppressedPointer===e.pointerId)suppressedPointer=null;},true);
+ doc.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  const open=doc.querySelector('details.menu[open]');
+  const parentClosed=!!dismissParent();
+  if(open||parentClosed){closeMapMenus(doc);open?.querySelector('summary')?.focus();consume(e);}
+ },true);
+}
+installMapMenuDismissal(document,()=>attachedBridge?.dismissMenus?.()||false);

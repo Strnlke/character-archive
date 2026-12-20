@@ -20,7 +20,7 @@
    getContext,
    ready:serial=>{reveal(serial);if(typeof qaNavSync==='function')qaNavSync();},
    globalToolbar:true,
-   dismissMenus:()=>{if(typeof qaCloseMenu==='function')qaCloseMenu();},
+   dismissMenus:()=>{const open=typeof qaMenuKind!=='undefined'&&!!qaMenuKind;if(open&&typeof qaCloseMenu==='function')qaCloseMenu();return open;},
    close:()=>attemptClose(),
    async registerPendingMap(map){
      // Unsaved map annotations are part of the emergency writer snapshot.
@@ -46,6 +46,8 @@
      updateRecoveryMeter();renderStorageStatus();
    }
  };
+ // Pointer events in the parent do not bubble through the map iframe.
+ document.addEventListener?.('pointerdown',()=>{if(!page.hidden)session()?.dismissMenus?.();},true);
  const open=async(scope,id,options={})=>{
    if(!page.hidden&&!attemptClose())return false;
    if(!state.writerDir){toast('Select a writer first.',true);return;}
@@ -53,7 +55,7 @@
    if(scope==='series'&&!state.series.some(s=>s.id===id)){toast('Select a series to edit its maps.',true);return;}
    if(!(await flush())){toast('Save your existing changes before opening World Maps.',true);return;}
    const serial=++openSerial;context={scope,id,serial,mapId:typeof options.mapId==='string'?options.mapId:null,exportMap:options.exportMap===true,backup:options.backup===true};frame.dataset.loading='true';if(loader)loader.hidden=false;page.hidden=false;document.body.classList.add('cb-maps-page-open');
-   frame.src='world-maps.html?v=4.7&session='+Date.now();clearTimeout(loadingTimer);loadingTimer=setTimeout(()=>reveal(serial),8000);if(typeof qaMapsOpened==='function')qaMapsOpened(context);return true;
+   frame.src='world-maps.html?v=4.7.2&session='+Date.now();clearTimeout(loadingTimer);loadingTimer=setTimeout(()=>reveal(serial),8000);if(typeof qaMapsOpened==='function')qaMapsOpened(context);return true;
  };
  const attemptClose=()=>{
    // iframe guard is synchronous: a failed write or unsaved edit blocks closing.

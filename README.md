@@ -1,3 +1,19 @@
+# Character Bookshelf v4.7.2 — Navigation Restoration and Maps Hotfix
+
+Back up the writer library. Extract the GitHub update-only ZIP over complete **v4.7.1**, preserving paths, then refresh and confirm v4.7.2. Retain the previous app and separate verified backup. Do not upload writer data.
+
+## v4.7.2 — Navigation Restoration and Maps Hotfix
+
+**December 20, 2026 | Base: complete v4.7.1.**
+
+- Restore the v4.7 dynamic navigation code exactly (original direct-action breakpoints), and remove only the v4.7.1 toolbar wrapping overrides. Aaron clarified the apparent Settings clipping was screenshot cropping, not a bug.
+- World Maps dropdowns dismiss on outside presses, including the canvas and the parent window. An outside primary pointer gesture in the map workspace dismisses the menu before the underlying tool can draw, erase, place, select or click a control. A second click resumes the chosen tool. Directly switching dropdowns and clicking menu items remain available in one click. Escape dismisses the menu; keyboard focus returns to its summary. Explicit parent toolbar actions keep their existing behavior.
+- **Navigation design freeze:** preserve the v4.7 layout for at least two weeks, through January 3, 2027. No redesign, relabeling, rearrangement, or breakpoint change during that period unless Aaron specifically requests it or a genuine functional defect requires a narrowly scoped fix. Let him build familiarity.
+- Aaron approved Binder and Character Tree in v4.7.1. They, appearance colors, combined writing workspace, story file formats and verified portable writer setup remain unchanged.
+- This release is a QA candidate, not deployed. 196 automated tests passed (187 regression checks plus nine menu/navigation checks). Browser acceptance attempted; no browser checks completed because Chromium is unavailable. Verify the map outside-click and original toolbar in the real app.
+
+---
+
 # Character Bookshelf v4.7.1 - Design and Binder Refinement
 
 Back up the writer library, then extract the update-only ZIP over deployed **v4.7**, preserving paths. Refresh and confirm v4.7.1. Keep the prior app and a separate verified backup. Do not upload writer files.

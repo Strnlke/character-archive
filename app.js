@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.7.1';
+const APP_VERSION = '4.7.2';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.7.2','Navigation Restoration and Maps Hotfix',['Restored the v4.7 toolbar layout','Click outside map dropdowns to dismiss without editing','Navigation design freeze through January 3, 2027']],
   ['4.7.1','Design and Binder Refinement',['Centered Character Tree opening and fit','Refined light appearance, workspace layout and toolbar','Print-ready binder pagination and updated tutorial']],
   ['4.7','Writing Workspace Expansion',['Optional side-by-side Manuscript and Writing Desk with adjustable panels','Dark, Light and System appearance preferences; existing covers and map colors preserved','Configurable Novel Binder Export in Word and PDF','Writer preferences remain portable; verified draft save and recovery paths unchanged']],
   ['4.6.6','Portable Writer Setup',['Pins and groups saved in the writer folder','Safe migration of the previous browser setup; portable workspace preferences','Verified writes and existing full writer backups']],
@@ -4460,7 +4461,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.7.1','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.7.2','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }
