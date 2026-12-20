@@ -1,3 +1,26 @@
+# Character Bookshelf v4.6.6 - Portable Writer Setup
+
+**Hotfix QA candidate | Base: complete v4.6.5.**
+
+Back up the complete writer library before applying the update-only ZIP over v4.6.5. Refresh and confirm v4.6.6. Open the writer FIRST on the original computer and browser where the previous pins were created. Verify the writer setup before moving the drive. Never upload personal writer files.
+
+## v4.6.6 - Portable Writer Setup (hotfix QA candidate)
+
+**December 20, 2026 | Base: complete v4.6.5.**
+
+**Correction:** Quick Access pins and groups were stored only in the browser, contrary to the intended portable workflow. The writer folder now owns the setup in `character-bookshelf-writer-setup.json`. This is writer-level reference and preference data; no novel, character, manuscript, timeline, or map content schema changes.
+
+- **Portable:** all pins, group names/membership/order, recent-item types, counts, visibility and scope, toolbar pin visibility, default/per-novel landing and last workspace, last opened novel, profile/tree/reader/desk workspace options (except font size), calendar visibility, hourly interval, and bookshelf cover/spine presentation. Writer/library isolation comes from the selected writer folder. The folder or writer ZIP can be moved/restored under a new writer ID while keeping its references to that writer's preserved novel/item IDs.
+- **Device/session only:** adaptive layout, reader and desk font sizes, default/last writer startup and route, backup reminders, reader position, temporary profile-section and group expansion. Group expansion starts collapsed on reload. This release does not introduce light mode, combined manuscript/desk, or multi-window.
+- **Migration:** before upgrading, back up your entire library. Open v4.6.6 on the original computer, browser profile and site origin that contain the old pins, select the same library and open the writer. If there is no setup file and meaningful prior browser setup exists, v4.6.6 automatically migrates its order/groups/preferences and verifies the file read-back. The legacy browser records remain intact; a browser-local marker is set only after verified migration. Browsing without meaningful old setup does not create an empty file. If the drive already contains a setup, that file wins: Manage pins offers Import previous setup, appending missing references without duplicating or moving current pins, and optionally restoring previous workspace settings. Confirm that Manage pins says Writer setup saved to your folder before moving the drive. Never clear the old browser data before verification.
+- **Write safeguards:** one serialized setup-file write queue per attached writer; pin changes are published after success and exact byte read-back; duplicate clicks while a write is pending are rejected rather than applied over stale layouts. Compare original disk bytes before writing; reject malformed or externally modified setup files, report failures, retain the previous confirmed state when possible, and require Refresh view before retrying. No simultaneous editing guarantee: still use one active instance and safely eject the drive. Physical disconnects or post-close verification failures may need inspection, and failed changes are not represented as saved.
+- **Backups:** existing writer ZIP and full library backup already recursively include writer files; backup and ordinary navigation wait for the active setup write queue. Verified setup bytes join the RAM recovery snapshot. An older version ignores the setup file and may still read its old local pins; it does not understand newly portable preferences. Keep v4.6.5 available for rollback, but do not use it to edit this setup.
+- **Scope:** no UI redesign, no new story features, no integrated AI, no changes to content Undo. Actual storage migration is performed by the app at the user's own computer, not by the build process.
+
+**QA:** 164 automated checks passed (147 inherited, 17 new), zero failures or skips. New tests use two simulated browser profiles and disposable file-system handles, not physical flash drives. Browser acceptance attempted; Chromium executable missing, zero browser checks completed. Production syntax, HTML IDs/local asset paths, and release overlay verified. Chief QA must confirm the actual original-browser migration and second-computer load. Not deployed.
+
+---
+
 # Character Bookshelf v4.6.5 - Quick Access Refinements
 
 **QA candidate | Base: complete v4.6.4.**

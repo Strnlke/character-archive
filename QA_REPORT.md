@@ -1,22 +1,20 @@
-# Character Bookshelf v4.6.5 - QA Candidate
-December 19, 2026. Base: complete v4.6.4.
+# Character Bookshelf v4.6.6 - Portable Writer Setup
+Hotfix QA candidate, December 20, 2026. Base: complete v4.6.5.
 
 ## Results
-- 147 automated checks passed, 0 failures, 0 skips (135 inherited, 12 added). See tests/QA_NODE_RESULTS.txt.
-- Production JavaScript syntax, HTML unique IDs and local assets, full ZIP and update overlay verified.
-- Chromium browser acceptance attempted: executable missing, zero completed checks. See tests/QA_BROWSER_RESULTS.txt and tests/browser-v465-pins.py. Actual browser rendering, native drag-drop and interaction remain unverified.
+- 164 automated checks passed, zero failures/skips (147 inherited, 17 new).
+- Simulated original-browser migration, disk-only second-browser reload, group and pin ordering, writer copy/restore, settings, empty-file avoidance, legacy conflict merge, failure, read-back mismatch, external mutation, invalid file, capacity, serialized saves, backup and RAM recovery integration.
+- Production JS, HTML IDs and local assets, full ZIP and exact update-only overlay checked.
+- Browser acceptance: attempted, Chromium binary missing. Zero browser tests completed. Real USB and browser-managed filesystem interactions have not been verified. See tests/QA_NODE_RESULTS.txt and tests/QA_BROWSER_RESULTS.txt.
 
-## Added automated checks
-Bulk novel pinning includes seven unique direct workspaces, preserves legacy reader/desk refs, converts them between grouped/independent form, and handles total capacity atomically. Custom groups support mixed novels, renaming, reordering, moving members, ungrouping, removing group pins, reload, stale writer rejection and invalid membership normalization. Flat order remains compatible with legacy references. Compact date and group shelf visibility, manager DOM structure, shared toolbar member order and group expansion also checked.
+## Migration instructions (original computer first)
+1. Make an independent full library backup. Install the update over v4.6.5. Refresh and verify footer v4.6.6.
+2. On the original computer, use the same browser profile and site origin containing the old pins. Connect the same flash drive, select the writer. If no portable setup file exists, previous meaningful browser setup is automatically migrated. Old browser records are retained.
+3. Open Manage pins. Verify saved status, exact original pin order, group membership and workspace settings. Confirm the writer folder contains character-bookshelf-writer-setup.json.
+4. If the writer already has a setup, Manage pins offers Import previous setup. Existing pins/groups/order win; missing previous references append. Check Also restore previous workspace preferences if desired. Confirm save prior to moving the drive.
+5. Close the app and safely eject the USB. On the second computer, open v4.6.6, select the same library and writer. Verify the same pin order, groups, settings, direct workspace shortcuts and per-novel landing. Add a pin on the second computer, then verify it on the first.
+6. In a disposable copy only: test failed writes, conflicting external file, recovery refresh, removing all pins, separate writers, writer ZIP backup/restore and full backup. No concurrent editing guarantee; single instance remains required.
+7. Do not erase old browser data until migration is confirmed. If legacy pins are missing from the original browser, this build cannot reconstruct them from the original USB because previous versions did not save them there.
 
-## Chief QA acceptance
-1. Back up complete writer library. Install update-only over v4.6.4 and refresh; confirm v4.6.5. Existing pins and their order remain.
-2. Compare Recent cards at standard, ultrawide and narrow widths: uniform heights, long names truncated with full hover labels, compact month/day + time, no wrapped dates, small top-right pin toggle.
-3. Manage pins > Pin novel: select a novel, Pin all workspaces. Confirm seven direct shortcuts, no duplicate if previously pinned. Repeat; try another novel. Verify explicit shortcuts bypass landing preferences. Test default 12 and all limit; existing stored limits preserved.
-4. Pin as group: collect same seven shortcuts; group starts collapsed. Expand on bookshelf and toolbar. Order identical; each opens directly. Rename, reorder entire group, reorder members.
-5. Custom group: select pins across two novels. Move a member to another group or Ungrouped using manager select or drag. Try dropping on group center, edges and another member. Use arrows as fallback. Ungroup preserves members; Unpin group confirms and removes references only.
-6. Refresh and switch writers. Groups persist per writer/library; pin changes do not appear in content Undo. Missing item remains removable. Existing export pins retain manual/confirmed export.
-7. Verify prior contextual toolbar, map navigation safeguards, manuscript and profile workflows with disposable data.
-
-## Compatibility
-Local groups are metadata only; previous version understands the flat original reference list but not grouping. Groups start collapsed after reload; per-surface expansion state is session only. A group counts as one visible shortcut; All allows the 100-reference cap. Show all sets the saved preference to All. No forced story-data migration, live data edits, multi-window or combined Writing Desk changes. Not deployed.
+## Scope and decisions
+Writer-level setup includes all pins/group data, Quick Access options, workspace/landing options, calendar/interval, bookshelf view. Font sizes, adaptive layout, default writer/startup route, reader position, backup reminders and session expansion remain device-specific. First-run empty setup is not created by browsing alone. Existing target data is authoritative; legacy import never overwrites existing pin order/group memberships. File version 1; no story schema migration. Actual USB test remains outstanding. Not deployed.

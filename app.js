@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.6.5';
+const APP_VERSION = '4.6.6';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.6.6','Portable Writer Setup',['Pins and groups saved in the writer folder','Safe migration of the previous browser setup; portable workspace preferences','Verified writes and existing full writer backups']],
   ['4.6.5','Quick Access Refinements',['Bulk-pin novel workspaces individually or as a group','Custom groups, rename, reorder, move and ungroup','Uniform recent cards and compact date display']],
   ['4.6.4','Navigation & Quick Access',['Compact draggable shortcuts, shared pin dropdown and workspace targets','Default and per-novel workspace landing preferences','Context-aware global toolbar with responsive action overflow']],
   ['4.6.3','Workspace refinements & Quick Access',['Granular local preferences and pinned references','Refined event details, profiles and bookshelf; cleaner settings and toolbar','Independent map duplication and dark loading transitions']],
@@ -964,6 +965,7 @@ async function flushProfile() {
   finally { state.saving = null; }
 }
 async function flush() {
+  if(typeof qaDiskFlush==='function')await qaDiskFlush();
   if(typeof seriesWriteBusy!=='undefined'&&seriesWriteBusy){toast('Wait for the series save to finish.',true);return false;}
   if(typeof msFlush==='function'&&!(await msFlush()))return false;
   const profileOk = await flushProfile();
@@ -1510,6 +1512,7 @@ async function chooseWriter(id) {
     state.writer = writer; state.writerDir = directory; state.novels = novels.sort((a,b) => a.name.localeCompare(b.name));
     state.series=await loadSeries(directory);
     clearNovelState();
+    if(typeof qaDiskLoadWriter==='function')await qaDiskLoadWriter();
     $('currentWriter').textContent = writer.name;
     $('writerInitial').textContent = writer.name.slice(0,1).toUpperCase();
     renderNovelSelect(); renderCharacterList();
@@ -1760,12 +1763,14 @@ const BOOKSHELF_VIEW_PREF_PREFIX='character-bookshelf-shelf-v423:';
 const bookshelfViewSession=new Map();
 let bookshelfResizePending=false;
 function bookshelfMode(){
+ if(typeof qaDiskData==='function'&&qaDiskData())return qaDiskData().view.shelf;
  if(!state.writer)return cbPrefs.shelf;
  if(bookshelfViewSession.has(state.writer.id))return bookshelfViewSession.get(state.writer.id);
  try{const value=localStorage.getItem(BOOKSHELF_VIEW_PREF_PREFIX+state.writer.id);return value==='spines'||value==='covers'?value:cbPrefs.shelf;}catch{return cbPrefs.shelf;}
 }
 function setBookshelfMode(mode){
  if(!state.writer)return;
+ if(typeof qaDiskSaveView==='function')return qaDiskSaveView({shelf:mode}).then(ok=>{if(ok){$('bookshelfView').dataset.shelfMode=mode;renderBookshelfCards(mode);}return ok;});
  bookshelfViewSession.set(state.writer.id,mode);
  try{localStorage.setItem(BOOKSHELF_VIEW_PREF_PREFIX+state.writer.id,mode)}catch{/* Retain session choice even when storage is blocked. */}
  $('bookshelfView').dataset.shelfMode=mode;
@@ -2426,6 +2431,7 @@ async function confirmWriterRestore(){
   }finally{btn.disabled=false;}
 }
 async function backupLibrary() {
+  if(typeof qaDiskFlush==='function')await qaDiskFlush();
   if (hasUnsaved() || state.saving) {
     toast('Finish saving before backing up. Then click Back up library again.', true);
     void flush();
@@ -3135,7 +3141,7 @@ function tlRenderControls(events){
   const hourly=tlButton('Hourly',()=>tlChangeMode('hourly'));hourly.id='tlHourlyLayout';hourly.disabled=!tlDaySelected();hourly.title=hourly.disabled?'Select a specific calendar date or Story Day first':'Show the selected day on a 24-hour timeline';hourly.setAttribute('aria-pressed',String(tlView.mode==='hourly'));mode.append(list,hourly);
   controls.append(mode);
   if(tlView.dayType==='date'){
-    const calendar=el('input');calendar.type='checkbox';calendar.id='tlShowCalendar';calendar.checked=tlView.showCalendar;calendar.disabled=false;calendar.onchange=()=>tlUpdate(()=>{tlView.showCalendar=calendar.checked;cbSavePrefs({calendar:calendar.checked});});
+    const calendar=el('input');calendar.type='checkbox';calendar.id='tlShowCalendar';calendar.checked=tlView.showCalendar;calendar.disabled=false;calendar.onchange=()=>tlUpdate(()=>{tlView.showCalendar=calendar.checked;void Promise.resolve(cbSavePrefs({calendar:calendar.checked})).then(ok=>{if(ok===false&&pageType()==='timeline'){tlView.showCalendar=cbPrefs.calendar;renderTimeline();}});});
     const label=tlLabel('Show calendar',calendar);label.className='tlCalendarToggle';controls.append(label);
   }
   host.append(controls);
@@ -4306,7 +4312,7 @@ function cbNormalizePrefs(value){
 function cbReadPrefs(){try{return cbNormalizePrefs(JSON.parse(localStorage.getItem(CB_PREF_KEY)||'null'));}catch{return cbNormalizePrefs(null);}}
 let cbPrefs=cbReadPrefs();
 let cbPrefStorageOk=true;
-function cbSavePrefs(patch){cbPrefs=cbNormalizePrefs({...cbPrefs,...patch});try{localStorage.setItem(CB_PREF_KEY,JSON.stringify(cbPrefs));cbPrefStorageOk=true;}catch{cbPrefStorageOk=false;}return cbPrefs;}
+function cbSavePrefs(patch){if(typeof qaDiskSaveView==='function'&&Object.keys(patch).some(k=>['calendar','interval','shelf'].includes(k)))return qaDiskSaveView(patch);cbPrefs=cbNormalizePrefs({...cbPrefs,...patch});try{localStorage.setItem(CB_PREF_KEY,JSON.stringify(typeof qaDiskSaveView==='function'?{...cbReadPrefs(),layout:cbPrefs.layout}:cbPrefs));cbPrefStorageOk=true;}catch{cbPrefStorageOk=false;}return cbPrefs;}
 function cbExpanded(layout=cbPrefs.layout,width=typeof window.innerWidth==='number'?window.innerWidth:0){
   return layout==='expanded'?width>=1800:layout==='auto'?width>=2200:false;
 }
@@ -4316,6 +4322,7 @@ function cbSettingsShelf(){
   return bookshelfMode();
 }
 function cbSetShelfPreference(mode){
+  if(typeof qaDiskSaveView==='function')return qaDiskSaveView({shelf:mode}).then(ok=>{if(ok&&pageType()==='bookshelf')renderBookshelfCards(mode);cbRenderSettings();return ok;});
   cbSavePrefs({shelf:mode});
   if(!state.writer)return;
   if(pageType()==='bookshelf')setBookshelfMode(mode);
@@ -4343,10 +4350,10 @@ function cbRenderSettings(){
   $('cbIntervalPref').value=String(cbPrefs.interval);$('cbShelfPref').value=cbSettingsShelf();
   $('cbAboutVersion').textContent='v'+APP_VERSION;
   if(typeof qaRenderSettings==='function')qaRenderSettings();
-  $('cbSettingsStatus').textContent=cbPrefStorageOk?'Changes apply immediately.':'Browser storage is unavailable; preferences apply to this session only.';
+  $('cbSettingsStatus').textContent=cbPrefStorageOk?'Writer workspace settings are saved to the selected folder. Device options stay on this device.':'Device preference storage is unavailable; device options apply to this session only.';
 }
-function cbApplySettings(patch){
-  cbSavePrefs(patch);cbApplyLayout();
+async function cbApplySettings(patch){
+  const saved=await cbSavePrefs(patch);if(saved===false){cbRenderSettings();return;}cbApplyLayout();
   if(pageType()==='timeline'){if(Object.hasOwn(patch,'calendar'))tlView.showCalendar=cbPrefs.calendar;if(Object.hasOwn(patch,'interval'))tlView.interval=cbPrefs.interval;renderTimeline();}
   cbRenderSettings();
 }
@@ -4427,7 +4434,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.6.5','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.6.6','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }
@@ -4580,7 +4587,7 @@ function init() {
   $('exportPdfNovelBtn').onclick = () => void exportPdf('novel');
   $('exportDocxNovelBtn').onclick = () => void exportDocx('novel');
   window.addEventListener('beforeunload', event => {
-    if ((typeof msUI!=='undefined'&&(msDirty()||msUI.pending||msUI.busy||ms455Insertion||ms455Editing||$('msAdditionDialog')?.open)) || timelineWriteBusy || tlSaving || recoveryBusy || memoryRecovery.pending.size || memoryRecovery.lastFailure || hasUnsaved() || !!state.saving || treeUnsaved() || !!state.treeSaving || !!pendingImport || !!pendingWriterRestore || writerFolderBusy || (typeof ntBusy!=='undefined'&&ntBusy)) { event.preventDefault(); event.returnValue = ''; }
+    if ((typeof qaDiskBusy==='function'&&qaDiskBusy()) || (typeof msUI!=='undefined'&&(msDirty()||msUI.pending||msUI.busy||ms455Insertion||ms455Editing||$('msAdditionDialog')?.open)) || timelineWriteBusy || tlSaving || recoveryBusy || memoryRecovery.pending.size || memoryRecovery.lastFailure || hasUnsaved() || !!state.saving || treeUnsaved() || !!state.treeSaving || !!pendingImport || !!pendingWriterRestore || writerFolderBusy || (typeof ntBusy!=='undefined'&&ntBusy)) { event.preventDefault(); event.returnValue = ''; }
   });
   setStage('folder');
 }

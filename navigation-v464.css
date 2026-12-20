@@ -90,3 +90,8 @@
 .qaGroupChoice input{width:auto;flex:none}
 .qaShowAllPins{font-size:12px;padding:6px 10px}
 @media(max-width:750px){.qa464-ready .qaPinCard{flex:0 0 min(55vw,190px)}.qaManagerTools{flex-wrap:wrap}.qaMoveGroup{max-width:100%}.qaBulkControls button{flex:1 1 auto}}
+/* The setup is saved to the selected writer folder, not browser storage. */
+#qaLegacySetupImport[hidden],#qaSetupShelfStatus[hidden]{display:none!important}
+#qaSetupStatus{margin:0 0 12px}
+#qaSetupStatus[data-kind="bad"],.qaSetupNotice{color:#f1c08d;background:#2b2525;border:1px solid #6b5141;border-radius:6px;padding:9px 11px}
+#qaLegacySetupImport label{margin:8px 0}
