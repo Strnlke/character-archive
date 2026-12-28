@@ -1,30 +1,26 @@
-# Character Bookshelf v4.7.5 — QA report
+# Character Bookshelf v4.7.6 — QA report
 
-**December 28, 2026 | Base: complete v4.7.4. QA candidate; not deployed.**
+**December 28, 2026 | Base: complete v4.7.5. QA candidate; not deployed.**
 
-- **Delete controls:** Center the X geometrically in the existing book and character delete buttons, including compact spine view. Retain their click handlers, accessible names, confirmation and undo behavior.
-- **All Characters:** Allow the novel title to use the full heading width instead of wrapping a short two-word title into a narrow column. Remove the redundant gallery subtitle from view, reduce vertical spacing, and place sort, count and tag filter on one control row when space permits, wrapping on narrow screens. Card sizes and bookshelf geometry are unchanged.
-- **Manuscript Find:** Literal case-insensitive TXT/DOCX search now collapses formatting whitespace and ignores selected invisible formatting characters within each paragraph. A sparse mapping returns highlights to the original text, including across inline markup. Punctuation and meaningful joiners remain significant; previous/next and the 10,000-result cap remain. No manuscript bytes, annotations, notes, or placed additions are modified. Native PDF Find is unchanged. The exact source of the reported Stern Lake mismatch could not be inspected; the visible phrase was tested with synthetic nonbreaking-space and other formatting variants.
-- **Scope:** No navigation, Maps, Character Tree, writer storage, portable preferences, or schema changes. The navigation freeze through January 3, 2027 remains; the major map editor redesign is deferred.
-- **Verification:** 228 Node checks passed (219 inherited + 9 new). Root JavaScript syntax passed. Browser acceptance was attempted but Chromium's executable is missing; rendered UI and the exact manuscript remain for Aaron’s real-device QC.
+- **Delete controls:** Replace proportional pseudo-element strokes with one shared, fixed-size 14 × 14 CSS-pixel SVG icon, centered by an absolutely positioned, auto-margined box inside each existing button. The symmetric paths cross at the center of the viewBox. Covers, spines, and character cards all use the same markup and stroke; current button dimensions, colors, hover behavior, accessible names, confirmation and Undo are preserved. No layout or navigation redesign.
+- **Manuscript Find:** The actual PDF-converted Stern Lake DOCX contains U+FB02 (Latin small ligature fl) in the word “flower,” which confirmed the reason v4.7.5 failed. Normalize the seven Latin presentation ligatures U+FB00–U+FB06 in the search comparison and preserve exact original offsets. The paired source/query variants match; a partial match within one visual ligature highlights the entire single glyph rather than duplicating identical ranges. No rewriting of original manuscript, annotations or additions; punctuation, accents, meaningful joiners and PDF viewer Find are unchanged.
+- **Scope:** Keep v4.7.5 gallery spacing and card sizes, portable writer storage, schemas, navigation freeze through January 3, 2027, and current Maps workspace. No writer content or manuscript is included in the packages.
+- **Verification:** 231/231 Node checks passed (228 prior coverage, including an updated icon test, plus 3 added), root JS/MJS syntax passed; direct comparison against the exact DOCX paragraph reproduces zero matches in v4.7.5 and one correctly mapped match in v4.7.6. Live browser geometry still needs validation: the local Chromium executable is missing and the separate isolated cloud browser preview was blocked. Source-level vector and offset tests are not substitutes for real Edge QC.
 
 ## Results
 
 | Check | Result |
 |---|---|
-| Inherited Node tests | 219/219 passed |
-| New targeted tests | 9/9 passed |
-| Total | 228/228 passed |
+| Node tests | 231/231 passed |
+| Actual DOCX paragraph comparison | v4.7.5: 0; v4.7.6: 1, exact source span |
 | Root JS/MJS syntax | Passed |
-| Browser tests | Blocked before launch; 0 checks executed |
-| Release ZIP integrity and overlay | Verified against frozen v4.7.4 package during packaging |
-
-New checks cover NBSP and formatting whitespace, case-insensitive search, invisible characters, inline text node offsets and source range accuracy, literal punctuation and regex characters, limit/order, empty query and preservation of meaningful joiners, gallery controls and fixed delete glyph markup/styles. The actual manuscript and rendered layout have not been verified.
+| Real-browser visual checks | Blocked; 0 completed |
+| Release ZIP integrity and overlay | Verified during packaging against frozen v4.7.5 |
 
 ## Install and verify
 
-1. Keep the complete v4.7.4 application package and a separate writer-folder backup.
-2. Extract the GitHub update-only ZIP over the complete v4.7.4 repository root, preserving paths. Commit and deploy via the usual GitHub process. Do not upload writer data. Refresh and confirm v4.7.5.
-3. Check the X on covers, spines and character cards. Open Stern Lake and confirm the title, sort and filter, and space above the cards at your usual zoom and display width.
-4. Search for the entire phrase "Mom! I found the flower" in the actual manuscript, then test case variations and next/previous. Confirm the correct highlight and unchanged annotations.
-5. If regression occurs, restore the frozen v4.7.4 application. This patch does not migrate or rewrite writer data. Use a backup copy for testing.
+1. Preserve the complete v4.7.5 application and make a separate writer-library backup.
+2. Extract the update-only ZIP into the complete v4.7.5 repository root, preserving paths. Commit/deploy using the usual GitHub workflow, without uploading writer files. Refresh to confirm v4.7.6.
+3. At normal zoom and common zoom sizes, check the delete icon in cover, spine (hover), and character cards. All should use one fixed-size X centered inside their existing buttons in dark and light mode. Use a disposable library if testing delete/Undo.
+4. In Stern Lake, type the complete phrase “Mom! I found the flower” and verify one match with the original text highlighted. Test the previous/next controls, notes and existing highlights.
+5. Roll back to the frozen v4.7.5 files if needed; this update does not migrate or rewrite writer data.

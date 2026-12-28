@@ -1,4 +1,4 @@
-# Character Bookshelf v4.7.5 release files
+# Character Bookshelf v4.7.6 release files
 
 SHA-256 hashes (manifest excludes itself).
 
@@ -37,21 +37,22 @@ SHA-256 hashes (manifest excludes itself).
 `5a77b2e90cbd55bb3e1f66575ad3f1a89074fb529de2f92f2ae13505dbf1c979`  `Character_Bookshelf_Project_Knowledge_v4.7.3.md`
 `bb78d1b2bc6b7a93a1ed468f300896257edd09f5f81728adc0e852f4b4993d4e`  `Character_Bookshelf_Project_Knowledge_v4.7.4.md`
 `98ebbc7c24161ca07a12f24a8f21754137ab3633f3ba800734096b729d670525`  `Character_Bookshelf_Project_Knowledge_v4.7.5.md`
+`3fc95cb35416706e5c7261fee452b2162c5e558fb1b8b94f251790eaa0930518`  `Character_Bookshelf_Project_Knowledge_v4.7.6.md`
 `96890a11425a497340e1f31f900f4e19689f46773b0237f10b1ddc9f32c1bc34`  `Character_Bookshelf_Project_Knowledge_v4.7.md`
-`b4c21594b29048893e3695c77066d2eda2a3df8320f7e8e87d43ed155aa5fd77`  `QA_REPORT.md`
-`9ecbffb502c4a5736a8a0d8971a6e6af582c3b13d8d9181e3a0e0c2b35cc179b`  `QA_REPORT.pdf`
-`3633929c136014cc842bc71a735d3ae5643a6b2de7fdb457e7dbf11d57d11ef4`  `README.md`
-`20b01f269a591c56cece25cdb085a175acbaba7aaad9b718f542a73b740f21ca`  `RELEASE_HISTORY.md`
+`e3afb3f65e1df80f03134968e5d88c9a7d39ba59dbc51279760554ff20afe312`  `QA_REPORT.md`
+`7e0357eaf86a2de32745b31f4fd555e95ecb81d5c59198f39a601419f5cc1194`  `QA_REPORT.pdf`
+`26332cc4bd92d794386cf1c721201b98e4c6e3aaaf7e71b208230ca4df89e6bf`  `README.md`
+`7c52ec1379278388600cbbd35370c596f785a159d9bf3f6f6d568977576ba6c6`  `RELEASE_HISTORY.md`
 `a73c12e27ee4e512525d5c4fc46747a3d9a1e8f4d58ad618a8ed64cf7bf85822`  `THIRD_PARTY_LICENSES.md`
 `fc9b6129e7ba3f0e03c967dfa13d659a8cc0ecfa092baffdf4bc0bd5858d9122`  `adaptive-v461.css`
-`40e833729c168a8b36a5ac21cdb407bb18211c4af33aa8ac5d20ba386d4bf0a9`  `app.js`
+`a764e14f3f844d54b3911b9e54f64a23a69963441fa72b9ea3a569680e87ddbd`  `app.js`
 `4bcf3f77f9e1ebf39c984835daf07b08a4ef94d909038fc2fa6aeba360b809dd`  `binder-v471.js`
 `078251c2ff6ef8186f95a35b72bac99282114ebc8043137ac36b006f6c83825b`  `bookshelf-v423.css`
 `23c809bf825cd12c3e73675eaca74d9468a9c0e487e5e9827a3ae61121d7afe5`  `bookshelf-v424.css`
-`7218661222f08ea7d776825bf5ec7a140388868e1ea5e95731f0edc751ee30da`  `design-v471.css`
+`793fc66cdc7d312ea2478f93ff3ae73a52b2abb1183387722800aadcafa63883`  `design-v471.css`
 `6e78a86c9352c38bcd682ed77df113da8e0aa9a420467017a588822e472969d0`  `favicon.svg`
 `cfd6f4a4a5293c9774359dd6f62fdfb98236a9d229d3546d08e715f74612eeb5`  `features-v412.js`
-`57d357181ade70919b7172027e89287660806a424499b22346e4ac53db55fc44`  `index.html`
+`205130179c98641720cc40afedf9da42b386b7323e5bf9fce2c176a83e4a9183`  `index.html`
 `94f3fbd46e87ff232b6ae2a648bbd021cfe0e960e4fac9ef11405be221c0952d`  `manuscript-v41.js`
 `2ee74af1d92f52bee12ec77221b1ed07956c8a450060210a4a080df5f1efdfa4`  `manuscript-v453.css`
 `766fe9aec08749d99148b44806d71bab96a44236e8837ec7e19def92d2189705`  `manuscript-v453.js`
@@ -70,8 +71,8 @@ SHA-256 hashes (manifest excludes itself).
 `623bf6fff7283e27088704fbcf73c6d52c7505932e7b6c0c2dbf3cd810d661cc`  `series-v41.js`
 `dddc15e8d5c8aef8912a91fbb8b31e1fbe7bb95cd01a03f91d16e59b0433102c`  `styles.css`
 `168a83385ddc1c171d2313f71cceee2fd4c992f2d2fda1c530efd63a4d4bc698`  `tests/QA_BINDER_RESULTS.txt`
-`2b3854b1620bc077f155bb7044d7852a891723fd1b925fd1b6ea0f08cb1d8551`  `tests/QA_BROWSER_RESULTS.txt`
-`e4443f9ccf6cff56ed2458dc5c41b3aa62e5ff76525916a095747c2b5f1f040f`  `tests/QA_NODE_RESULTS.txt`
+`c26bcce32ff96adad1421e0fbdf2467ad1ea2c1d472165de945457d5b91041a8`  `tests/QA_BROWSER_RESULTS.txt`
+`502cc047b66d1d4c5418fce546429ea5fd4946e38a7793f06a73a19177fe6008`  `tests/QA_NODE_RESULTS.txt`
 `b13b05e769a65e3235edb294f4d878e3471a08a7321378bc4b198f4b5bbf73c4`  `tests/binder-v471.test.mjs`
 `f8b92c2f50ddf36494aae2b5ac7764b818cffdb9e95a57a51427bd0d224b951e`  `tests/browser-v43.py`
 `9852a80ec07018f6c15d6fb2a197d1d5e895199556ab51bbb561d8791d460396`  `tests/browser-v432.py`
@@ -81,23 +82,23 @@ SHA-256 hashes (manifest excludes itself).
 `b50d2a602a6d928c4aeb29c7a57b7d976de365f1e17e6c70df7de9a4f1f597fe`  `tests/browser-v451-recovery.py`
 `99ae0fc6c329f1a58d2faeee8183f76454a0f6e9187c3fda7c0daefa246958b2`  `tests/browser-v4511-profile.py`
 `766058774d894a2dc28d75248bb50fb894236b8a3cf654af1027f8d711bfd40e`  `tests/browser-v4511-tree.py`
-`5070b698695126ce2b6351ce3d9cd927a5a70cb6eaeb8a32ebf3fa029e60d1fc`  `tests/browser-v452-timeline.py`
+`819b9b477b5baa486de36ef688675d928f9c417c7417784de04b833402278940`  `tests/browser-v452-timeline.py`
 `94361ec8a9ce3d15f58c0362dcd4aa5e216c17de881e3791713d506dac0bfd5e`  `tests/browser-v453-manuscript.py`
 `ce7713ae9758ae6272b78b410920c399f4e3dc7016b5a79e42e9e2e3f5222545`  `tests/browser-v454-refinements.py`
 `1ef1eeefa4d8a6d568721a2c05ec9fa0fcaba847fe9f0085b3e5e63167b601c4`  `tests/browser-v455-workflow.py`
 `2d937dce8f9e228e18f647bc07c8f671266ca33b4d65de65ec54d6c881212987`  `tests/browser-v456-map-pdf.py`
 `e64777951098dac51f19b103100e21f0b8182adecb8d4ae1e73c55b3e94ba068`  `tests/browser-v456-pdf.py`
 `be35923609689a7a3dbd0af4533efaaaf4835b4ae9e6a74c4ef4c26669b3a52c`  `tests/browser-v457-tree-png.py`
-`b7d75c434b3cfcf04d2196d5e4cec2778c7b7ba41236ab34a72d6639a6ca68ca`  `tests/browser-v458-transfer.py`
+`f251d1a3a833c669cf86b7eafedfde8c3ca9497252b74e49e8ef5f89051f966d`  `tests/browser-v458-transfer.py`
 `55f604d899b86039aedc646eb1dea47a726f707a0757dbc17dbe989e2e6ff6d2`  `tests/browser-v459-json.py`
 `8095116df57b46438d4dfbd29eadae3cc7cd1eef89fc41105f46724a507da9c4`  `tests/browser-v464-navigation.py`
 `2e34d50f2def8ccf5e0e66213d01a83aa0ee18274edf767212b26bcf61f51b1a`  `tests/browser-v465-pins.py`
 `343c65562d2dcc93213fc975d6fe61954efb2a69e86c8838a7dff9232092f1e4`  `tests/browser-v466-portability.py`
 `56329f39df14beceaa2a1d517068cd81ec16a4044116403d380098c1b2446680`  `tests/browser-v47-writing.py`
-`923ef4c4c43cb4e28225bae9072ca352ed9080b4686807f7c5feb8b530c5ef36`  `tests/browser-v471-design.py`
+`aa0b615f07b6afeb884d40e5b709872fbce462f515566124b56803d1f26f1a16`  `tests/browser-v471-design.py`
 `86d8db1e72824f74a6d3d577f442c6db0d9c11316d3484e7c2920c297ccef9d9`  `tests/browser-v472-map-menus.py`
 `1a678d688f9efaac843b7302d35842cf1b8556dcd5c1905d126f0d324efc06fb`  `tests/browser-v473-storage.py`
-`f460f415c7faf2728ee376dde45170290e21ad7ad0c862bcc6bb97484b90f7cb`  `tests/browser-v475-gallery-find.py`
+`00748d1cd72eb194f6aaa2524e7a80071372ed409a7d222fd821a9d5f53b1c13`  `tests/browser-v475-gallery-find.py`
 `22f17fa4ba03a12d7763f04fc28090ffd32d0b576bd0703135ed8f05d6cfad43`  `tests/build-theme-v47.py`
 `831a2cd613a3e596737bad9ce3dee69af9ff90a0ec11630b96551e43c0a229e9`  `tests/cancel-import-v428.test.mjs`
 `a8bedbde1e8efbd32dca5b6c53267bd070c6a30202354d3695ac010b97cd6281`  `tests/cover-title-v425.test.mjs`
@@ -105,7 +106,7 @@ SHA-256 hashes (manifest excludes itself).
 `0517c0b9f2ce2eeba8aa54d419398f8e184f5e5186a7ac016a576ef57a0e371c`  `tests/fixtures/novel-transfer-qa.zip`
 `639732e15022a45b3d7f60a1e1686aeb1331932f6f38adfc0faa456a4036a829`  `tests/geography-v431.test.mjs`
 `281819c7bca1fce03368a99399cee1425c0958750f5c29c1ce4c2225b63e05a2`  `tests/geometry-v43.test.mjs`
-`ddc9f20d33917c22100817d7d070178a297972d23fd59609a80a11453af008b3`  `tests/hotfix-v475.test.mjs`
+`90651edfc1226d1190a0cd00164a1f5005872787dafcbea4a224fd2658bc118a`  `tests/hotfix-v475.test.mjs`
 `37abb48f806246be2e4e9a351aed805f8d30ccb45d3b8479eaa55078b1b55884`  `tests/import-saved-maps-v427.test.mjs`
 `75a9a4e7a07ffcb312bf615c61519818fa20dbb44f2089c16f8576dd11ea356e`  `tests/interactions-v423.test.mjs`
 `de54613ae27f4cfce5ef1f31d02f31f21fac90df7ae538e0335866b40b88afca`  `tests/maintenance-v474.test.mjs`
@@ -115,10 +116,10 @@ SHA-256 hashes (manifest excludes itself).
 `059bb7da3644480cd7b736cc57205bcf8bd647428dca10664a5f61dbdd82182d`  `tests/navigation-v464-maps.test.mjs`
 `527c9ac7c8a1466fdfe2b20e71078971146668fdb6dddaebeebdae579f91db0d`  `tests/profile-parent-v4511.test.mjs`
 `ac1f7748835710bdf025860155c23fb0676db70e000b1f6583e6a4b35f34ea07`  `tests/storage-watch-v473.test.mjs`
-`dc828501a546f9d4d2988fe004c5ad70e2d9bb4eecedc3c23b0e0eb0ad99644a`  `tests/timeline-v46.test.mjs`
+`fec91f34895dd140d2b009713a703e5f1379d755b0a7dda6413736b010595245`  `tests/timeline-v46.test.mjs`
 `030ad6d3ba90475f69d4eb147f31e4ee7fc9ed08316979ee6ee43ad16892533a`  `tests/tree-v44.test.mjs`
-`de9150a16778a7553aad0f017fe0c76b8749f03984c9ec4b0ce19ee74eb15863`  `tests/visual-v425.test.mjs`
-`b8fde8afcafa45c4c80da62c97eaecc5c212249063a510c2fe85c1a0098f5c4a`  `tests/writer-discovery-v426.test.mjs`
+`786c760055f8c9de41e664e36a2859c325605a660db38044a95b73fb38ad1bd5`  `tests/visual-v425.test.mjs`
+`d465c66f60762776f5d44b9e718c59906c17528d9a845d8bf681cb6cea256f92`  `tests/writer-discovery-v426.test.mjs`
 `94536e28a93040f0eaabcf9530d73c34f4d6646ca75d71ff4b255ca2413098df`  `theme-v47.css`
 `3b720f03fe8eddc4b8e1bed2f21979fec34556ddfc083efe3e7f96e3cbe28801`  `theme-v47.js`
 `27ae8cd2cdffa77c47998421d821a3a392306d09e5c1b75e726305bc32f54cc8`  `timeline-v452.css`
@@ -177,7 +178,7 @@ SHA-256 hashes (manifest excludes itself).
 `01419e05d6246ef9353245b27097a8ee2e93410be37e0800b72fc7e4f62328c5`  `tutorial-assets/world-maps-v431-qa.png`
 `a0f5248f42f404c7ed7d49e433ec599d00be74438c3517d0f5f2ec1e001086c3`  `tutorial-assets/world-maps-v431-tools-qa.png`
 `9244e5e373dc83f0f283c84a5219528ef5e9e63c1f5ff27d9e6e3e64c021ab9c`  `tutorial-assets/world-maps-v432-drag-qa.png`
-`ed65da45c40f34b57d2b8ce2f0beb2aaebccb75ff00c5abdc1ef772b1746beba`  `tutorial.html`
+`1094bacb25bc10ae1d6a590be470cb9e844470232b261732e0189aa8a285d76c`  `tutorial.html`
 `ec4ea230ae49a80e20fe0af60667924c1ec3f1ae8e6c9c992f283c9a309b0b2b`  `ui-v414.css`
 `ba6b086be6dcec2910b61c20762b7754d288493058406e8d4244d7c38583c30b`  `ui-v414.js`
 `58c573d97064dba809e03d1f6944e5feab7afeaf06e6df6f80d0ad5b5fe6c313`  `world-maps-core.mjs`

@@ -78,10 +78,44 @@ test('gallery filter is in one controls row with sort and count; no duplicate in
  assert.match(css,/#novelView \.novelTitleControl\{min-width:0;width:100%;max-width:100%\}/);
  assert.match(css,/#novelView \.characterTagFilter\{flex:1 1 100%/);
 });
-test('both delete buttons use exact shared centered geometry instead of font glyphs; accessible labels retained',()=>{
- assert.match(app,/el\('button', 'bookDeleteBtn'\);[\s\S]*?setAttribute\('aria-label', 'Delete book '/);
- assert.match(app,/el\('button', 'characterDeleteBtn'\);[\s\S]*?setAttribute\('aria-label', 'Delete character '/);
- assert.match(css,/\.bookDeleteBtn::before,\.bookDeleteBtn::after,\.characterDeleteBtn::before,\.characterDeleteBtn::after\{\s*content:"";position:absolute;left:50%;top:50%;/);
- assert.match(css,/translate\(-50%,-50%\) rotate\(45deg\)/);
- assert.match(css,/\.bookDeleteBtn::after,\.characterDeleteBtn::after\{transform:translate\(-50%,-50%\) rotate\(-45deg\)\}/);
+test('both delete controls share one fixed-size vector and retain accessible labels',()=>{
+ assert.match(app,/el\('button', 'bookDeleteBtn'\);\s*appendCardDeleteIcon\(remove\);[\s\S]*?setAttribute\('aria-label', 'Delete book '/);
+ assert.match(app,/el\('button', 'characterDeleteBtn'\);\s*appendCardDeleteIcon\(remove\);[\s\S]*?setAttribute\('aria-label', 'Delete character '/);
+ assert.match(css,/\.bookDeleteBtn>\.cardDeleteIcon,\.characterDeleteBtn>\.cardDeleteIcon\{\s*position:absolute;inset:0;margin:auto;display:block;\s*width:14px;height:14px;min-width:14px;min-height:14px;/);
+ assert.match(css,/\.bookDeleteBtn::before,\.bookDeleteBtn::after,\.characterDeleteBtn::before,\.characterDeleteBtn::after\{\s*content:none;/);
+});
+test('SVG path has an exactly centered and symmetrical geometry, fixed dimensions and accessible decorative semantics',()=>{
+ const fakeElement=(namespace,tag)=>({namespace,tag,attrs:{},children:[],setAttribute(k,v){this.attrs[k]=v},append(n){this.children.push(n)}});
+ const fakeDocument={createElementNS:fakeElement};
+ const ctx=vm.createContext({document:fakeDocument});
+ const helper=app.slice(app.indexOf('function appendCardDeleteIcon('),app.indexOf('function makeBook('));vm.runInContext(helper,ctx);
+ const a=fakeElement('','button'),b=fakeElement('','button');ctx.appendCardDeleteIcon(a);ctx.appendCardDeleteIcon(b);
+ assert.equal(JSON.stringify(a.children),JSON.stringify(b.children));assert.equal(a.children.length,1);
+ const svg=a.children[0],path=svg.children[0];assert.equal(svg.namespace,'http://www.w3.org/2000/svg');assert.equal(svg.tag,'svg');
+ assert.deepEqual(svg.attrs,{'class':'cardDeleteIcon','viewBox':'0 0 16 16','width':'14','height':'14','aria-hidden':'true','focusable':'false'});
+ assert.equal(path.attrs.d,'M 3 3 L 13 13 M 13 3 L 3 13');
+ assert.equal(path.attrs.stroke,'currentColor');assert.equal(path.attrs['stroke-width'],'2.2');assert.equal(path.attrs['stroke-linecap'],'round');
+ const points=path.attrs.d.match(/\d+/g).map(Number);
+ assert.equal((points[0]+points[2])/2,8);assert.equal((points[1]+points[3])/2,8);
+ assert.equal((points[4]+points[6])/2,8);assert.equal((points[5]+points[7])/2,8);
+});
+
+test('PDF-converted Latin ligatures match typed words in both source and query, while preserving displayed source glyph',()=>{
+ const f=fixture(['Before. MOM! I found the ','\ufb02ower! After.']);
+ const m=f.find('Mom! I found the flower');assert.equal(m.length,1);
+ assert.equal(m[0].toString(),'MOM! I found the \ufb02ower');
+ assert.equal(f.find('flower')[0].toString(),'\ufb02ower');
+ assert.equal(f.find('\ufb02ower')[0].toString(),'\ufb02ower');
+ assert.equal(fixture(['flower']).find('\ufb02ower')[0].toString(),'flower');
+ assert.deepEqual(m[0].end,[1,5]);
+});
+test('all Latin presentation ligatures expand, repeated pieces of one glyph do not double count',()=>{
+ const f=fixture(['\ufb00 \ufb01 \ufb02 \ufb03 \ufb04 \ufb05 \ufb06']);
+ for(const [word,glyph] of [['ff','\ufb00'],['fi','\ufb01'],['fl','\ufb02'],['ffi','\ufb03'],['ffl','\ufb04']])
+  assert.ok(f.find(word).some(r=>r.toString()===glyph));
+ assert.equal(f.find('st').length,2);
+ assert.equal(fixture(['\ufb00']).find('f').length,1);
+ assert.equal(fixture(['\ufb03']).find('i')[0].toString(),'\ufb03');
+ assert.equal(fixture(['\ufb02ower']).find('lower')[0].toString(),'\ufb02ower');
+ assert.equal(fixture(['\u00b2 \u2460']).find('2').length,0);
 });

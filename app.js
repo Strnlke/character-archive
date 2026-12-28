@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.7.5';
+const APP_VERSION = '4.7.6';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.7.6','Delete Icon and Manuscript Ligature Hotfix',['One consistent SVG delete icon centered independently of font and button size','Find matches PDF-converted Latin ligatures without rewriting source text']],
   ['4.7.5','Gallery and Manuscript Find Hotfix',['Centered book and character delete icons','Compact character gallery with full-width title and single desktop filter row','Whitespace-tolerant manuscript Find with original-text highlights']],
   ['4.7.4','Workspace Maintenance Patch',['Edit map label text, size and color; group maps by novel or series','Note subjects and order; linked timeline events and per-novel calendar visibility','Manuscript Find, tighter character gallery and responsive tree layout']],
   ['4.7.3','Storage Disconnect Hotfix',['Detect unavailable library storage while idle and during navigation','Restore the storage recovery prompt and persistent warning','Require a verified original-location retry or independent recovery copy']],
@@ -1775,6 +1776,26 @@ function cleanGalleryUrls() {
   for (const url of state.galleryUrls) URL.revokeObjectURL(url);
   state.galleryUrls = [];
 }
+// The same fixed-size vector is used in every card-delete button. Its
+// geometry, unlike a font glyph, is symmetric about the viewBox center.
+function appendCardDeleteIcon(button){
+  const ns='http://www.w3.org/2000/svg';
+  const icon=document.createElementNS(ns,'svg');
+  icon.setAttribute('class','cardDeleteIcon');
+  icon.setAttribute('viewBox','0 0 16 16');
+  icon.setAttribute('width','14');
+  icon.setAttribute('height','14');
+  icon.setAttribute('aria-hidden','true');
+  icon.setAttribute('focusable','false');
+  const path=document.createElementNS(ns,'path');
+  path.setAttribute('d','M 3 3 L 13 13 M 13 3 L 3 13');
+  path.setAttribute('fill','none');
+  path.setAttribute('stroke','currentColor');
+  path.setAttribute('stroke-width','2.2');
+  path.setAttribute('stroke-linecap','round');
+  icon.append(path);
+  button.append(icon);
+}
 function makeBook(novel, index, mode='covers') {
   const tile = el('div', 'bookTile');
   const button = el('button', 'bookCover bookVariant' + (index % 6));
@@ -1786,6 +1807,7 @@ function makeBook(novel, index, mode='covers') {
   if (novel.coverFile) void showBookCover(novel,cover);
   button.addEventListener('click', () => void (typeof qaOpenNovelDefault==='function'?qaOpenNovelDefault(novel.id):chooseNovel(novel.id)));
   const remove = el('button', 'bookDeleteBtn');
+  appendCardDeleteIcon(remove);
   remove.type = 'button';
   remove.title = 'Delete book: ' + novel.name;
   remove.setAttribute('aria-label', 'Delete book ' + novel.name);
@@ -2000,6 +2022,7 @@ async function showCharacters() {
     button.append(frame,body);
     button.addEventListener('click',()=> void chooseCharacter(character.id));
     const remove = el('button', 'characterDeleteBtn');
+    appendCardDeleteIcon(remove);
     remove.type = 'button';
     remove.title = 'Delete character: ' + character.name;
     remove.setAttribute('aria-label', 'Delete character ' + character.name);
@@ -3660,12 +3683,15 @@ function msFindNormalize(value,withOffsets=false){
     if(withOffsets)segments.push({from:normalizedAt,to:normalizedAt+text.length,start,end,folded});
     chunks.push(text);normalizedAt+=text.length;
   };
-  // Match ordinary/Unicode whitespace and invisible Word formatting together.
-  // Do not strip punctuation, accents or meaningful script joiners.
-  for(const m of source.matchAll(/[\s\u0085\u00ad\u200b\u2060\ufeff]+/gu)){
+  // Match ordinary/Unicode whitespace, invisible Word formatting and Latin
+  // presentation ligatures produced by PDF conversion (e.g. ﬂ = fl).
+  // Only fold these seven presentation ligatures, not arbitrary compatibility
+  // characters, accents, punctuation or meaningful script joiners.
+  for(const m of source.matchAll(/[\s\u0085\u00ad\u200b\u2060\ufeff]+|[\ufb00-\ufb06]/gu)){
     if(m.index>originalAt)emit(source.slice(originalAt,m.index),originalAt,m.index,false);
     const end=m.index+m[0].length;
-    if(/[^\S\ufeff]|\u0085/u.test(m[0]))emit(' ',m.index,end,true);
+    if(/^[\ufb00-\ufb06]$/u.test(m[0]))emit(m[0].normalize('NFKC'),m.index,end,true);
+    else if(/[^\S\ufeff]|\u0085/u.test(m[0]))emit(' ',m.index,end,true);
     originalAt=end;
   }
   if(originalAt<source.length)emit(source.slice(originalAt),originalAt,source.length,false);
@@ -3691,11 +3717,12 @@ function msFindRanges(block,query,limit=MS_FIND_LIMIT){
   const normalized=msFindNormalize(text,true);
   const escaped=needle.replace(/[.*+?^${}()|\[\]\\]/g,'\\$&');
   const matches=[];
-  let nodeIndex=0;
+  let nodeIndex=0,lastStart=-1,lastEnd=-1;
   for(const m of normalized.text.matchAll(new RegExp(escaped,'giu'))){
     const start=msFindOriginalOffset(normalized.segments,m.index);
     const end=msFindOriginalOffset(normalized.segments,m.index+m[0].length-1,true);
-    if(start===null||end===null)continue;
+    if(start===null||end===null||(start===lastStart&&end===lastEnd))continue;
+    lastStart=start;lastEnd=end;
     while(nodeIndex<nodes.length&&nodes[nodeIndex].end<=start)nodeIndex++;
     const a=nodes[nodeIndex];let endIndex=nodeIndex;
     while(endIndex<nodes.length&&nodes[endIndex].end<end)endIndex++;
@@ -4699,7 +4726,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.7.5','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.7.6','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }

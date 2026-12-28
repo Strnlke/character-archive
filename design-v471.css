@@ -106,15 +106,19 @@ html[data-cb-theme="light"] .tree44Workspace .treeEdgeGlow{stroke:var(--tree-lig
 ::highlight(cb-manuscript-search){background:#f9e185;color:#252016}
 ::highlight(cb-manuscript-current){background:#e79a42;color:#252016}
 
-/* v4.7.5 gallery hotfix — separate controls from the artwork, and draw both
-   delete strokes from the exact center of the existing button box. */
-.bookDeleteBtn,.characterDeleteBtn{padding:0}
-.bookDeleteBtn::before,.bookDeleteBtn::after,.characterDeleteBtn::before,.characterDeleteBtn::after{
- content:"";position:absolute;left:50%;top:50%;width:46%;height:0;
- border-top:2px solid currentColor;border-radius:2px;
- transform:translate(-50%,-50%) rotate(45deg);pointer-events:none;
+/* v4.7.6: one real vector icon, no font or pseudo-element alignment.
+   Keep the existing button dimensions, colors, and spine hover behavior. */
+.bookDeleteBtn,.characterDeleteBtn{
+ padding:0;display:grid;place-items:center;line-height:0;
 }
-.bookDeleteBtn::after,.characterDeleteBtn::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.bookDeleteBtn::before,.bookDeleteBtn::after,.characterDeleteBtn::before,.characterDeleteBtn::after{
+ content:none;
+}
+.bookDeleteBtn>.cardDeleteIcon,.characterDeleteBtn>.cardDeleteIcon{
+ position:absolute;inset:0;margin:auto;display:block;
+ width:14px;height:14px;min-width:14px;min-height:14px;
+ max-width:none;max-height:none;flex:none;pointer-events:none;
+}
 /* Only the novel gallery receives the reduced heading spacing. */
 .workspace.galleryMode .mainPanel:has(#novelView:not(.hidden)){padding-top:20px}
 #novelView .pageBack{margin:0 0 8px;padding:3px 0}
