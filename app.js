@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.7.3';
+const APP_VERSION = '4.7.4';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.7.4','Workspace Maintenance Patch',['Edit map label text, size and color; group maps by novel or series','Note subjects and order; linked timeline events and per-novel calendar visibility','Manuscript Find, tighter character gallery and responsive tree layout']],
   ['4.7.3','Storage Disconnect Hotfix',['Detect unavailable library storage while idle and during navigation','Restore the storage recovery prompt and persistent warning','Require a verified original-location retry or independent recovery copy']],
   ['4.7.2','Navigation Restoration and Maps Hotfix',['Restored the v4.7 toolbar layout','Click outside map dropdowns to dismiss without editing','Navigation design freeze through January 3, 2027']],
   ['4.7.1','Design and Binder Refinement',['Centered Character Tree opening and fit','Refined light appearance, workspace layout and toolbar','Print-ready binder pagination and updated tutorial']],
@@ -2984,7 +2985,8 @@ function tlPreviousKey(key){if(key.startsWith('date:')){const v=tlShiftDate(key.
 function tlSegment(e,key){const t=tlTiming(e),own=tlDayKey(t),start=tlMin(t.start),end=tlMin(t.end);if(!own||!key||start===null)return null;const validEnd=end!==null&&(t.nextDay||end>start);if(own===key)return {event:e,start,end:validEnd?(t.nextDay?1440:end):null,continuation:false};if(t.nextDay&&validEnd&&end>0&&own===tlPreviousKey(key))return {event:e,start:0,end,continuation:true};return null;}
 function tlColor(e){const c=tlTiming(e).color;return Object.hasOwn(TL_COLORS,c)?TL_COLORS[c]:TL_COLORS.default;}
 function tlCalendarSeed(events){const months=events.map(tlEventMonth).filter(Boolean).sort();if(months.length)return {year:Number(months[0].slice(0,4)),month:Number(months[0].slice(5))};const years=events.map(e=>e.year).filter(tlCalendarYear).sort((a,b)=>a-b);return years.length?{year:years[0],month:1}:{year:null,month:null};}
-function tlReset(){tlView.mode='standard';tlView.spacing='chronological';tlView.interval=cbPrefs.interval;tlView.zoom=1;tlView.lanesOpen=false;tlView.lanes.clear();tlView.unplacedOpen=false;tlView.scrollReset=true;tlView.svg=null;tlView.dayType='date';tlView.year=null;tlView.month=null;tlView.date='';tlView.storyDay=null;tlView.showCalendar=cbPrefs.calendar;const seed=tlCalendarSeed(state.timelineEvents);tlView.calendarYear=seed.year;tlView.calendarMonth=seed.month;tlView.previewId=null;}
+function tlCalendarPreference(){return (typeof qaDiskNovelNav==='function'&&state.novel?qaDiskNovelNav(state.novel.id).calendar:undefined)??cbPrefs.calendar;}
+function tlReset(){tlView.mode='standard';tlView.spacing='chronological';tlView.interval=cbPrefs.interval;tlView.zoom=1;tlView.lanesOpen=false;tlView.lanes.clear();tlView.unplacedOpen=false;tlView.scrollReset=true;tlView.svg=null;tlView.dayType='date';tlView.year=null;tlView.month=null;tlView.date='';tlView.storyDay=null;tlView.showCalendar=tlCalendarPreference();const seed=tlCalendarSeed(state.timelineEvents);tlView.calendarYear=seed.year;tlView.calendarMonth=seed.month;tlView.previewId=null;}
 function tlPrecisionFields(event){const p=$('tlTimingFields'),origin=$('timelineEventDialog').dataset.origin;const enabled=origin==='timeline';p.hidden=!enabled;p.open=enabled&&!!Object.keys(tlTiming(event)).length;const t=tlTiming(event);$('tlDayType').value=['date','month','story'].includes(t.dayType)?t.dayType:'none';$('tlEventDate').value=tlDateValid(t.date)?t.date:'';$('tlEventMonth').value=tlMonthValid(t.month)?t.month:'';$('tlEventStoryDay').value=tlStoryValid(t.storyDay)?t.storyDay:'';$('tlStartTime').value=tlMin(t.start)===null?'':t.start;$('tlEndTime').value=tlMin(t.end)===null?'':t.end;$('tlNextDay').checked=!!t.nextDay;$('tlEventColor').value=Object.hasOwn(TL_COLORS,t.color)?t.color:'default';$('tlPrecisionError').textContent='';tlPrecisionVisibility();}
 function tlPrecisionVisibility(){const enabled=!$('tlTimingFields').hidden;const type=$('tlDayType').value;$('tlDateWrap').hidden=type!=='date';$('tlMonthWrap').hidden=type!=='month';$('tlStoryWrap').hidden=type!=='story';for(const id of ['tlDayType','tlEventDate','tlEventMonth','tlEventStoryDay','tlStartTime','tlEndTime','tlNextDay','tlEventColor'])$(id).disabled=!enabled||(id==='tlEventDate'&&type!=='date')||(id==='tlEventMonth'&&type!=='month')||(id==='tlEventStoryDay'&&type!=='story');}
 function tlReadPrecision(original,year){
@@ -3138,6 +3140,15 @@ function openTimelineEventDialog(id=null,prefillCharacterId=null) {
     check.checked=event?event.characterIds.includes(c.id):prefillCharacterId===c.id;
     label.append(check,el('span','',c.name));host.append(label);
   }
+  const linked=$('eventLinkedChoices');linked.replaceChildren();
+  const selectedLinks=new Set(Array.isArray(event?.linkedEventIds)?event.linkedEventIds:[]);
+  for(const previous of sortedTimelineEvents(state.timelineEvents)){
+    if(previous.id===id)continue;
+    const label=el('label','eventCharacterChoice'),check=el('input');check.type='checkbox';check.value=previous.id;check.checked=selectedLinks.has(previous.id);
+    label.append(check,el('span','',(previous.year??'Undated')+' · '+previous.title));linked.append(label);
+  }
+  if(!linked.children.length)linked.append(el('p','muted','No other events yet.'));
+  $('eventLinkDetails').open=selectedLinks.size>0;
   tlPrecisionFields(event);
   tlDockPosition();dialog.showModal();$('eventTitleInput').focus();
 }
@@ -3155,6 +3166,7 @@ async function saveTimelineEvent(evt) {
   const before=structuredClone(state.timelineEvents);
   const selected=[...$('eventCharacterChoices').querySelectorAll('input:checked')].map(x=>x.value);
   const changed={...original,id:original?.id||randomId(),title,year,dateText:cleanName($('eventDateInput').value),notes:$('eventNotesInput').value,characterIds:selected,order:original?.order??(Math.max(-1,...state.timelineEvents.filter(e=>eventYearKey(e)===(year===null?'undated':String(year))).map(e=>e.order||0))+1),createdAt:original?.createdAt||dateNow(),updatedAt:dateNow()};
+  changed.linkedEventIds=[...new Set([...$('eventLinkedChoices').querySelectorAll('input:checked')].map(x=>x.value))].filter(link=>link!==changed.id&&before.some(e=>e.id===link));
   if(timing!==undefined)changed.timing=timing;
   const next=original?state.timelineEvents.map(e=>e.id===original.id?changed:e):[...state.timelineEvents,changed];
   tlSaving=true;const submit=$('timelineEventForm').querySelector('[type=submit]');submit.disabled=true;$('cancelEventBtn').disabled=true;
@@ -3170,7 +3182,7 @@ async function saveTimelineEvent(evt) {
 async function deleteTimelineEvent(id){
   const event=state.timelineEvents.find(e=>e.id===id);if(!event)return;
   if(!confirm('Delete timeline event “'+event.title+'”? This removes it from every linked character timeline.'))return;
-  try{await writeTimeline(state.timelineEvents.filter(e=>e.id!==id),'Delete event');renderTimeline();}
+  try{await writeTimeline(state.timelineEvents.filter(e=>e.id!==id).map(e=>Array.isArray(e.linkedEventIds)&&e.linkedEventIds.includes(id)?{...e,linkedEventIds:e.linkedEventIds.filter(link=>link!==id)}:e),'Delete event');renderTimeline();}
   catch(e){toast('Delete failed: '+e.message,true);}
 }
 async function moveTimelineEvent(id,direction){
@@ -3278,7 +3290,12 @@ function tlRenderControls(events){
   const hourly=tlButton('Hourly',()=>tlChangeMode('hourly'));hourly.id='tlHourlyLayout';hourly.disabled=!tlDaySelected();hourly.title=hourly.disabled?'Select a specific calendar date or Story Day first':'Show the selected day on a 24-hour timeline';hourly.setAttribute('aria-pressed',String(tlView.mode==='hourly'));mode.append(list,hourly);
   controls.append(mode);
   if(tlView.dayType==='date'){
-    const calendar=el('input');calendar.type='checkbox';calendar.id='tlShowCalendar';calendar.checked=tlView.showCalendar;calendar.disabled=false;calendar.onchange=()=>tlUpdate(()=>{tlView.showCalendar=calendar.checked;void Promise.resolve(cbSavePrefs({calendar:calendar.checked})).then(ok=>{if(ok===false&&pageType()==='timeline'){tlView.showCalendar=cbPrefs.calendar;renderTimeline();}});});
+    const calendar=el('input');calendar.type='checkbox';calendar.id='tlShowCalendar';calendar.checked=tlView.showCalendar;calendar.disabled=false;calendar.onchange=()=>{
+      const id=state.novel?.id,choice=calendar.checked,writer=state.writerDir;
+      tlUpdate(()=>{tlView.showCalendar=choice;});
+      const save=typeof qaDiskSetNovelNav==='function'&&id?qaDiskSetNovelNav(id,{calendar:choice}):cbSavePrefs({calendar:choice});
+      void Promise.resolve(save).then(ok=>{if(ok===false&&pageType()==='timeline'&&state.novel?.id===id&&state.writerDir===writer){tlView.showCalendar=tlCalendarPreference();renderTimeline();}});
+    };
     const label=tlLabel('Show calendar',calendar);label.className='tlCalendarToggle';controls.append(label);
   }
   host.append(controls);
@@ -3338,6 +3355,16 @@ function tlRenderPreview(events){
     if(c.portraitFile&&state.portraitsDir&&typeof URL.createObjectURL==='function'){const dir=state.portraitsDir;void (async()=>{try{const f=await(await dir.getFileHandle(c.portraitFile)).getFile();if(!portrait.isConnected||dir!==state.portraitsDir)return;const url=URL.createObjectURL(f),img=el('img');img.alt='';img.src=url;state.galleryUrls.push(url);portrait.replaceChildren(img);}catch{}})();}
   }
   if(!list.children.length)list.append(el('p','muted','No characters assigned'));chars.append(list);host.append(chars);
+  const links=state.timelineEvents.filter(e=>Array.isArray(event.linkedEventIds)&&event.linkedEventIds.includes(e.id));
+  if(links.length){
+    const section=el('section','tlDetailSection'),list=el('div','tlDetailCharacters');section.append(el('h3','','Linked events'));
+    for(const link of sortedTimelineEvents(links)){
+      const b=tlButton((link.year??'Undated')+' · '+link.title,()=>{
+        if(events.some(e=>e.id===link.id)){tlView.previewId=link.id;renderTimeline();}
+        else openTimelineEventDialog(link.id);
+      });list.append(b);
+    }section.append(list);host.append(section);
+  }
   const notes=el('section','tlDetailSection');notes.append(el('h3','','Event notes'),el('p',event.notes?'tlPreviewNotes':'muted',event.notes||'No notes for this event.'));host.append(notes);
 }
 /* Reorder only the visible same-year group. Unseen events keep their relative positions. */
@@ -3510,7 +3537,7 @@ async function runLibrarySearch(){
         const hits=collectSearchableParts(profile,lookup).map(part=>({...part,at:matchWholeWord(part.value,text)})).filter(part=>part.at>=0).sort((a,b)=>a.priority-b.priority);
         if(hits.length)matches.push({kind:'character',novel,profile,match:hits[0]});
       }
-      for(const note of novelNotes){const at=matchWholeWord(note.text,text);if(at>=0)matches.push({kind:'novel-note',novel,note,match:{label:'Novel note',value:note.text,priority:3,at}});}
+      for(const note of novelNotes){const value=[note.subject,note.text].filter(Boolean).join(' · '),at=matchWholeWord(value,text);if(at>=0)matches.push({kind:'novel-note',novel,note,match:{label:'Novel note',value,priority:3,at}});}
       for(const event of events){
         const fields=[['Event title',event.title,'title',1],['Event notes',event.notes,'notes',3],['Event date',event.dateText,'dateText',3],['Event timing',tlEventLabel(event),'timing',3]];
         for(const [label,value,key,priority] of fields){
@@ -3609,7 +3636,62 @@ const MANUSCRIPT_MAX_BYTES = 64*1024*1024;
 const DOCX_XML_MAX_BYTES = 24*1024*1024;
 const READER_POS_KEY='cb-reader-position-v4:';
 const manuscriptState={id:0,pdfUrl:null,format:null,chapters:[],chapterIndex:0,textSize:16,positionTimer:null,loadedFile:null};
+/* Manuscript Find never changes the document or annotation DOM. Ranges are rebuilt
+   after edits to the rendered reference, including additions and mention highlights. */
+const MS_FIND_LIMIT=10000;
+const msFind={matches:[],index:-1,timer:null,observer:null,capped:false};
+function msFindHighlights(){
+  const registry=globalThis.CSS?.highlights;
+  if(registry){registry.delete('cb-manuscript-search');registry.delete('cb-manuscript-current');}
+  return registry&&typeof Highlight==='function'?registry:null;
+}
+function msFindClear(){
+  clearTimeout(msFind.timer);msFind.timer=null;msFind.matches=[];msFind.index=-1;msFind.capped=false;msFindHighlights();
+  const input=$('manuscriptSearchInput');if(input)input.value='';
+  if($('manuscriptSearchCount'))$('manuscriptSearchCount').textContent='';
+  for(const id of ['manuscriptSearchPrevious','manuscriptSearchNext'])if($(id))$(id).disabled=true;
+}
+function msFindRanges(block,query,limit=MS_FIND_LIMIT){
+  const nodes=[],walker=document.createTreeWalker(block,NodeFilter.SHOW_TEXT);
+  let node,offset=0,text='';while(node=walker.nextNode()){nodes.push({node,offset,end:offset+node.length});text+=node.data;offset+=node.length;}
+  const escaped=query.replace(/[.*+?^${}()|\[\]\\]/g,'\\$&');
+  const matches=[];for(const m of text.matchAll(new RegExp(escaped,'giu'))){
+    const a=nodes.find(n=>n.end>m.index),b=nodes.find(n=>n.end>=m.index+m[0].length&&n.end>n.offset);
+    if(!a||!b)continue;const range=document.createRange();range.setStart(a.node,m.index-a.offset);range.setEnd(b.node,m.index+m[0].length-b.offset);matches.push(range);if(matches.length>=limit)break;
+  }return matches;
+}
+function msFindPaint(scroll=false){
+  const count=msFind.matches.length,current=msFind.matches[msFind.index],highlight=msFindHighlights();
+  if(highlight){highlight.set('cb-manuscript-search',new Highlight(...msFind.matches));if(current){const h=new Highlight(current);h.priority=1;highlight.set('cb-manuscript-current',h);}}
+  $('manuscriptSearchCount').textContent=count?(msFind.index+1)+' / '+count+(msFind.capped?'+':''):($('manuscriptSearchInput').value.trim()?'No matches':'');
+  for(const id of ['manuscriptSearchPrevious','manuscriptSearchNext'])$(id).disabled=!count;
+  if(scroll&&current){
+    const host=$('manuscriptText'),r=current.getBoundingClientRect(),h=host.getBoundingClientRect();
+    host.scrollTop+=r.top-h.top-(host.clientHeight-r.height)/2;
+    if(!highlight){const selection=window.getSelection();selection.removeAllRanges();selection.addRange(current);}
+  }
+}
+function msFindRefresh(reset=false,scroll=false){
+  const query=$('manuscriptSearchInput').value.trim(),old=msFind.index;msFind.matches=[];msFind.capped=false;
+  if(query)for(const block of $('manuscriptText').querySelectorAll('[data-paragraph-index], .msChapterMarker, .msAddedHeading, .msAddedText')){
+    msFind.matches.push(...msFindRanges(block,query,MS_FIND_LIMIT+1-msFind.matches.length));
+    if(msFind.matches.length>MS_FIND_LIMIT){msFind.matches.length=MS_FIND_LIMIT;msFind.capped=true;break;}
+  }
+  msFind.index=msFind.matches.length?Math.min(reset||old<0?0:old,msFind.matches.length-1):-1;msFindPaint(scroll);
+}
+function msFindStep(delta){
+  if(!msFind.matches.length)return;msFind.index=(msFind.index+delta+msFind.matches.length)%msFind.matches.length;msFindPaint(true);
+}
+function msFindInstall(){
+  const input=$('manuscriptSearchInput'),host=$('manuscriptText');if(!input||!host)return;
+  input.oninput=()=>{clearTimeout(msFind.timer);msFind.timer=setTimeout(()=>{msFind.timer=null;msFindRefresh(true,true);},140);};
+  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(msFind.timer);if(msFind.timer!==null){msFind.timer=null;msFindRefresh(true,true);}else msFindStep(e.shiftKey?-1:1);}else if(e.key==='Escape'){msFindClear();}};
+  $('manuscriptSearchPrevious').onclick=()=>msFindStep(-1);$('manuscriptSearchNext').onclick=()=>msFindStep(1);
+  msFind.observer?.disconnect();msFind.observer=new MutationObserver(()=>{if(input.value.trim()){clearTimeout(msFind.timer);msFind.timer=setTimeout(()=>{msFind.timer=null;msFindRefresh();},100);}});
+  msFind.observer.observe(host,{childList:true,subtree:true,characterData:true});
+}
 function releaseManuscriptResources(){
+  msFindClear();
   manuscriptState.id++;
   clearTimeout(manuscriptState.positionTimer);manuscriptState.positionTimer=null;
   if(manuscriptState.pdfUrl){URL.revokeObjectURL(manuscriptState.pdfUrl);manuscriptState.pdfUrl=null;}
@@ -4492,7 +4574,7 @@ function cbRenderSettings(){
 }
 async function cbApplySettings(patch){
   const saved=await cbSavePrefs(patch);if(saved===false){cbRenderSettings();return;}cbApplyLayout();
-  if(pageType()==='timeline'){if(Object.hasOwn(patch,'calendar'))tlView.showCalendar=cbPrefs.calendar;if(Object.hasOwn(patch,'interval'))tlView.interval=cbPrefs.interval;renderTimeline();}
+  if(pageType()==='timeline'){if(Object.hasOwn(patch,'calendar'))tlView.showCalendar=tlCalendarPreference();if(Object.hasOwn(patch,'interval'))tlView.interval=cbPrefs.interval;renderTimeline();}
   cbRenderSettings();
 }
 let cbAboutClicks=0;
@@ -4572,7 +4654,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.7.3','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.7.4','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }
@@ -4628,6 +4710,7 @@ function init() {
   $('manuscriptNovelBtn').onclick=()=>void showCharacters();
   $('manuscriptFileInput').onchange=event=>void importManuscript(event);
   $('manuscriptRemoveBtn').onclick=()=>void removeManuscript();
+  msFindInstall();
   $('readerSmallerBtn').onclick=()=>changeReaderFont(-1);
   $('readerLargerBtn').onclick=()=>changeReaderFont(1);
   $('manuscriptPdfGo').onclick=()=>jumpPdfPage();

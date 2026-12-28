@@ -37,7 +37,7 @@ const fixture=`const events=[
 ];state.timelineEvents=structuredClone(events);tlReset();`;
 function prep(){const h=harness();h.run(fixture);return h}
 const json=v=>JSON.parse(JSON.stringify(v));
-test('v4.7 starts in all-year Standard without writes or inventing a date',()=>{const {run}=prep();assert.equal(run("APP_VERSION"),'4.7.3');assert.equal(run("tlView.mode==='standard'&&tlView.year===null&&tlView.month===null&&!tlDaySelected()&&tlView.showCalendar"),true);assert.equal(run("tlScopedEvents(events).length"),8);assert.equal(run("JSON.stringify(events)===JSON.stringify(state.timelineEvents)"),true)});
+test('v4.7 starts in all-year Standard without writes or inventing a date',()=>{const {run}=prep();assert.equal(run("APP_VERSION"),'4.7.4');assert.equal(run("tlView.mode==='standard'&&tlView.year===null&&tlView.month===null&&!tlDaySelected()&&tlView.showCalendar"),true);assert.equal(run("tlScopedEvents(events).length"),8);assert.equal(run("JSON.stringify(events)===JSON.stringify(state.timelineEvents)"),true)});
 test('year filter preserves year-only, month-only, exact calendar and numbered day records',()=>{const {run}=prep();run("tlSetYear(2042)");assert.deepEqual(json(run("tlScopedEvents(events).map(e=>e.id)")),['year','month','before','dated','other','story']);run("tlSetYear(-200)");assert.equal(run("tlScopedEvents(events).length"),0)});
 test('month-only event stays in Unspecified day, not June 1; overnight crossing months is clear',()=>{const {run}=prep();run("tlSetYear(2042);tlSetMonth(6)");assert.deepEqual(json(run("tlGroups(tlScopedEvents(events)).map(g=>[g.key,g.events.map(e=>e.id)])")),[['continued',['before']],['date:2042-06-12',['dated','other']],['unspecified',['month']]]);assert.equal(run("tlDayKey(tlTiming(events[2]))"),'');assert.equal(run("tlEventLabel(events[2])"),'June 2042 (month only)')});
 test('day filter shows exact events and overnight continuations without unwanted month events',()=>{const {run}=prep();run("tlSetDate('2042-06-01')");assert.deepEqual(json(run("tlScopedEvents(events).map(e=>e.id)")),['before']);assert.equal(run("tlIsContinuation(events[3],tlDaySelected())"),true);run("tlSetDate('2042-06-12')");assert.deepEqual(json(run("tlScopedEvents(events).map(e=>e.id)")),['dated','other'])});
@@ -173,3 +173,31 @@ test('4.7.1 fit includes expanded group frames, negative coordinates, and distan
 test('4.7.1 collapsed group projection and narrow/ultrawide fit preserves card data',()=>{const {run}=prep();const o=json(run(`(()=>{const scene={nodes:{'group:g':{x:100,y:100,w:180,h:96},other:{x:1600,y:600,w:180,h:96}},boxes:[]};return [tree471FitPlan(scene,400,450),tree471FitPlan(scene,3000,800)]})()`));assert.ok(o[0].zoom<o[1].zoom);assert.ok(o[1].zoom<=1);assert.equal(run("tree471FitPlan({nodes:{},boxes:[]},800,600)"),null);});
 test('4.7.1 manual camera actions disable subsequent automatic fitting and explicit fit enables it',()=>{const {run}=prep();run('tree471Manual()');assert.equal(run('tree471AutoFit'),false);run('renderTree=()=>{};tree44Fit()');assert.equal(run('tree471AutoFit'),true);});
 test('4.7.1 wide layout remains one source reader and one draft, adaptive tree and manuscript refinements remain',()=>{const html=src('index.html'),css=src('design-v471.css');assert.equal((html.match(/id="msDraftText"/g)||[]).length,1);assert.equal((html.match(/id="manuscriptText"/g)||[]).length,1);assert.match(css,/#msReaderPanel:has\(#manuscriptReady:not\(\.hidden\)\) #manuscriptDropZone\{display:none\}/);assert.doesNotMatch(css,/\.qa464-ready \.topactions\{/);assert.match(css,/treeConnectionsClosed/);});
+
+test('linked timeline events persist without a self-link and Undo restores the prior file',async()=>{
+ const run=savedHarness();await seed(run);run("openTimelineEventDialog('dated');$('eventLinkedChoices').querySelectorAll('.eventCharacterChoice').find(l=>l.children[0].value==='legacy').children[0].checked=true");
+ assert.equal(run("$('eventLinkedChoices').querySelectorAll('.eventCharacterChoice').some(l=>l.children[0].value==='dated')"),false);
+ await run("saveTimelineEvent({preventDefault(){}})");
+ assert.deepEqual(json((await run("readJSON(file)")).events.find(e=>e.id==='dated').linkedEventIds),['legacy']);
+ assert.equal(await run("qaUndo()"),true);
+ assert.equal((await run("readJSON(file)")).events.find(e=>e.id==='dated').linkedEventIds,undefined);
+});
+test('delete linked event removes references in same verified write and Undo keeps them',async()=>{
+ const run=savedHarness();run("state.timelineEvents.find(e=>e.id==='dated').linkedEventIds=['legacy'];globalThis.confirm=()=>true");await seed(run);
+ await run("deleteTimelineEvent('legacy')");
+ const data=await run("readJSON(file)");assert.equal(data.events.some(e=>e.id==='legacy'),false);
+ assert.deepEqual(json(data.events.find(e=>e.id==='dated').linkedEventIds),[]);
+ await run("qaUndo()");assert.deepEqual(json((await run("readJSON(file)")).events.find(e=>e.id==='dated').linkedEventIds),['legacy']);
+});
+test('calendar choice saved in writer setup by novel; another novel retains its default',async()=>{
+ const {run}=qaPortableHarness();await run('qaDiskLoadWriter()');
+ assert.equal(await run("qaDiskSetNovelNav('q',{calendar:false})"),true);
+ assert.equal(await run("qaDiskSetNovelNav('b',{calendar:true})"),true);
+ assert.equal(run("qaDiskNovelNav('q').calendar"),false);
+ assert.equal(run("qaDiskNovelNav('b').calendar"),true);
+ run("qaDiskContext=null");await run('qaDiskLoadWriter()');
+ assert.equal(run("qaDiskNovelNav('q').calendar"),false);
+ assert.equal(run("qaDiskNovelNav('b').calendar"),true);
+ await run("qaDiskSetNovelNav('q',{last:'desk'})");
+ assert.equal(run("qaDiskNovelNav('q').calendar"),false);
+});

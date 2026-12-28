@@ -94,7 +94,7 @@ function cb47BinderRows(snapshot,selected,breaks=true){
   const entries=snapshot[k]||[];
   if(!entries.length){push('No saved entries in this section.');continue;}
   if(k==='characters')for(const c of entries){push(c.name,{heading:true,binderRole:'character',binderId:c.id});for(const sec of c.sections||[]){const filled=sec.entries.filter(r=>r.value);if(!filled.length)continue;head(sec.title);for(const r of filled)detail(r.label,r.value);}}
-  else if(k==='timeline')for(const e of entries){head(e.title);detail('When',e.when||'Date unspecified');detail('Characters',e.characters);detail('Notes',e.notes);}
+  else if(k==='timeline')for(const e of entries){head(e.title);detail('When',e.when||'Date unspecified');detail('Characters',e.characters);detail('Linked events',e.links);detail('Notes',e.notes);}
   else if(k==='notes')for(const [i,n] of entries.entries()){head(n.title||'Note '+(i+1));push(n.text);}
   else if(k==='annotations')for(const [i,n] of entries.entries()){head((n.type==='passage'?'Passage':'Chapter / page')+' note '+(i+1));detail('Saved reference',n.reference);push(n.text);}
   else if(k==='markings')for(const m of entries){head(m.kind==='chapter'?(m.title||'Chapter marker'):'Highlight · '+m.color);detail('Saved anchor',m.quote);detail('Note',m.note);}
@@ -129,9 +129,9 @@ async function cb47BinderRead(owner,selected){
  if(keys.includes('characters'))snapshot.characters=chars.sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({id:c.id,name:c.name,sections:exportSections(c)}));
  if(keys.includes('timeline')){
   const events=await loadTimelineEvents(owner.dir);cb47BinderGuard(owner);
-  snapshot.timeline=sortedTimelineEvents(events).map(e=>({title:e.title,when:[tlEventLabel(e),e.year==null?'':String(e.year),e.dateText].filter((s,i,a)=>s&&a.indexOf(s)===i&&!(i===1&&a[0]?.startsWith(s+'-'))).join(' · '),characters:e.characterIds.map(id=>charNames.get(id)||'Unavailable character').join(', '),notes:e.notes}));
+  snapshot.timeline=sortedTimelineEvents(events).map(e=>({title:e.title,when:[tlEventLabel(e),e.year==null?'':String(e.year),e.dateText].filter((s,i,a)=>s&&a.indexOf(s)===i&&!(i===1&&a[0]?.startsWith(s+'-'))).join(' · '),characters:e.characterIds.map(id=>charNames.get(id)||'Unavailable character').join(', '),links:events.filter(link=>Array.isArray(e.linkedEventIds)&&e.linkedEventIds.includes(link.id)).map(link=>link.title).join('; '),notes:e.notes}));
  }
- if(keys.includes('notes')){const data=await readOptionalRecord(owner.dir,NOVEL_NOTES_FILE,'character-bookshelf-novel-notes');cb47BinderGuard(owner);snapshot.notes=data.notes.map(n=>{if(typeof n?.text!=='string')throw Error('A novel note is invalid. Refresh or repair before exporting.');return {title:n.title,text:n.text};});}
+ if(keys.includes('notes')){const data=await readOptionalRecord(owner.dir,NOVEL_NOTES_FILE,'character-bookshelf-novel-notes');cb47BinderGuard(owner);snapshot.notes=[...data.notes].reverse().map(n=>{if(typeof n?.text!=='string')throw Error('A novel note is invalid. Refresh or repair before exporting.');return {title:n.subject||n.title,text:n.text};});}
  if(keys.includes('annotations')){const data=await readOptionalRecord(owner.dir,ANNOTATIONS_FILE,'character-bookshelf-annotations');cb47BinderGuard(owner);snapshot.annotations=data.notes.map(n=>{if(typeof n?.text!=='string')throw Error('A manuscript note is invalid. Refresh or repair before exporting.');const a=n.anchor||{};return {type:n.type,reference:a.selectedText||a.chapter||(a.page?'Page '+a.page:''),text:n.text};});}
  if(keys.includes('markings')||keys.includes('additions')){
   const data=await msRead(owner.dir,MS_MARKS);cb47BinderGuard(owner);

@@ -13,7 +13,7 @@ function qaDiskData(){return qaDiskCurrent()?qaDiskContext.data:null;}
 function qaDiskDevice(){if(qaDiskDeviceSession)return {...qaDiskDeviceSession};const old=qaNormalizePrefs(qaReadJSON(QA_PREF_KEY,null)),raw=qaReadJSON(QA_DEVICE_KEY,{}),p=qaNormalizePrefs({...old,...raw});return Object.fromEntries(QA_DEVICE_FIELDS.map(k=>[k,p[k]]));}
 function qaDiskPrefs(o){const p=qaNormalizePrefs(o);return Object.fromEntries(QA_PORTABLE_FIELDS.map(k=>[k,p[k]]));}
 function qaDiskViewPrefs(raw){const p=cbNormalizePrefs(raw);return {calendar:p.calendar,interval:p.interval,shelf:p.shelf};}
-function qaDiskNav(raw){return {override:QA_LANDING.includes(raw?.override)?raw.override:'',last:Object.hasOwn(QA_WORKSPACES,raw?.last)?raw.last:''};}
+function qaDiskNav(raw){return {override:QA_LANDING.includes(raw?.override)?raw.override:'',last:Object.hasOwn(QA_WORKSPACES,raw?.last)?raw.last:'',...(typeof raw?.calendar==='boolean'?{calendar:raw.calendar}:{})};}
 function qaDiskDefault(){return {type:QA_SETUP_TYPE,version:1,pins:[],groups:[],preferences:qaDiskPrefs(null),view:qaDiskViewPrefs(null),novels:[],lastNovel:''};}
 function qaDiskNormalize(value){if(!value||value.type!==QA_SETUP_TYPE||value.version!==1||!Array.isArray(value.pins)||!Array.isArray(value.groups)||!Array.isArray(value.novels)||!value.preferences||typeof value.preferences!=='object'||!value.view||typeof value.view!=='object')throw Error('Writer setup file has an unsupported format. It was not changed.');
  if(value.pins.length>QA_PIN_MAX||value.groups.length>QA_PIN_MAX||value.novels.length>10000)throw Error('Writer setup exceeds supported limits. It was not changed.');
@@ -71,7 +71,7 @@ function qaDiskSavePrefs(patch){const local=Object.fromEntries(Object.entries(pa
  if(!Object.keys(portable).length)return Promise.resolve(true);return qaDiskEnqueue(d=>({...d,preferences:qaDiskPrefs({...d.preferences,...portable})}));}
 function qaDiskSaveView(patch){return qaDiskEnqueue(d=>({...d,view:qaDiskViewPrefs({...d.view,...patch})}));}
 function qaDiskNovelNav(id){const d=qaDiskData();return qaDiskNav(d?.novels.find(n=>n.id===id));}
-function qaDiskSetNovelNav(id,patch){if(!state.novels.some(n=>n.id===id))return Promise.resolve(false);return qaDiskEnqueue(d=>{const i=d.novels.findIndex(n=>n.id===id),value={id,...qaDiskNav({...d.novels[i],...patch})};if(i<0)d.novels.push(value);else d.novels[i]=value;return d;},{automatic:!Object.hasOwn(patch,'override')});}
+function qaDiskSetNovelNav(id,patch){if(!state.novels.some(n=>n.id===id))return Promise.resolve(false);return qaDiskEnqueue(d=>{const i=d.novels.findIndex(n=>n.id===id),value={id,...qaDiskNav({...d.novels[i],...patch})};if(i<0)d.novels.push(value);else d.novels[i]=value;return d;},{automatic:!Object.hasOwn(patch,'override')&&!Object.hasOwn(patch,'calendar')});}
 function qaDiskRememberNovel(id){if(qaDiskData()?.lastNovel===id)return;void qaDiskEnqueue(d=>({...d,lastNovel:id}),{automatic:true});}
 function qaDiskMergeLegacy(current,legacy,restoreSettings=false){const known=new Set(current.pins.map(qaKey)),missing=legacy.pins.filter(p=>!known.has(qaKey(p)));if(current.pins.length+missing.length>QA_PIN_MAX)throw Error('Not enough room to import previous pins. Remove some pins and try again.');
  const newKeys=new Set(missing.map(qaKey)),ids=new Set(current.groups.map(g=>g.id)),groups=current.groups.map(g=>({...g,keys:[...g.keys]}));for(const g of legacy.groups){const keys=g.keys.filter(k=>newKeys.has(k));if(!keys.length)continue;let id=g.id;while(ids.has(id))id=qaGroupId();ids.add(id);groups.push({id,name:g.name,keys});}

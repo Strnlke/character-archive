@@ -1,3 +1,26 @@
+# Character Bookshelf v4.7.4 — Workspace Maintenance Patch
+
+**December 28, 2026 | Base: complete v4.7.3. QA candidate; not deployed.**
+
+- **World Maps:** Group the sidebar by owning novel or series, not map family. Double-click an existing text label in navigation mode to edit its text, size (1–512 map units) and color; a changed label produces one undo checkpoint and uses the existing map save/recovery path. Copies and annotations remain independent.
+- **Novel Notes:** Optional subject lines and up/down ordering. Both persist in the existing novel note JSON; other unsaved note drafts survive reorder/save within the open workspace. Subjects appear in library search, pin listings, and binder export; binder notes follow the saved display order. No mandatory migration.
+- **All Characters and Character Tree:** Reduce gallery heading and import-zone spacing without changing card sizes. The adaptive connections panel stacks below the tree under 1800 CSS pixels, preserving the graph canvas and the existing wide side-panel behavior.
+- **Timeline:** Optional links to other events within the same novel. The selected event's Standard detail panel shows linked events; a link outside the active filters opens its editor. Removing an event removes inbound links in the same undoable write. Linked names appear in binder exports. Calendar visibility is saved individually for novels in the verified portable writer setup; the existing global preference supplies the default where no override exists.
+- **Manuscript:** Dedicated literal, case-insensitive Find for TXT/DOCX reader content and placed additions, including matches spanning inline markup, with counts, previous/next controls and non-destructive highlights on supported browsers. To keep common single-character searches bounded, the first 10,000 matches are shown and larger results marked with a plus. Native PDFs continue to use their viewer's own Find feature.
+- **Scope:** No global navigation redesign, no storage-limit changes, no new image decoding formats, and no major map-editor redesign. SVG/JPEG XL import, zoomed-area extraction and the revised map tool layout, asset editing, road shaping and undo reliability are deferred to dedicated work. Mobile layout/performance remains deferred. Navigation freeze through January 3, 2027 is preserved.
+- **Verification:** 219 Node checks passed (211 inherited + 8 new); all root scripts passed syntax checks. Browser acceptance was attempted but the installed Chromium launcher has no executable. Real layout, pointer interactions, physical flash drive and Edge testing remain for Aaron's QC.
+
+## Install and verify
+
+1. Keep the complete v4.7.3 package and make a separate writer-folder backup before testing.
+2. Extract the update-only package over the complete v4.7.3 repository root, preserving paths. Commit/deploy using the normal GitHub process; no writer data should be uploaded. Confirm the displayed version is 4.7.4 after refreshing.
+3. Use a disposable copy of the portable writer library. Double-click a map label and save text/size/color; verify one Undo restores it. Check a novel with maps of different families displays one owner heading.
+4. Reorder two novel notes with a third note unsaved; verify the draft remains in the open workspace and reloaded saved order/subjects appear correctly. Link two timeline events, delete one, and Undo. Change calendar visibility for two novels and reopen the writer on another supported PC.
+5. Search the same word with different case in a TXT/DOCX manuscript; check counts, previous/next, highlighting and intact annotations. Confirm PDF Find still works in the viewer. Check character gallery spacing and tree layout at narrow and wide desktop sizes.
+6. Retest simulated and actual safe disconnect/reconnect with a disposable drive copy; verify the previously shipped recovery prompt. If rollback is required, use the frozen v4.7.3 application and a pre-patch writer backup: old builds may discard optional per-novel calendar data when rewriting setup, and do not display new note subjects or event links.
+
+---
+
 # Character Bookshelf v4.7.3 — Storage Disconnect Hotfix
 
 **December 20, 2026 | Base: complete v4.7.2. QA candidate; not deployed.**

@@ -1,29 +1,29 @@
-# Character Bookshelf v4.7.3 — QA Report
+# Character Bookshelf v4.7.4 — QA Report
 
-December 20, 2026 | Base: v4.7.2 | QA candidate; not deployed
+December 28, 2026 | Base: v4.7.3 | QA candidate; not deployed
 
 ## Results
 
-- 211 Node checks passed (196 inherited; 15 added), 0 failed.
-- All root JavaScript and module files passed Node syntax checks.
-- Browser acceptance attempted: zero checks completed because Chromium executable is missing. The new browser fixture reproduces the idle bookshelf disconnection, dismissal, navigation and reconnect, but execution remains pending.
-- Real USB removal and Windows/Edge permission restoration must be verified on a disposable library.
+- 219 Node checks passed; 211 inherited and 8 new. Zero failures.
+- All production root JavaScript and module files passed Node syntax checks.
+- Browser acceptance attempted: design and storage suites could not launch because the Chromium executable is missing. Zero browser checks completed. No claim of desktop/mobile visual validation or physical-drive testing.
+- Previous v4.7.3 release retained; all changes developed in a separate copy. No writer data used, no GitHub deployment performed.
 
-## Regression addressed
+## New functional coverage
 
-A disconnected flash drive left cached books and a misleading Library ready status. Selecting a novel displayed a generic failure rather than the existing recovery prompt. v4.7.3 independently reads the required manifest, latches an unavailable-storage incident, opens the recovery dialog, and prevents normal navigation from silently clearing the warning.
+- Map labels: text/size/color changed together, one checkpoint, original position and rotation retained, cancel and unchanged submission do not checkpoint; stale-map dialog cannot mutate another map.
+- Map owner grouping: different map families within a novel share one heading; scopes remain separate; copy labels retained.
+- Novel notes: persisted ordering and optional subject, unsaved sibling draft retained through re-render; simulated external conflict rejected without overwrite.
+- Timeline links: same-novel events only, no self-link, verified file write and Undo; deletion removes references and Undo restores them.
+- Calendar: distinct choices survive writer setup reload and are preserved by later navigation-preference changes.
+- Manuscript Find: literal matching (including brackets), case-insensitive matches across text-node/markup boundaries, match cap; source nodes unchanged.
 
-## Dedicated checks
+## Compatibility and scope
 
-Idle health check (no writes/permission requests); idle disconnect and retained RAM; no duplicate/reset prompt; optional missing file with healthy root; failed byte read; denied permission; malformed manifest; hidden tab and focus behavior; coalesced/stale probes; bounded hung read; dismissal plus navigation/change-folder guard; explicit retry failure/success; novel-open error path; blocked original write/pending bytes; real refresh with verified manifest retry.
+Additive optional fields in existing version-1 files: novel notes subject, timeline event linkedEventIds, writer setup per-novel calendar. Older files require no migration. Existing map labels use existing text/color/fontSize fields. No storage limit or global navigation change. v4.7.3 rollback app remains intact, but older code may drop calendar overrides on subsequent writer-setup writes; keep a pre-patch data backup.
 
-## Manual release gate
+SVG/JPEG XL support, zoomed-area extraction, major map editor redesign (tool panels, asset transformations, road curves, wider undo reliability) and mobile performance/design remain out of scope. Native PDF Find is provided by the browser, not the app. Text search displays at most 10,000 matches. On browsers without CSS Highlight support, navigation selects the active matching range rather than painting every match.
 
-1. Back up the actual library, but test only using a disposable copy. Open the bookshelf and remove the test drive. Expect the prompt within a few seconds for an immediate filesystem error; a hanging probe can take longer.
-2. Verify the toolbar warns and a dismissed warning reappears on navigation/refresh.
-3. Reconnect, retry original, verify known content. Then test independent recovery to a distinct drive with unsaved editor changes and inspect written files.
-4. Confirm normal navigation/layout and verified writer setup remain unchanged.
+## Real-device acceptance required
 
-## Limits
-
-No physical USB or live browser testing was completed. Browser throttling may delay background detection until the tab is visible/focused. Permission loss, invalid or inaccessible manifest and I/O timeout are all unavailable-storage conditions. RAM recovery excludes imported source manuscripts and map background images, can be partial, and does not replace a full backup. No deployment was performed.
+Use a disposable copy before replacing the production app. See README for exact checklist. Confirm map text controls and saved appearance, notes order and pin/binder subjects, timeline links and filters, calendar portability between two PCs, manuscript search alongside highlights, narrower tree stacking and gallery spacing. Recheck disconnect warning on a safely removable expendable drive. Confirm no toolbar regressions. 

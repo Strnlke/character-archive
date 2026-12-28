@@ -21,16 +21,25 @@ async function openNovelNoteData(){
   noteUI.novelId=currentId;noteUI.notes=document.notes.filter(n=>n && typeof n.id==='string' && typeof n.text==='string');
   noteUI.baseline=JSON.stringify(document);return true;
 }
-async function saveNovelNoteData(next){
+async function saveNovelNoteData(next,committedId=null,clearDraft=false){
   if(noteUI.busy)throw Error('A note is already being saved.');
   if(!state.novelDir||noteUI.novelId!==state.novel?.id)throw Error('The novel changed; no note was saved.');
   noteUI.busy=true;
+  const dir=state.novelDir, novelId=state.novel.id;
   try{
-    const current=await readOptionalRecord(state.novelDir,NOVEL_NOTES_FILE,'character-bookshelf-novel-notes');
+    const current=await readOptionalRecord(dir,NOVEL_NOTES_FILE,'character-bookshelf-novel-notes');
     if(JSON.stringify(current)!==noteUI.baseline)throw Error('Notes changed outside this tab. Refresh the view before saving; existing files were not overwritten.');
     const proposed={type:'character-bookshelf-novel-notes',version:1,notes:next};
-    await putJSON(state.novelDir,NOVEL_NOTES_FILE,proposed);
-    noteUI.notes=next;noteUI.baseline=JSON.stringify(proposed);invalidateSearchIndex();renderNovelNotes();
+    if(dir!==state.novelDir||novelId!==state.novel?.id)throw Error('The novel changed; no note was saved.');
+    await putJSON(dir,NOVEL_NOTES_FILE,proposed);
+    invalidateSearchIndex();
+    if(dir!==state.novelDir||novelId!==state.novel?.id)return;
+    const unsaved=new Map([...$('novelNotesList').querySelectorAll('[data-note-id]')].filter(c=>c.dataset.noteId!==committedId).map(c=>[c.dataset.noteId,{text:c.querySelector('textarea').value,subject:c.querySelector('.novelNoteSubject').value}]));
+    const newDraft=clearDraft?null:$('novelNotesList').querySelector('[data-new-note-draft]');
+    // Retain only unsaved edits, so another note's reorder/save cannot discard them.
+    for(const n of noteUI.notes){const v=unsaved.get(n.id);if(v&&v.text===n.text&&v.subject===(n.subject||''))unsaved.delete(n.id);}
+    noteUI.notes=next;noteUI.baseline=JSON.stringify(proposed);renderNovelNotes(unsaved);
+    if(newDraft)$('novelNotesList').prepend(newDraft);
     status('Saved to folder');
   }finally{noteUI.busy=false;}
 }
@@ -43,18 +52,23 @@ async function showNovelNotes(){
   try{if(await openNovelNoteData())renderNovelNotes();}
   catch(e){$('novelNotesList').replaceChildren(el('p','errorText','Could not read novel notes: '+e.message));}
 }
-function renderNovelNotes(){
+function renderNovelNotes(unsaved=new Map()){
   const host=$('novelNotesList');host.replaceChildren();
   if(!noteUI.notes.length)host.append(el('p','muted','No novel-wide notes yet. Add a note for anything that does not belong to a particular character or manuscript passage.'));
-  for(const note of [...noteUI.notes].reverse()){
+  const ordered=[...noteUI.notes].reverse();
+  for(const [index,note] of ordered.entries()){
     const card=el('article','novelNoteCard');card.dataset.noteId=note.id;
     const info=el('div','novelNoteMeta','Last edited '+formatMoment(note.updatedAt||note.createdAt));
-    const text=el('textarea');text.value=note.text;text.setAttribute('aria-label','Novel note');text.maxLength=30000;
-    const actions=el('div','novelNoteActions');const save=el('button','primary','Save changes');save.type='button';save.disabled=true;
-    text.addEventListener('input',()=>{save.disabled=text.value===note.text||!text.value.trim();});
-    save.onclick=async()=>{if(!text.value.trim())return;save.disabled=true;try{await saveNovelNoteData(noteUI.notes.map(n=>n.id===note.id?{...n,text:plainNote(text.value),updatedAt:dateNow()}:n));toast('Novel note saved.');}catch(e){save.disabled=false;toast(e.message,true);}};
-    const del=el('button','dangerOutline','Delete');del.type='button';del.onclick=async()=>{if(!confirm('Delete this novel note? This cannot be undone.'))return;try{await saveNovelNoteData(noteUI.notes.filter(n=>n.id!==note.id));toast('Novel note deleted.');}catch(e){toast(e.message,true);}};
-    actions.append(save,del);card.append(info,text,actions);host.append(card);
+    const subject=el('input','novelNoteSubject');subject.type='text';subject.placeholder='Subject (optional)';subject.maxLength=180;subject.setAttribute('aria-label','Note subject');subject.value=unsaved.get(note.id)?.subject??note.subject??'';
+    const text=el('textarea');text.value=unsaved.get(note.id)?.text??note.text;text.setAttribute('aria-label','Novel note');text.maxLength=30000;
+    const actions=el('div','novelNoteActions');const save=el('button','primary','Save changes');save.type='button';
+    const update=()=>{save.disabled=(text.value===note.text&&subject.value===(note.subject||''))||!text.value.trim();};
+    text.addEventListener('input',update);subject.addEventListener('input',update);update();
+    save.onclick=async()=>{if(!text.value.trim())return;save.disabled=true;try{await saveNovelNoteData(noteUI.notes.map(n=>n.id===note.id?{...n,subject:subject.value.trim(),text:plainNote(text.value),updatedAt:dateNow()}:n),note.id);toast('Novel note saved.');}catch(e){save.disabled=false;toast(e.message,true);}};
+    const move=delta=>{const button=el('button','quiet',delta<0?'↑':'↓');button.type='button';button.title=delta<0?'Move note up':'Move note down';button.setAttribute('aria-label',button.title);button.disabled=index+delta<0||index+delta>=ordered.length;
+      button.onclick=async()=>{const display=[...noteUI.notes].reverse(),i=display.findIndex(n=>n.id===note.id);if(i<0||i+delta<0||i+delta>=display.length)return;[display[i],display[i+delta]]=[display[i+delta],display[i]];try{await saveNovelNoteData(display.reverse());toast('Note order saved.');}catch(e){toast(e.message,true);}};return button;};
+    const del=el('button','dangerOutline','Delete');del.type='button';del.onclick=async()=>{if(!confirm('Delete this novel note? This cannot be undone.'))return;try{await saveNovelNoteData(noteUI.notes.filter(n=>n.id!==note.id),note.id);toast('Novel note deleted.');}catch(e){toast(e.message,true);}};
+    actions.append(move(-1),move(1),save,del);card.append(info,subject,text,actions);host.append(card);
   }
 }
 function focusNovelNote(id){const card=[...$('novelNotesList').children].find(x=>x.dataset.noteId===id);if(card){card.scrollIntoView({block:'center'});card.querySelector('textarea')?.focus({preventScroll:true});}}
@@ -64,16 +78,17 @@ async function createNovelNote(){
   const host=$('novelNotesList');
   if(host.querySelector('[data-new-note-draft]')){host.querySelector('[data-new-note-draft] textarea')?.focus();return;}
   const draft=el('article','novelNoteCard');draft.dataset.newNoteDraft='true';
+  const subject=el('input','novelNoteSubject');subject.type='text';subject.placeholder='Subject (optional)';subject.maxLength=180;subject.setAttribute('aria-label','New note subject');
   const text=el('textarea');text.placeholder='Write a note for this novel…';text.maxLength=30000;text.setAttribute('aria-label','New novel note');
   const actions=el('div','novelNoteActions');const save=el('button','primary','Save note');save.type='button';save.disabled=true;
   text.addEventListener('input',()=>{save.disabled=!plainNote(text.value);});
   save.onclick=async()=>{const content=plainNote(text.value);if(!content)return;save.disabled=true;
-    const note={id:randomId(),text:content,createdAt:dateNow(),updatedAt:dateNow()};
-    try{await saveNovelNoteData([...noteUI.notes,note]);toast('Novel note saved.');}
+    const note={id:randomId(),subject:subject.value.trim(),text:content,createdAt:dateNow(),updatedAt:dateNow()};
+    try{await saveNovelNoteData([...noteUI.notes,note],null,true);toast('Novel note saved.');}
     catch(e){save.disabled=false;toast(e.message,true);}
   };
   const cancel=el('button','quiet','Cancel');cancel.type='button';cancel.onclick=()=>draft.remove();
-  actions.append(save,cancel);draft.append(el('div','novelNoteMeta','New note · not saved yet'),text,actions);host.prepend(draft);text.focus();
+  actions.append(save,cancel);draft.append(el('div','novelNoteMeta','New note · not saved yet'),subject,text,actions);host.prepend(draft);text.focus();
 }
 function renderCharacterTagEditor(host,character){
   const container=el('div','tagsEditor'),label=el('label','','Character tags (optional; separate with commas)');

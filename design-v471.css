@@ -30,7 +30,7 @@ html[data-cb-theme="light"] .tree44Mini rect:last-child{stroke:#365d82;fill:#547
 #treeAdaptiveArea{min-width:0}
 #treeAdaptiveArea .treeRelationshipToggle{display:block;margin:0 0 9px auto}
 #treeAdaptiveArea.treeConnectionsClosed #treeEditPanel{display:none}
-@media(min-width:1450px){
+@media(min-width:1800px){
  body:not([data-cb-layout="standard"]) #treeView #treeAdaptiveArea{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,360px);gap:14px;align-items:start}
  body:not([data-cb-layout="standard"]) #treeView #treeAdaptiveArea.treeConnectionsClosed{grid-template-columns:minmax(0,1fr) auto}
  #treeAdaptiveArea .treeCanvasColumn,#treeAdaptiveArea .treeRelationshipColumn{min-width:0}
@@ -42,7 +42,7 @@ html[data-cb-theme="light"] .tree44Mini rect:last-child{stroke:#365d82;fill:#547
  body:not([data-cb-layout="standard"]) #treeView #treeEditPanel .treeTargetsField{grid-column:1}
 }
 @media(min-width:2200px){#treeView #treeAdaptiveArea:not(.treeConnectionsClosed){grid-template-columns:minmax(0,1fr) minmax(350px,440px)}}
-@media(max-width:1449px){#treeView #treeAdaptiveArea{display:block}#treeView #treeEditPanel{max-height:none;margin:0 auto 24px}#treeAdaptiveArea .treeRelationshipColumn{margin-top:12px}}
+@media(max-width:1799px){#treeView #treeAdaptiveArea{display:block}#treeView #treeEditPanel{max-height:none;margin:0 auto 24px}#treeAdaptiveArea .treeRelationshipColumn{margin-top:12px}}
 /* Reader already loaded: keep replace available in toolbar, no empty import billboard. */
 #msReaderPanel:has(#manuscriptReady:not(.hidden)) #manuscriptDropZone{display:none}
 #ms471DraftSpacer{display:none}
@@ -84,3 +84,24 @@ html[data-cb-theme="light"] .tree44Mini rect:last-child{stroke:#365d82;fill:#547
 @media(max-width:440px){#cb47BinderDialog .cb471PrintGrid{grid-template-columns:1fr}}
 html[data-cb-theme="light"] .tree44Workspace .treeEdge{stroke:var(--tree-light-edge,#486987)}
 html[data-cb-theme="light"] .tree44Workspace .treeEdgeGlow{stroke:var(--tree-light-edge,#486987)}
+
+/* v4.7.4 maintenance: compact character gallery, preserve toolbar and card sizing. */
+#novelView .novelHeading{margin-bottom:16px}
+#novelView .collectionHeading{margin-bottom:10px}
+#novelView .characterTagFilter{margin:0 0 8px}
+#novelView #characterDropZone{padding:8px 12px;margin:0 0 13px;gap:2px}
+.novelNoteCard .novelNoteSubject{width:100%;margin:6px 0 9px}
+#eventLinkDetails{margin:10px 0}
+#eventLinkDetails summary{cursor:pointer;font-weight:600}
+#eventLinkedChoices{margin-top:8px;max-height:180px;overflow:auto}
+@media(max-width:1799px){
+ body[data-cb-expanded="true"] #treeView #treeAdaptiveArea{display:block}
+ body[data-cb-expanded="true"] #treeView #treeEditPanel{margin:0 auto 24px;max-height:none}
+}
+
+.manuscriptSearchBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 10px;background:var(--cb471-surface);border-bottom:1px solid var(--cb471-border)}
+.manuscriptSearchBar input{flex:1 1 130px;min-width:80px;max-width:340px}
+.manuscriptSearchBar .muted{font-size:12px;white-space:nowrap}
+.manuscriptSearchBar button{padding:5px 10px}
+::highlight(cb-manuscript-search){background:#f9e185;color:#252016}
+::highlight(cb-manuscript-current){background:#e79a42;color:#252016}

@@ -256,11 +256,11 @@ function renderList(){
  const list=$('maps-list');list.replaceChildren();const filter=$('filter-scope').value,allowed=shownOwners();
  const entries=records.filter(x=>(!allowed||allowed.has(x.owner))&&(filter==='all'||x.scope===filter)).sort((a,b)=>a.owner.localeCompare(b.owner)||a.familyId.localeCompare(b.familyId)||Number(!!a.combinedOf)-Number(!!b.combinedOf)||a.title.localeCompare(b.title));
  if(!entries.length){list.textContent='No maps found. Create one to begin.';return}
- const groups=new Map();for(const r of entries){const key=r.scope+':'+r.owner+':'+r.familyId;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)}
+ const groups=new Map();for(const r of entries){const key=JSON.stringify([r.scope,r.owner]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)}
  for(const family of groups.values()){
   const wrap=document.createElement('section');wrap.className='map-family';
   const label=document.createElement('div');label.className='map-family-heading';
-  label.textContent=readableOwner(family[0].scope,family[0].owner)+(family.length>1?' · Related maps':'');wrap.append(label);
+  label.textContent=readableOwner(family[0].scope,family[0].owner);wrap.append(label);
   for(const r of family){const b=document.createElement('button');b.className=`map-card ${r.combinedOf?'combined-map-card ':''}${current?.id===r.id?'active':''}`;
    const strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=r.title;
    small.textContent=(r.combinedOf?'Combined copy':r.originId?'Independent copy':'Original map');
@@ -713,11 +713,30 @@ $('stage').addEventListener('dblclick',e=>{
  const target=e.target.closest('[data-id]'),targetId=target?.getAttribute('data-id')||lastClickedObjectId,o=current.objects.find(x=>x.id===targetId);
  if(!o)return;
  e.preventDefault();selectedId=o.id;selectVisual();
- if(o.kind==='text'){
-  const input=prompt('Edit map label:',o.text);
-  if(input!==null&&input.trim()&&input!==o.text){checkpoint();o.text=input.slice(0,180);changed();render();}
- }
+ if(o.kind==='text')openMapTextEditor(o);
 });
+let mapTextTarget=null;
+function openMapTextEditor(o){
+ if(!current||o?.kind!=='text')return;
+ mapTextTarget={mapId:current.id,objectId:o.id};
+ $('map-text-value').value=o.text||'';
+ $('map-text-size').value=o.fontSize||30;
+ $('map-text-color').value=/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#263f4b';
+ $('dlg-map-text').showModal();$('map-text-value').focus();
+}
+$('map-text-cancel').onclick=()=>$('dlg-map-text').close();
+$('form-map-text').onsubmit=e=>{
+ e.preventDefault();const target=mapTextTarget;
+ const o=current?.id===target?.mapId?current.objects.find(x=>x.id===target.objectId&&x.kind==='text'):null;
+ if(!o){$('dlg-map-text').close();notify('The selected label is no longer available.');return;}
+ const text=$('map-text-value').value.trim(),fontSize=Number($('map-text-size').value),color=$('map-text-color').value;
+ if(!text||!Number.isInteger(fontSize)||fontSize<1||fontSize>512)return;
+ if(text!==o.text||fontSize!==(o.fontSize||30)||color!==(o.color||'#263f4b')){
+  checkpoint();Object.assign(o,{text,fontSize,color});changed();render();
+ }
+ $('dlg-map-text').close();
+};
+$('dlg-map-text').addEventListener('close',()=>{mapTextTarget=null;});
 $('draw-color').addEventListener('change',()=>{if(tool!=='navigate'||!selectedId||!current)return;const o=current.objects.find(x=>x.id===selectedId);if(!o)return;checkpoint();if(o.kind==='shape'||o.kind==='building')o.fill=$('draw-color').value;else if(o.kind==='road'||o.kind==='text'||o.kind==='stamp'||o.kind==='stroke')o.color=$('draw-color').value;changed();render()});
 $('toggle-grid').onclick=()=>{if(!current)return;checkpoint();current.canvas.grid=!current.canvas.grid;changed();render()};
 $('stage').addEventListener('pointerdown',pointerDown);$('stage').addEventListener('pointermove',pointerMove);$('stage').addEventListener('pointerup',pointerUp);$('stage').addEventListener('lostpointercapture',e=>{if(gesture?.type==='design-place'&&gesture.pointerId===e.pointerId){clearDesignDraft();render();}});$('stage').addEventListener('pointercancel',e=>{if(gesture?.type==='design-place'&&gesture.pointerId!==e.pointerId)return;if(gesture?.type.startsWith('design-')){if(gesture.type==='design-node'&&gesture.before)current=gesture.before;clearDesignDraft();render();}else if(gesture?.type==='draw'){gesture=null;draft=null;render();}else pointerUp(e)});$('stage').addEventListener('wheel',wheel,{passive:false});
