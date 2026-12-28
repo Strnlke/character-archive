@@ -105,3 +105,34 @@ html[data-cb-theme="light"] .tree44Workspace .treeEdgeGlow{stroke:var(--tree-lig
 .manuscriptSearchBar button{padding:5px 10px}
 ::highlight(cb-manuscript-search){background:#f9e185;color:#252016}
 ::highlight(cb-manuscript-current){background:#e79a42;color:#252016}
+
+/* v4.7.5 gallery hotfix — separate controls from the artwork, and draw both
+   delete strokes from the exact center of the existing button box. */
+.bookDeleteBtn,.characterDeleteBtn{padding:0}
+.bookDeleteBtn::before,.bookDeleteBtn::after,.characterDeleteBtn::before,.characterDeleteBtn::after{
+ content:"";position:absolute;left:50%;top:50%;width:46%;height:0;
+ border-top:2px solid currentColor;border-radius:2px;
+ transform:translate(-50%,-50%) rotate(45deg);pointer-events:none;
+}
+.bookDeleteBtn::after,.characterDeleteBtn::after{transform:translate(-50%,-50%) rotate(-45deg)}
+/* Only the novel gallery receives the reduced heading spacing. */
+.workspace.galleryMode .mainPanel:has(#novelView:not(.hidden)){padding-top:20px}
+#novelView .pageBack{margin:0 0 8px;padding:3px 0}
+#novelView .pageKicker{margin:0 0 4px}
+#novelView .novelHeading{margin:0 0 8px;gap:8px}
+#novelView .novelHeading>:first-child{flex:1 1 auto;min-width:0}
+.qa464-ready #novelView .novelHeading{display:block}
+#novelView .novelTitleControl{min-width:0;width:100%;max-width:100%}
+#novelView .novelTitleEditBtn{width:fit-content;max-width:100%;min-width:0;margin:0 -7px;padding:0 7px;gap:8px}
+#novelView .novelTitleEditBtn h1{margin:0;min-width:0}
+#novelView .collectionHeading{margin:0 0 8px;padding:0 0 7px;gap:9px;align-items:center}
+#novelView .characterTagFilter{margin:0;gap:7px;min-width:0}
+#novelView .characterTagFilter select{width:175px;min-width:0;max-width:100%;height:34px;padding:7px 9px;font-size:12px}
+@media(max-width:750px){
+ .workspace.galleryMode .mainPanel:has(#novelView:not(.hidden)){padding-top:15px}
+ #novelView .collectionHeading{display:flex;flex-wrap:wrap;align-items:center}
+ #novelView .collectionHeading .count{margin-right:0}
+ #novelView .gallerySortLabel{margin-left:0}
+ #novelView .characterTagFilter{flex:1 1 100%;justify-content:flex-start}
+ #novelView .characterTagFilter select{flex:1;max-width:none;min-height:36px;height:auto}
+}

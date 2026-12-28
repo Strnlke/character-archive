@@ -37,7 +37,7 @@ test('map list groups different families by owner and scope, while retaining ind
 test('manuscript Find matches literal syntax and text split across markup without changing it',()=>{
  const nodes=[{data:'One [Road] and ma',length:17},{data:'p. MAP.',length:7}];nodes[0].length=nodes[0].data.length;
  const doc={createTreeWalker:block=>{let i=0;return {nextNode:()=>block[i++]||null}},createRange:()=>({setStart(node,i){this.start=[node,i]},setEnd(node,i){this.end=[node,i]}})};
- const {run}=ctx({document:doc,NodeFilter:{SHOW_TEXT:4},fixture:nodes});run('const MS_FIND_LIMIT=10000;'+slice(src('app.js'),'function msFindRanges(','function msFindPaint'));
+ const {run}=ctx({document:doc,NodeFilter:{SHOW_TEXT:4},fixture:nodes});run('const MS_FIND_LIMIT=10000;'+slice(src('app.js'),'function msFindNormalize(','function msFindPaint'));
  let m=run("msFindRanges(fixture,'map')");assert.equal(m.length,2);assert.deepEqual(m[0].start,[nodes[0],nodes[0].data.length-2]);assert.deepEqual(m[0].end,[nodes[1],1]);assert.equal(run("msFindRanges(fixture,'[Road]').length"),1);assert.equal(run("msFindRanges(fixture,'map',1).length"),1);assert.equal(nodes[0].data,'One [Road] and ma');
 });
 test('novel notes preserve manual order, subject and other unsaved drafts on verified writes',async()=>{

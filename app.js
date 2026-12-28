@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.7.4';
+const APP_VERSION = '4.7.5';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.7.5','Gallery and Manuscript Find Hotfix',['Centered book and character delete icons','Compact character gallery with full-width title and single desktop filter row','Whitespace-tolerant manuscript Find with original-text highlights']],
   ['4.7.4','Workspace Maintenance Patch',['Edit map label text, size and color; group maps by novel or series','Note subjects and order; linked timeline events and per-novel calendar visibility','Manuscript Find, tighter character gallery and responsive tree layout']],
   ['4.7.3','Storage Disconnect Hotfix',['Detect unavailable library storage while idle and during navigation','Restore the storage recovery prompt and persistent warning','Require a verified original-location retry or independent recovery copy']],
   ['4.7.2','Navigation Restoration and Maps Hotfix',['Restored the v4.7 toolbar layout','Click outside map dropdowns to dismiss without editing','Navigation design freeze through January 3, 2027']],
@@ -1784,7 +1785,7 @@ function makeBook(novel, index, mode='covers') {
   button.append(cover);
   if (novel.coverFile) void showBookCover(novel,cover);
   button.addEventListener('click', () => void (typeof qaOpenNovelDefault==='function'?qaOpenNovelDefault(novel.id):chooseNovel(novel.id)));
-  const remove = el('button', 'bookDeleteBtn', '×');
+  const remove = el('button', 'bookDeleteBtn');
   remove.type = 'button';
   remove.title = 'Delete book: ' + novel.name;
   remove.setAttribute('aria-label', 'Delete book ' + novel.name);
@@ -1998,7 +1999,7 @@ async function showCharacters() {
     body.append(el('span','galleryUpdated',character.updatedAt && Number.isFinite(Date.parse(character.updatedAt)) ? 'Updated ' + new Date(character.updatedAt).toLocaleDateString() : 'Update date not recorded'));
     button.append(frame,body);
     button.addEventListener('click',()=> void chooseCharacter(character.id));
-    const remove = el('button', 'characterDeleteBtn', '×');
+    const remove = el('button', 'characterDeleteBtn');
     remove.type = 'button';
     remove.title = 'Delete character: ' + character.name;
     remove.setAttribute('aria-label', 'Delete character ' + character.name);
@@ -3651,14 +3652,58 @@ function msFindClear(){
   if($('manuscriptSearchCount'))$('manuscriptSearchCount').textContent='';
   for(const id of ['manuscriptSearchPrevious','manuscriptSearchNext'])if($(id))$(id).disabled=true;
 }
+function msFindNormalize(value,withOffsets=false){
+  const source=String(value??''),chunks=[],segments=[];
+  let originalAt=0,normalizedAt=0;
+  const emit=(text,start,end,folded)=>{
+    if(!text)return;
+    if(withOffsets)segments.push({from:normalizedAt,to:normalizedAt+text.length,start,end,folded});
+    chunks.push(text);normalizedAt+=text.length;
+  };
+  // Match ordinary/Unicode whitespace and invisible Word formatting together.
+  // Do not strip punctuation, accents or meaningful script joiners.
+  for(const m of source.matchAll(/[\s\u0085\u00ad\u200b\u2060\ufeff]+/gu)){
+    if(m.index>originalAt)emit(source.slice(originalAt,m.index),originalAt,m.index,false);
+    const end=m.index+m[0].length;
+    if(/[^\S\ufeff]|\u0085/u.test(m[0]))emit(' ',m.index,end,true);
+    originalAt=end;
+  }
+  if(originalAt<source.length)emit(source.slice(originalAt),originalAt,source.length,false);
+  return {text:chunks.join(''),segments};
+}
+function msFindOriginalOffset(segments,at,end=false){
+  let lo=0,hi=segments.length-1;
+  while(lo<=hi){
+    const mid=(lo+hi)>>1,seg=segments[mid];
+    if(at<seg.from)hi=mid-1;else if(at>=seg.to)lo=mid+1;
+    else return seg.folded?(end?seg.end:seg.start):seg.start+at-seg.from+(end?1:0);
+  }
+  return null;
+}
 function msFindRanges(block,query,limit=MS_FIND_LIMIT){
+  const needle=msFindNormalize(query).text.trim();
+  if(!needle||limit<=0)return [];
   const nodes=[],walker=document.createTreeWalker(block,NodeFilter.SHOW_TEXT);
-  let node,offset=0,text='';while(node=walker.nextNode()){nodes.push({node,offset,end:offset+node.length});text+=node.data;offset+=node.length;}
-  const escaped=query.replace(/[.*+?^${}()|\[\]\\]/g,'\\$&');
-  const matches=[];for(const m of text.matchAll(new RegExp(escaped,'giu'))){
-    const a=nodes.find(n=>n.end>m.index),b=nodes.find(n=>n.end>=m.index+m[0].length&&n.end>n.offset);
-    if(!a||!b)continue;const range=document.createRange();range.setStart(a.node,m.index-a.offset);range.setEnd(b.node,m.index+m[0].length-b.offset);matches.push(range);if(matches.length>=limit)break;
-  }return matches;
+  let node,offset=0,text='';while(node=walker.nextNode()){
+    if(!node.length)continue;
+    nodes.push({node,offset,end:offset+node.length});text+=node.data;offset+=node.length;
+  }
+  const normalized=msFindNormalize(text,true);
+  const escaped=needle.replace(/[.*+?^${}()|\[\]\\]/g,'\\$&');
+  const matches=[];
+  let nodeIndex=0;
+  for(const m of normalized.text.matchAll(new RegExp(escaped,'giu'))){
+    const start=msFindOriginalOffset(normalized.segments,m.index);
+    const end=msFindOriginalOffset(normalized.segments,m.index+m[0].length-1,true);
+    if(start===null||end===null)continue;
+    while(nodeIndex<nodes.length&&nodes[nodeIndex].end<=start)nodeIndex++;
+    const a=nodes[nodeIndex];let endIndex=nodeIndex;
+    while(endIndex<nodes.length&&nodes[endIndex].end<end)endIndex++;
+    const b=nodes[endIndex];if(!a||!b)continue;
+    const range=document.createRange();range.setStart(a.node,start-a.offset);range.setEnd(b.node,end-b.offset);
+    matches.push(range);if(matches.length>=limit)break;
+  }
+  return matches;
 }
 function msFindPaint(scroll=false){
   const count=msFind.matches.length,current=msFind.matches[msFind.index],highlight=msFindHighlights();
@@ -4654,7 +4699,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.7.4','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.7.5','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }

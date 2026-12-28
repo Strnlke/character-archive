@@ -1,6 +1,6 @@
-v4.7.4 browser acceptance — December 28, 2026
-Attempted tests/browser-v471-design.py and tests/browser-v473-storage.py.
-Both Chromium launches failed before a browser page opened.
+v4.7.5 browser acceptance — December 28, 2026
+Attempted tests/browser-v475-gallery-find.py.
+Chromium launch failed before a browser page opened.
 The Chromium wrapper at /usr/bin/chromium exists, but its target executable /usr/lib/chromium/chromium is missing. Browser checks completed: 0.
-No desktop/mobile visual verification, physical USB, or actual Edge permission recovery asserted.
-See QA_REPORT.md for recommended real-device acceptance.
+The fixture covers actual cover/spine/character delete glyph geometry, gallery widths, manuscript Find via a disposable TXT file, next/previous and unchanged text. It requires working Chromium / Chrome (CHROMIUM_PATH).
+No rendered desktop/mobile visual verification or actual Edge acceptance asserted.

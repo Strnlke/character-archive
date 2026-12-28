@@ -1,29 +1,30 @@
-# Character Bookshelf v4.7.4 — QA Report
+# Character Bookshelf v4.7.5 — QA report
 
-December 28, 2026 | Base: v4.7.3 | QA candidate; not deployed
+**December 28, 2026 | Base: complete v4.7.4. QA candidate; not deployed.**
+
+- **Delete controls:** Center the X geometrically in the existing book and character delete buttons, including compact spine view. Retain their click handlers, accessible names, confirmation and undo behavior.
+- **All Characters:** Allow the novel title to use the full heading width instead of wrapping a short two-word title into a narrow column. Remove the redundant gallery subtitle from view, reduce vertical spacing, and place sort, count and tag filter on one control row when space permits, wrapping on narrow screens. Card sizes and bookshelf geometry are unchanged.
+- **Manuscript Find:** Literal case-insensitive TXT/DOCX search now collapses formatting whitespace and ignores selected invisible formatting characters within each paragraph. A sparse mapping returns highlights to the original text, including across inline markup. Punctuation and meaningful joiners remain significant; previous/next and the 10,000-result cap remain. No manuscript bytes, annotations, notes, or placed additions are modified. Native PDF Find is unchanged. The exact source of the reported Stern Lake mismatch could not be inspected; the visible phrase was tested with synthetic nonbreaking-space and other formatting variants.
+- **Scope:** No navigation, Maps, Character Tree, writer storage, portable preferences, or schema changes. The navigation freeze through January 3, 2027 remains; the major map editor redesign is deferred.
+- **Verification:** 228 Node checks passed (219 inherited + 9 new). Root JavaScript syntax passed. Browser acceptance was attempted but Chromium's executable is missing; rendered UI and the exact manuscript remain for Aaron’s real-device QC.
 
 ## Results
 
-- 219 Node checks passed; 211 inherited and 8 new. Zero failures.
-- All production root JavaScript and module files passed Node syntax checks.
-- Browser acceptance attempted: design and storage suites could not launch because the Chromium executable is missing. Zero browser checks completed. No claim of desktop/mobile visual validation or physical-drive testing.
-- Previous v4.7.3 release retained; all changes developed in a separate copy. No writer data used, no GitHub deployment performed.
+| Check | Result |
+|---|---|
+| Inherited Node tests | 219/219 passed |
+| New targeted tests | 9/9 passed |
+| Total | 228/228 passed |
+| Root JS/MJS syntax | Passed |
+| Browser tests | Blocked before launch; 0 checks executed |
+| Release ZIP integrity and overlay | Verified against frozen v4.7.4 package during packaging |
 
-## New functional coverage
+New checks cover NBSP and formatting whitespace, case-insensitive search, invisible characters, inline text node offsets and source range accuracy, literal punctuation and regex characters, limit/order, empty query and preservation of meaningful joiners, gallery controls and fixed delete glyph markup/styles. The actual manuscript and rendered layout have not been verified.
 
-- Map labels: text/size/color changed together, one checkpoint, original position and rotation retained, cancel and unchanged submission do not checkpoint; stale-map dialog cannot mutate another map.
-- Map owner grouping: different map families within a novel share one heading; scopes remain separate; copy labels retained.
-- Novel notes: persisted ordering and optional subject, unsaved sibling draft retained through re-render; simulated external conflict rejected without overwrite.
-- Timeline links: same-novel events only, no self-link, verified file write and Undo; deletion removes references and Undo restores them.
-- Calendar: distinct choices survive writer setup reload and are preserved by later navigation-preference changes.
-- Manuscript Find: literal matching (including brackets), case-insensitive matches across text-node/markup boundaries, match cap; source nodes unchanged.
+## Install and verify
 
-## Compatibility and scope
-
-Additive optional fields in existing version-1 files: novel notes subject, timeline event linkedEventIds, writer setup per-novel calendar. Older files require no migration. Existing map labels use existing text/color/fontSize fields. No storage limit or global navigation change. v4.7.3 rollback app remains intact, but older code may drop calendar overrides on subsequent writer-setup writes; keep a pre-patch data backup.
-
-SVG/JPEG XL support, zoomed-area extraction, major map editor redesign (tool panels, asset transformations, road curves, wider undo reliability) and mobile performance/design remain out of scope. Native PDF Find is provided by the browser, not the app. Text search displays at most 10,000 matches. On browsers without CSS Highlight support, navigation selects the active matching range rather than painting every match.
-
-## Real-device acceptance required
-
-Use a disposable copy before replacing the production app. See README for exact checklist. Confirm map text controls and saved appearance, notes order and pin/binder subjects, timeline links and filters, calendar portability between two PCs, manuscript search alongside highlights, narrower tree stacking and gallery spacing. Recheck disconnect warning on a safely removable expendable drive. Confirm no toolbar regressions. 
+1. Keep the complete v4.7.4 application package and a separate writer-folder backup.
+2. Extract the GitHub update-only ZIP over the complete v4.7.4 repository root, preserving paths. Commit and deploy via the usual GitHub process. Do not upload writer data. Refresh and confirm v4.7.5.
+3. Check the X on covers, spines and character cards. Open Stern Lake and confirm the title, sort and filter, and space above the cards at your usual zoom and display width.
+4. Search for the entire phrase "Mom! I found the flower" in the actual manuscript, then test case variations and next/previous. Confirm the correct highlight and unchanged annotations.
+5. If regression occurs, restore the frozen v4.7.4 application. This patch does not migrate or rewrite writer data. Use a backup copy for testing.
