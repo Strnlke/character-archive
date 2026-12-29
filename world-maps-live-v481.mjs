@@ -1,4 +1,4 @@
-import {roadControls,roadSegmentPoint,rotateRoad,rotatePoints} from './world-maps-geometry-v43.mjs?v=4.8';
+import {roadControls,roadSegmentPoint,rotateRoad,rotatePoints} from './world-maps-geometry-v43.mjs?v=4.8.2';
 export const MAP_FONTS=Object.freeze({sans:'System sans',serif:'Georgia / serif',mono:'Monospace',humanist:'Trebuchet / humanist',classic:'Times / classic',modern:'Verdana / modern'});
 export const FONT_STACKS=Object.freeze({sans:'Arial, sans-serif',serif:'Georgia, serif',mono:'Consolas, monospace',humanist:'Trebuchet MS, sans-serif',classic:'Times New Roman, serif',modern:'Verdana, sans-serif'});
 export const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));

@@ -17,6 +17,8 @@ export const BUILDINGS={
  warehouse:['M-.5 -.5H.5V.5H-.5Z','M-.5 0H.5M-.25 -.5V.5M.25 -.5V.5'],
  barn:['M-.5 -.5H.5V.5H-.5Z','M-.5 -.25H.5M-.5 .25H.5M0 -.5V.5'],
  gas:['M-.5 -.5H.5V.5H-.5Z','M-.4 -.4H.1V-.12H-.4ZM-.35 .12H.35V.35H-.35ZM0 .12V.35'],
+ 'parking-blank':['M-.5 -.5H.5V.5H-.5Z',''],
+ 'parking-space':['M-.5 -.5H.5V.5H-.5Z',''],
  parking:['M-.5 -.5H.5V.5H-.5Z','M-.4 -.5V-.15M-.2 -.5V-.15M0 -.5V-.15M.2 -.5V-.15M.4 -.5V-.15M-.4 .5V.15M-.2 .5V.15M0 .5V.15M.2 .5V.15M.4 .5V.15'],
  bridge:['M-.5 -.5H.5V.5H-.5Z','M-.5 -.36H.5M-.5 .36H.5M-.5 0H.5'],
  park:['M-.5 -.5H.5V.5H-.5Z','M-.5 .28Q-.2 -.5 .1 0T.5 -.3'],
@@ -24,8 +26,8 @@ export const BUILDINGS={
  tower:['M-.5 0A.5 .5 0 1 0 .5 0A.5 .5 0 1 0 -.5 0','M-.3 0A.3 .3 0 1 0 .3 0A.3 .3 0 1 0 -.3 0'],
  rectangle:['M-.5 -.5H.5V.5H-.5Z',''],circle:['M-.5 0A.5 .5 0 1 0 .5 0A.5 .5 0 1 0 -.5 0',''],
  lshape:['M-.5 -.5H0V0H.5V.5H-.5Z',''],tshape:['M-.5 -.5H.5V0H.15V.5H-.15V0H-.5Z',''],ushape:['M-.5 -.5H-.2V.15H.2V-.5H.5V.5H-.5Z','']};
-export const BUILDING_NAMES={largeHouse:'Large house',lshape:'L-shaped',tshape:'T-shaped',ushape:'U-shaped',gas:'Gas station',parking:'Parking lot',sports:'Sports field',tower:'Water tower',police:'Police station',fire:'Fire station'};
-export const buildingColor=a=>['park','sports'].includes(a)?'#79966c':['parking','bridge'].includes(a)?'#929ba0':['hospital','office','warehouse','apartments','police','tower'].includes(a)?'#a7b6bf':a==='fire'?'#b47a69':'#b7a18a';
+export const BUILDING_NAMES={largeHouse:'Large house',lshape:'L-shaped',tshape:'T-shaped',ushape:'U-shaped',gas:'Gas station',parking:'Parking lot · marked','parking-blank':'Parking lot · blank','parking-space':'Parking space',sports:'Sports field',tower:'Water tower',police:'Police station',fire:'Fire station'};
+export const buildingColor=a=>a==='parking-space'?'#f2ecda':['park','sports'].includes(a)?'#79966c':['parking','parking-blank','parking-space','bridge'].includes(a)?'#929ba0':['hospital','office','warehouse','apartments','police','tower'].includes(a)?'#a7b6bf':a==='fire'?'#b47a69':'#b7a18a';
 const round=n=>Math.round(n*10000)/10000;
 function random(seed){let n=seed>>>0;return ()=>{n=(n+0x6D2B79F5)>>>0;let t=Math.imul(n^(n>>>15),n|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}}
 // Synthetic elevation contours, not copied terrestrial outlines. The broad landform
@@ -93,6 +95,7 @@ export function validateExpanded(map){
    if(o.kind==='building'&&!Object.hasOwn(BUILDINGS,o.asset)&&o.asset!=='custom')throw Error('Unknown building template');
    if(o.rings!==undefined){if(!Array.isArray(o.rings)||!o.rings.length||o.rings.length>8||!o.rings.every(r=>pts(r,3)))throw Error('Invalid closed boundary');total+=o.rings.reduce((s,r)=>s+r.length,0);}else if(o.kind==='building'&&o.asset==='custom')throw Error('Missing custom boundary');
   }
+  if(o.kind==='building'&&o.asset==='parking')for(const key of ['bayWidth','bayDepth'])if(o[key]!==undefined&&!num(o[key],.1,12000))throw Error('Invalid parking bay size');
   for(const key of ['name','notes'])if(o[key]!==undefined&&(typeof o[key]!=='string'||o[key].length>(key==='name'?150:2000)))throw Error('Invalid object text');
  }
  if(total>200000)throw Error('Map geometry exceeds 200,000 saved points');

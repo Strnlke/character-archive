@@ -8,7 +8,20 @@
  let context=null,openSerial=0,loadingTimer=null;
  const session=()=>{try{return frame.contentWindow?.CBWorldMapsSession||null;}catch{return null;}};
  const loader=document.getElementById('worldMapsLoading');
- function reveal(serial){if(serial!==openSerial||page.hidden)return;clearTimeout(loadingTimer);frame.dataset.loading='false';if(loader)loader.hidden=true;}
+ // Use the live header edge rather than a cached estimate; opaque map layer
+ // covers underlying workspace content even when the topbar wraps/resizes.
+ function syncMapHostBounds(){
+   if(page.hidden)return;
+   const topbar=document.querySelector?.('.topbar'),rect=topbar?.getBoundingClientRect?.();
+   if(!rect||!page.style)return;
+   const top=Math.max(0,Math.floor(rect.bottom));
+   page.style.top=top+'px';page.style.bottom='0';page.style.height='auto';page.style.zIndex='250';
+ }
+ const topbar=document.querySelector?.('.topbar');
+ if(topbar&&typeof ResizeObserver!=='undefined')new ResizeObserver(syncMapHostBounds).observe(topbar);
+ window.addEventListener?.('resize',syncMapHostBounds);
+
+ function reveal(serial){if(serial!==openSerial||page.hidden)return;clearTimeout(loadingTimer);syncMapHostBounds();frame.dataset.loading='false';if(loader)loader.hidden=true;}
  const getContext=()=>{
    if(!state.writerDir||!state.writer)throw Error('Open a writer profile first.');
    return {writerDir:state.writerDir,writerId:state.writer.id,writerName:state.writer.name,
@@ -64,7 +77,7 @@
    if(scope==='series'&&!state.series.some(s=>s.id===id)){toast('Select a series to edit its maps.',true);return;}
    if(!(await flush())){toast('Save your existing changes before opening World Maps.',true);return;}
    const serial=++openSerial;context={scope,id,serial,mapId:typeof options.mapId==='string'?options.mapId:null,exportMap:options.exportMap===true,backup:options.backup===true};frame.dataset.loading='true';if(loader)loader.hidden=false;page.hidden=false;document.body.classList.add('cb-maps-page-open');
-   frame.src='world-maps.html?v=4.8.1&session='+Date.now();clearTimeout(loadingTimer);loadingTimer=setTimeout(()=>reveal(serial),8000);if(typeof qaMapsOpened==='function')qaMapsOpened(context);return true;
+   frame.src='world-maps.html?v=4.8.2&session='+Date.now();clearTimeout(loadingTimer);loadingTimer=setTimeout(()=>reveal(serial),8000);if(typeof qaMapsOpened==='function')qaMapsOpened(context);syncMapHostBounds();if(typeof requestAnimationFrame==='function')requestAnimationFrame(syncMapHostBounds);return true;
  };
  const attemptClose=()=>{
    // iframe guard is synchronous: a failed write or unsaved edit blocks closing.

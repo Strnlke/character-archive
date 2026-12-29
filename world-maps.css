@@ -145,3 +145,15 @@ html[data-cb-theme=light] .wm-asset-tile[aria-pressed=true],html[data-cb-theme=l
 .wm-handle{cursor:nwse-resize}
 .wm-handle[data-transform-corner="1,-1"],.wm-handle[data-transform-corner="-1,1"]{cursor:nesw-resize}
 .wm-inspector.collapsed{width:36px}
+
+/* 4.8.2: map-only layer boundaries and inline controls. */
+.wm-measure-readout{color:#a7d7fa;font-size:20px;font-weight:700;line-height:1.2;margin:10px 0 12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+html[data-cb-theme=light] .wm-measure-readout{color:#20598b}
+#wm-scale-editor{border-top:1px solid #52687f;padding-top:10px;margin-top:10px}
+#wm-scale-editor .buttons{display:flex;flex-wrap:wrap;gap:5px}
+#wm-terrain-unlock[aria-pressed=true]{background:#825c28;border-color:#d4ae64}
+#wm-inline-text{min-width:24px}
+.wm-midpoint,.point-handle{touch-action:none;pointer-events:all}
+body.cb-global-map-toolbar .app>.topbar{visibility:hidden!important}
+body.cb-global-map-toolbar .toolbar{position:relative;isolation:isolate;z-index:12;background:#151f2c}
+html[data-cb-theme=light] body.cb-global-map-toolbar .toolbar{background:#e1e8f0}

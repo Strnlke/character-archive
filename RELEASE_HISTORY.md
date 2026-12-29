@@ -1,5 +1,32 @@
 # Character Bookshelf Release History
 
+## v4.8.2 - Map Navigation & Measurement
+
+**December 28, 2026 | Base: complete v4.8.1 | Release candidate; not deployed.**
+
+### World Maps refinements
+- Terrain is protected from accidental drag movement by default. Dragging land or empty canvas pans. Click land to select it, then choose Enable terrain movement in the right inspector to intentionally move or corner-resize that one object. Press Z, select another object, switch tools, or switch maps to relock. Numeric inspector dimensions and explicit Edit points remain available.
+- Distance measurement uses the road midpoint interaction: click two or more points, drag a blue midpoint to curve a segment, or drag a white endpoint to refine it. The first midpoint drag finalizes the draft path for editing; Enter also finishes it. The controller uses adaptive cubic subdivision to estimate actual curve length, not the endpoint chord or the screen zoom. It updates the readout live and switches between metres/kilometres or feet/miles according to magnitude. Uncalibrated maps show map units. New measurement, Straighten path and temporary undo/redo operate independently of saved annotations. Measurement routes are temporary and clear when leaving the tool.
+- Map scale calibration is now in the right-hand inspector, with a visible reference line and explicit Set scale. Clearing scale is undoable. Scale assumes a uniform flat map. File-management dialogs (new/copy/import/export/relink) and destructive confirmations are intentionally retained; no routine object-property or scale modal is launched.
+- Marked parking lots maintain fixed bay dimensions when resized; the number of bays changes. The layout follows the longer side, uses two rows if the space permits, and never stretches a partial bay to fill the remainder. Existing parking asset IDs remain unchanged, but existing marked lots now render with this adaptive layout. Default bay dimensions are 12 x 24 map units, adjustable independently on each marked lot; those defaults are illustrative, not calibrated engineering standards. Also added blank rectangular parking, custom polygon/freehand parking, and a standalone space asset. The standalone space defaults to the same dimensions at 150% placement scale.
+- Stamp placement takes precedence over objects underneath it, even if they overlap. Select/Move handles selection; the former lingering translucent placement ghost has been removed from stamp mode (the inspector preview remains).
+- The inline text field measures actual glyph width using the selected font instead of a character-count approximation. It has a small caret/padding allowance and stays within the viewport.
+- The map host follows the actual global toolbar edge and covers the underlying page with an opaque layer. The local map toolbar is isolated from overflowing content. This targets the reported clipped visual artifacts; verification on the user's display is still required.
+- Global navigation source files have not changed. No writer data is included, no index schema migration, and the same verified local-save workflow stays intact. New parking asset types and optional bay dimensions are additive; older releases may not understand the new assets, so keep the pre-update writer backup for rollback.
+
+### Verification
+- 270/270 Node tests pass (258 previous, plus 12 new). All root JS/MJS parse, and the three HTML entrypoints have unique IDs. New tests exercise actual state/pointer handlers for terrain lock and pan, stamp priority, measurement midpoint and endpoint gestures, cancellation, independent undo, calibration form, and custom parking polygon; mathematical tests check bay geometry, curve-length accuracy against dense samples, and adaptive units.
+- Chromium launch was attempted; the environment's executable target is missing. Live-browser layout, text sizing, pointer interaction, user-reported toolbar artifact, and physical removable-drive behavior remain unverified. The new Playwright fixture is syntax-checked, not executed to completion.
+
+## Install and test
+1. Back up your writer folder and preserve complete v4.8.1.
+2. Extract the update-only ZIP onto the complete **v4.8.1** repository root, preserving paths. Deploy through your usual GitHub workflow and refresh to confirm 4.8.2.
+3. Test in Jerryland/Terryland: drag land to pan, click land and unlock to move intentionally, press Z to relock; stamp atop another stamp; resize a marked lot, draw a custom lot and add a single bay; type wide and narrow glyphs in a label; calibrate scale in the inspector and bend a measurement midpoint. Verify map data remains unchanged by temporary measurements. Wait for verified Saved before removing the drive.
+
+---
+
+# Character Bookshelf Release History
+
 ## v4.8.1 - Map Editor Interaction Refinement
 
 **December 28, 2026 | Base: complete v4.8. Release candidate; not deployed.**
