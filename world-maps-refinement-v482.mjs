@@ -1,4 +1,4 @@
-import {roadControls,roadSegmentPoint,routeLength} from './world-maps-geometry-v43.mjs?v=4.8.3';
+import {roadControls,roadSegmentPoint,routeLength} from './world-maps-geometry-v43.mjs?v=4.8.4';
 export const PARKING_BAY_WIDTH=9, PARKING_BAY_DEPTH=18;
 export const isTerrain=o=>o?.kind==='shape';
 export function terrainDragAllowed(o,enabledId){return !isTerrain(o)||o.id===enabledId;}

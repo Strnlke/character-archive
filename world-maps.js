@@ -1,11 +1,12 @@
-import {objectLocked,PENCIL_STYLES,PENCIL_CAPS,pencilValue,pencilAttributes,pencilPoints,isLot,lotRing,lotMidpoint,lotPath,updateLot} from './world-maps-editor-v483.mjs?v=4.8.3';
-import {PARKING_BAY_WIDTH,PARKING_BAY_DEPTH,parkingGeometry,measurementLength,formatMeasurement} from './world-maps-refinement-v482.mjs?v=4.8.3';
-import {MAP_FONTS,FONT_STACKS,clamp,bendRoadSegment,transformHalfSize,transformCorner,scaleFromCorner,textAttributes,applyLiveProperty,mapShortcut} from './world-maps-live-v481.mjs?v=4.8.3';
-import {visibleRegion,copyRegion} from './world-maps-region-v48.mjs?v=4.8.3';
-import {MAX_POINTS,ROAD_STYLES,BUILDINGS,BUILDING_NAMES,buildingColor,generateRings,closedGeometry,simplify,pathFor,routeLength,rotatePoints,snapRoadPoint,expandedObject,markExpanded,bounds,roadCurvePath,roadControls,roadSegmentPoint,setRoadCurve,insertRoadAnchor,removeRoadAnchor,rotateRoad} from './world-maps-geometry-v43.mjs?v=4.8.3';
-import {SCHEMA,id,newMap,duplicateMap,compatible,combine,recoverMap,stripImageBytes,validate,STAMPS,SHAPES} from './world-maps-core.mjs?v=4.8.3';
+import {FONT_GROUPS,fontExportData} from './world-maps-fonts-v484.mjs?v=4.8.4';
+import {objectLocked,PENCIL_STYLES,PENCIL_CAPS,pencilValue,pencilAttributes,pencilPoints,isLot,lotRing,lotMidpoint,lotPath,updateLot} from './world-maps-editor-v483.mjs?v=4.8.4';
+import {PARKING_BAY_WIDTH,PARKING_BAY_DEPTH,parkingGeometry,measurementLength,formatMeasurement} from './world-maps-refinement-v482.mjs?v=4.8.4';
+import {MAP_FONTS,FONT_STACKS,clamp,bendRoadSegment,transformHalfSize,transformCorner,scaleFromCorner,textAttributes,applyLiveProperty,mapShortcut} from './world-maps-live-v481.mjs?v=4.8.4';
+import {visibleRegion,copyRegion} from './world-maps-region-v48.mjs?v=4.8.4';
+import {MAX_POINTS,ROAD_STYLES,BUILDINGS,BUILDING_NAMES,buildingColor,generateRings,closedGeometry,simplify,pathFor,routeLength,rotatePoints,snapRoadPoint,expandedObject,markExpanded,bounds,roadCurvePath,roadControls,roadSegmentPoint,setRoadCurve,insertRoadAnchor,removeRoadAnchor,rotateRoad} from './world-maps-geometry-v43.mjs?v=4.8.4';
+import {SCHEMA,id,newMap,duplicateMap,compatible,combine,recoverMap,stripImageBytes,validate,STAMPS,SHAPES} from './world-maps-core.mjs?v=4.8.4';
 import {resizeAnnotation,copyAnnotation} from './world-maps-interactions-v423.mjs?v=4.4';
-import {discoverSavedMaps,discoverSavedMapJSON,prepareIndependentMap,verifySourceImage} from './world-maps-import-v427.mjs?v=4.8.3';
+import {discoverSavedMaps,discoverSavedMapJSON,prepareIndependentMap,verifySourceImage} from './world-maps-import-v427.mjs?v=4.8.4';
 /* World Maps: additive map data in current Bookshelf writer folder; no legacy migration. */
 const $ = x => document.getElementById(x);
 const NS='http://www.w3.org/2000/svg';
@@ -293,9 +294,17 @@ async function saveImageFor(map,file){const mime=fileMime(file);if(!['image/png'
  const target=await imgDir();const handle=await getFile(target,storageFile,true),writer=await handle.createWritable();await writer.write(bytes);await writer.close();if(await sha(await (await handle.getFile()).arrayBuffer())!==hash)throw Error('Image write verification failed');
  const img=await createImageBitmap(file);map.baseImage={filename:file.name,sha256:hash,width:img.width,height:img.height,mime,storageFile,unlinked:false};img.close();
 }
-function toggleObjectLock(){finishInline(true);commitLiveEdit();const o=selectedObject();if(!o||gesture)return;const before=structuredClone(current);o.locked=!objectLocked(o);clearCurveSelection();commitGesture(before);inspectorSignature='';render();focusStage();}
+function toggleObjectLock(){finishInline(true);commitLiveEdit();const o=selectedObject();if(!o||gesture)return;const before=structuredClone(current);o.locked=!objectLocked(o);clearCurveSelection();commitGesture(before);inspectorSignature='';$('wm-lock-menu').open=false;render();focusStage();}
+function setAllObjectLocks(locked){
+ if(!current||gesture||!['navigate','edit-points'].includes(tool))return;
+ finishInline(true);commitLiveEdit();$('wm-lock-menu').open=false;
+ const targets=current.objects.filter(o=>objectLocked(o)!==locked);if(!targets.length){render();return;}
+ const before=structuredClone(current);for(const o of targets)o.locked=locked;
+ clearCurveSelection();const committed=commitGesture(before);inspectorSignature='';render();focusStage();
+ if(committed)notify(`${targets.length} asset${targets.length===1?'':'s'} ${locked?'locked':'unlocked'}.`);
+}
 function activateEdit(o=selectedObject(),inline=false){if(!o)return requestTool('edit-points');selectedId=o.id;changeTool('edit-points');expandInspector();if(inline&&o.kind==='text'&&!objectLocked(o))openInlineText(o,false);else{render();focusStage();}}
-function changeTool(v){finishInline(true);commitLiveEdit();hoverPoint=null;clearDesignDraft();tool=v;clearCurveSelection();$('design-panel').classList.toggle('hidden',tool!=='design');$('stage').dataset.tool=tool;updateRail();if(tool==='design')updateDesignUI();render()}
+function changeTool(v){finishInline(true);commitLiveEdit();closeMapMenus(document);hoverPoint=null;clearDesignDraft();tool=v;clearCurveSelection();$('design-panel').classList.toggle('hidden',tool!=='design');$('stage').dataset.tool=tool;updateRail();if(tool==='design')updateDesignUI();render()}
 const placementPrefs=new Map();
 function requestTool(v,mode=null){
  if(!current)return notify('Open or create a map first.');
@@ -514,16 +523,19 @@ async function emergency(){finishInline(true);commitLiveEdit();if(!current)retur
 async function restoreEmergency(file){try{const payload=JSON.parse(await file.text());if(payload.type!=='character-bookshelf-world-map-recovery')throw Error('Not a World Maps emergency file');const m=recoverMap(payload.map);validate(m);m.id=id();m.title=`${m.title} (Recovered)`;m.createdAt=new Date().toISOString();m.updatedAt=m.createdAt;await saveNow();if(dirty)return;await saveNew(m,null);notify('Annotations restored. Re-upload the original source image if this map is Unlinked.',9000)}catch(e){notify(e.message,10000)}}
 async function imageData(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=()=>rej(r.error);r.onload=()=>res(r.result);r.readAsDataURL(file)})}
 async function exportSvg({annotationsOnly=false}={}){
- if(!current)return '';const tree=makeCanvas({annotationsOnly,withImage:!annotationsOnly,ghosts:false,editorGrid:false});
+ if(!current)return '';const exportObjects=structuredClone(current.objects),baseImage=structuredClone(current.baseImage);const tree=makeCanvas({annotationsOnly,withImage:!annotationsOnly,ghosts:false,editorGrid:false});
  tree.querySelectorAll('.stamp-hit').forEach(n=>n.remove());
- if(!annotationsOnly&&current.baseImage&&!current.baseImage.unlinked){const img=tree.querySelector('image');if(img){const f=await readBytes(await imgDir(),current.baseImage.storageFile);img.setAttribute('href',await imageData(f))}}
- else if(!annotationsOnly&&current.baseImage?.unlinked){notify('Original image missing: exporting annotations on their canvas background.',8500)}
+ if(!annotationsOnly&&baseImage&&!baseImage.unlinked){const img=tree.querySelector('image');if(img){const f=await readBytes(await imgDir(),baseImage.storageFile);img.setAttribute('href',await imageData(f))}}
+ else if(!annotationsOnly&&baseImage?.unlinked){notify('Original image missing: exporting annotations on their canvas background.',8500)}
+ // Embed only the OFL faces actually used in this map. Device font files are never read.
+ const fontAssets=await fontExportData(exportObjects,async path=>{const response=await fetch(path);if(!response.ok)throw Error('Missing bundled map font: '+path);return imageData(new Blob([await response.arrayBuffer()],{type:'font/ttf'}));},async path=>{const response=await fetch(path);if(!response.ok)throw Error('Missing font license: '+path);return response.text();});
+ if(fontAssets.css){tree.prepend(svgEl('style',{type:'text/css'},fontAssets.css));tree.prepend(svgEl('metadata',{},fontAssets.notices));}
  return new XMLSerializer().serializeToString(tree);
 }
-async function doExport(){finishInline(true);commitLiveEdit();if(!current)return;const format=$('export-format').value,annotationsOnly=$('export-content').value==='annotations';try{const str=await exportSvg({annotationsOnly}),name=safeName(current.title);
+async function doExport(){finishInline(true);commitLiveEdit();if(!current)return;const format=$('export-format').value,annotationsOnly=$('export-content').value==='annotations',name=safeName(current.title),{width,height}=current.canvas;try{const str=await exportSvg({annotationsOnly});
  if(format==='svg'){downloadBlob(new Blob([str],{type:'image/svg+xml;charset=utf-8'}),name+'.svg');}
  else if(format==='png'){
-  const {width,height}=current.canvas;if(width*height>35_000_000||Math.max(width,height)>8192)throw Error('PNG export exceeds browser-safe size. Export SVG or reduce canvas dimensions.');
+  if(width*height>35_000_000||Math.max(width,height)>8192)throw Error('PNG export exceeds browser-safe size. Export SVG or reduce canvas dimensions.');
   const url=URL.createObjectURL(new Blob([str],{type:'image/svg+xml'}));const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(Error('Browser could not render SVG export'));img.src=url});
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);URL.revokeObjectURL(url);const blob=await new Promise(res=>canvas.toBlob(res,'image/png'));if(!blob)throw Error('PNG encoding failed');downloadBlob(blob,name+'.png');
  }else if(format==='pdf'){
@@ -832,6 +844,9 @@ function cancelGesture(){
 function handleMapKey(e){
  if(mapModalOpen()||!current)return false;
  const action=mapShortcut(e),target=e.target,editing=target?.isContentEditable||['TEXTAREA','SELECT'].includes(target?.tagName)||target?.tagName==='INPUT'&&!['range','checkbox','button','radio'].includes(target.type);
+ if(action==='cancel'){const menu=document.querySelector('details.menu[open]');if(menu){closeMapMenus(document);menu.querySelector('summary')?.focus();return true;}}
+ // A typeface/lock menu is a native keyboard control, even while a label is being edited.
+ if(action==='finish'&&target?.closest?.('details.menu')&&['SUMMARY','BUTTON'].includes(target.tagName))return false;
  if(inlineEdit&&action==='finish'){finishInline(true);focusStage();return true;}
  if(inlineEdit&&action==='cancel'){finishInline(false);focusStage();return true;}
  if(action==='cancel'){if(gesture)cancelGesture();else if(liveEdit)cancelLiveEdit();else if(tool!=='navigate'||designPoints.length)changeTool('navigate');else{selectedId=null;render();}focusStage();return true;}
@@ -929,6 +944,26 @@ function syncDesignControls(){
 }
 function syncPair(key){const n=$(key),s=$(key+'-range');if(!n||!s)return;const v=Number(n.value);if(Number.isFinite(v)){if(v>Number(s.max))s.max=String(v);if(v<Number(s.min))s.min=String(v);s.value=n.value;}}
 function bindPair(key,callback){const n=$(key),s=$(key+'-range');if(!n||!s)return;const change=()=>{syncPair(key);callback();};n.oninput=()=>{if(n.value!==''&&Number.isFinite(Number(n.value)))change();};n.onchange=()=>{n.value=String(numberIn(key,Number(n.min),Number(n.max),Number(s.value)));change();};s.oninput=()=>{n.value=s.value;callback();};syncPair(key);}
+function syncFontPicker(input){
+ if(!input._wmFontSummary)return;const key=Object.hasOwn(MAP_FONTS,input.value)?input.value:'sans';
+ input._wmFontSummary.textContent=MAP_FONTS[key];input._wmFontSummary.style.fontFamily=FONT_STACKS[key];
+ for(const [id,button] of Object.entries(input._wmFontButtons)){button.setAttribute('aria-pressed',String(id===key));}
+}
+function setupFontPicker(input,container){
+ input.replaceChildren();input.classList.add('hidden');
+ const details=document.createElement('details');details.className='menu wm-inspector-menu wm-font-picker';
+ const summary=document.createElement('summary');summary.setAttribute('aria-label','Typeface');details.append(summary);
+ const options=document.createElement('div');options.className='wm-inspector-options wm-font-options';
+ const buttons={};
+ for(const [group,keys] of Object.entries(FONT_GROUPS)){
+  const heading=document.createElement('div');heading.className='wm-font-group';heading.textContent=group;options.append(heading);
+  const optgroup=document.createElement('optgroup');optgroup.label=group;
+  for(const key of keys){const opt=document.createElement('option');opt.value=key;opt.textContent=MAP_FONTS[key];optgroup.append(opt);
+   const button=document.createElement('button');button.type='button';button.textContent=MAP_FONTS[key];button.dataset.wmFontChoice=key;button.style.fontFamily=FONT_STACKS[key];buttons[key]=button;button.onclick=()=>{input.value=key;details.open=false;syncFontPicker(input);input.oninput?.();input.onchange?.();summary.focus?.();};options.append(button);
+  }input.append(optgroup);
+ }
+ details.append(options);container.append(details);input._wmFontSummary=summary;input._wmFontButtons=buttons;details.addEventListener('toggle',()=>{if(details.open)closeMapMenus(document,details);});syncFontPicker(input);
+}
 function initGallery(){
  for(const asset of STAMPS){const label=asset==='house'?'House symbol':labelize(asset);tile($('wm-symbol-grid'),label,makeStamp({asset,x:0,y:0,scale:1,color:'#344e59'}),{assetKind:'stamp',assetChoice:asset},()=>{placementKind='stamp';$('stamp-kind').value=asset;refreshGallerySelection();renderBasicPreview();drawPlacementGhost();});}
  for(const asset of Object.keys(BUILDINGS)){const label=asset==='house'?'House · overhead':BUILDING_NAMES[asset]||labelize(asset);tile($('wm-building-grid'),label,makeBuilding({asset,x:0,y:0,w:asset==='parking-space'?45:asset==='parking'?90:125,h:asset==='parking-space'?90:asset==='parking'?54:95,fill:buildingColor(asset)}),{assetKind:'building',assetChoice:asset},()=>{placementKind='building';placementBuilding=asset;loadParkingSize();$('draw-color').value=buildingColor(asset);refreshGallerySelection();renderBasicPreview();drawPlacementGhost();});}
@@ -937,7 +972,7 @@ function initGallery(){
  const modes={'landmass':'Landmass','islands':'Islands','circle':'Ellipse','rectangle':'Rectangle','triangle':'Triangle','custom-land':'Draw land','custom-water':'Draw water','custom-building':'Draw building','custom-parking':'Draw custom Lot'};
  for(const [mode,label] of Object.entries(modes)){const o={template:mode,x:0,y:0,w:125,h:90,fill:mode==='custom-water'?'#507f97':mode==='custom-parking'?'#929ba0':mode==='custom-building'?'#b7a18a':'#638a77',strokeWidth:2};if(['landmass','islands'].includes(mode))o.rings=generateRings({seed:141,count:mode==='islands'?3:1});if(customMode(mode))o.template='triangle';tile($('wm-design-palette'),label,makeShape(o),{modeChoice:mode},()=>requestTool('design',mode));}
  for(const [style,s] of Object.entries(ROAD_STYLES)){const o={kind:'road',style,points:[[-75,10],[-20,-8],[72,10]],width:Math.min(20,s.width),color:s.color,markings:s.markings,opacity:1};const g=svgEl('g');for(const layer of ['outline','surface','marking']){const n=roadStroke(o,layer);if(n)g.append(n);}tile($('wm-road-palette'),roadNames[style],g,{roadChoice:style},()=>{$('road-style').value=style;$('road-style').onchange();},'-90 -28 180 56');}
- populateChoices('wm-text-font',Object.keys(MAP_FONTS),MAP_FONTS);$('wm-text-font').value='sans';
+ $('wm-text-font').value='sans';setupFontPicker($('wm-text-font'),$('wm-text-font-field'));$('wm-text-font').value='sans';syncFontPicker($('wm-text-font'));
  const basic=()=>{renderBasicPreview();drawPlacementGhost();},design=()=>{updateDesignUI();render();};
  for(const key of ['wm-pencil-width','wm-pencil-dash','wm-pencil-gap','wm-pencil-smooth','wm-stamp-size','wm-text-size','wm-placement-rotation','wm-placement-opacity','wm-erase-radius'])bindPair(key,basic);
  for(const key of ['wm-parking-width','wm-parking-height'])bindPair(key,()=>{if(parkingAsset())parkingPlacementSizes.set(placementBuilding,[Number($('wm-parking-width').value),Number($('wm-parking-height').value)]);basic();});
@@ -950,17 +985,18 @@ function initGallery(){
  refreshGallerySelection();syncDesignControls();
 }
 function inspectorField(container,key,label,value,type='number',extra={}){
- const l=document.createElement('label');l.textContent=label;const input=document.createElement(type==='select'?'select':type==='textarea'?'textarea':'input');if(type!=='select'&&type!=='textarea')input.type=type;input.name=key;input.dataset.liveKey=key;for(const [k,v] of Object.entries(extra))if(!['options','slider'].includes(k))input[k]=v;
- if(type==='select')for(const [v,name] of Object.entries(extra.options)){const opt=document.createElement('option');opt.value=v;opt.textContent=name;input.append(opt)}
+ const l=document.createElement(key==='fontFamily'?'div':'label');l.textContent=label;if(key==='fontFamily')l.className='wm-font-field';const input=document.createElement(type==='select'?'select':type==='textarea'?'textarea':'input');if(type!=='select'&&type!=='textarea')input.type=type;input.name=key;input.dataset.liveKey=key;for(const [k,v] of Object.entries(extra))if(!['options','slider'].includes(k))input[k]=v;
+ if(type==='select'&&key!=='fontFamily')for(const [v,name] of Object.entries(extra.options)){const opt=document.createElement('option');opt.value=v;opt.textContent=name;input.append(opt)}
  if(type==='checkbox')input.checked=Boolean(value);else input.value=value??'';
  const read=f=>f.type==='checkbox'?f.checked:f.type==='number'||f.type==='range'?Number(f.value):f.value;
  const preview=f=>{if((f.type==='number'||f.type==='range')&&(f.value===''||!Number.isFinite(read(f))||read(f)<Number(input.min)||read(f)>Number(input.max)))return;previewLiveProperty(key,read(f));};
  input.oninput=()=>preview(input);input.onchange=()=>{if(!liveEdit||liveEdit.key===key)preview(input);commitLiveEdit();};input.onblur=()=>{commitLiveEdit();syncSelectionFields(selectedObject());};
  if(type==='number'&&extra.slider){const row=document.createElement('div');row.className='wm-range-line';const range=document.createElement('input');range.type='range';range.name=key+'Range';range.dataset.liveKey=key;range.min=extra.slider[0];range.max=Math.max(extra.slider[1],Number(value));range.step=extra.slider[2]||'1';range.value=value;range.setAttribute('aria-label',label);range.oninput=()=>{input.value=range.value;preview(range);};range.onchange=()=>{preview(range);commitLiveEdit();};range.onblur=()=>commitLiveEdit();row.append(range,input);l.append(row);}else l.append(input);
+ if(key==='fontFamily'){setupFontPicker(input,l);input.value=value||'sans';syncFontPicker(input);}
  container.append(l);return input;
 }
 function selectionValue(o,key){if(o.kind==='stroke'&&['lineStyle','dashLength','dashGap','smoothing','lineCap'].includes(key))return pencilValue(o,key);if(key==='bayWidth')return o.bayWidth??PARKING_BAY_WIDTH;if(key==='bayDepth')return o.bayDepth??PARKING_BAY_DEPTH;if(key==='scale')return (o.scale||1)*100;if(key==='opacity')return (o.opacity??1)*100;if(key==='rotation')return o.rotation||0;if(key==='rotateBy')return liveEdit?.key===key?liveEdit.value:0;if(key==='layer')return 'keep';if(key==='fontFamily')return o.fontFamily||'sans';if(key==='bold')return o.bold!==false;if(key==='align')return o.align||'left';return o[key]??'';}
-function syncSelectionFields(o){if(!o)return;for(const f of $('wm-properties-fields').querySelectorAll('[data-live-key]')){if(document.activeElement===f)continue;const key=f.dataset.liveKey,v=selectionValue(o,key);if(f.type==='checkbox')f.checked=!!v;else if(f.type==='range'){if(Number(v)>Number(f.max))f.max=String(v);f.value=String(v);}else f.value=String(typeof v==='number'?+v.toFixed(3):v);}}
+function syncSelectionFields(o){if(!o)return;for(const f of $('wm-properties-fields').querySelectorAll('[data-live-key]')){if(document.activeElement===f)continue;const key=f.dataset.liveKey,v=selectionValue(o,key);if(f.type==='checkbox')f.checked=!!v;else if(f.type==='range'){if(Number(v)>Number(f.max))f.max=String(v);f.value=String(v);}else f.value=String(typeof v==='number'?+v.toFixed(3):v);if(key==='fontFamily')syncFontPicker(f);}}
 function previewLiveProperty(key,value){
  if(inlineEdit&&inlineEdit.mapId!==current?.id)return;
  const o=selectedObject();if(!o||objectLocked(o)||gesture)return;
@@ -993,7 +1029,12 @@ function updateInspector(){
  if(basic){refreshGallerySelection();renderBasicPreview();}
  $('wm-properties').classList.toggle('hidden',!o);$('design-panel').classList.toggle('hidden',!design);updateRail();
  const locked=objectLocked(o),editing=tool==='edit-points';
- $('wm-object-lock').classList.toggle('hidden',!o);$('wm-lock-toggle').setAttribute('aria-pressed',String(locked));$('wm-lock-toggle').textContent=locked?'🔒 Locked · Unlock asset':'Lock asset';$('wm-lock-status').textContent=locked?'Protected from movement, editing and deletion. Drag to pan.':'Unlocked · position and properties can be edited.';$('wm-lot-help').classList.toggle('hidden',!isLot(o)||!editing||locked);
+ const total=current?.objects.length||0,lockedCount=current?.objects.filter(objectLocked).length||0;
+ $('wm-object-lock').classList.toggle('hidden',!selecting||!current);if(!selecting||!current)$('wm-lock-menu').open=false;
+ $('wm-lock-summary').textContent=`Lock options · ${lockedCount}/${total}`;
+ $('wm-lock-toggle').disabled=!o;$('wm-lock-toggle').setAttribute('aria-pressed',String(locked));$('wm-lock-toggle').textContent=locked?'Unlock selected asset':'Lock selected asset';
+ $('wm-lock-all').disabled=!total||lockedCount===total;$('wm-unlock-all').disabled=!lockedCount;
+ $('wm-lock-status').textContent=o?(locked?'Selected asset locked. Drag to pan.':'Selected asset unlocked.'):`${lockedCount} of ${total} assets locked.`;$('wm-lot-help').classList.toggle('hidden',!isLot(o)||!editing||locked);
  $('wm-properties-fields').classList.toggle('hidden',!editing||locked);
  const signature=JSON.stringify(o||null);if(!gesture&&!liveEdit&&signature!==inspectorSignature){inspectorSignature=signature;const f=$('wm-properties-fields');f.replaceChildren();if(o){
   $('wm-selection-title').textContent=o.kind==='stamp'?'Selected '+labelize(o.asset):o.kind==='building'?'Selected '+(BUILDING_NAMES[o.asset]||'building'):o.kind==='text'?'Selected text':o.kind==='road'?'Selected road':o.kind==='stroke'?'Selected stroke':'Selected terrain';
@@ -1039,7 +1080,9 @@ $('wm-inline-text').oninput=()=>{if(!inlineEdit||inlineEdit.mapId!==current?.id)
 $('wm-inspector-toggle').onclick=()=>{const c=document.querySelector('.wm-inspector').classList.toggle('collapsed');$('wm-inspector-toggle').textContent=c?'‹':'›';$('wm-inspector-toggle').setAttribute('aria-label',c?'Expand tool options':'Collapse tool options');render()};
 $('wm-properties').onsubmit=e=>e.preventDefault();
 $('wm-advanced-curve').ontoggle=()=>drawSelectionOverlay();
-$('wm-lock-toggle').onclick=toggleObjectLock;
+$('wm-lock-toggle').onclick=toggleObjectLock;$('wm-lock-all').onclick=()=>setAllObjectLocks(true);$('wm-unlock-all').onclick=()=>setAllObjectLocks(false);
+// Re-measure inline text after a lazy-loaded font resolves. SVG text repaints automatically.
+document.fonts?.addEventListener?.('loadingdone',()=>{if(inlineEdit)positionInline();});
 $('wm-edit-points').onclick=()=>tool==='edit-points'?requestTool('navigate'):activateEdit();
 function editCurve(action){commitLiveEdit();const original=selectedObject();if(!original||objectLocked(original)||gesture||!(original.kind==='road'||isLot(original)))return;let o=structuredClone(original);const before=structuredClone(current);let nextAnchor=curveAnchor;try{if(isLot(o)){o=updateLot(o,action,action==='remove'?curveAnchor:curveSegment);if(action==='insert')nextAnchor=curveSegment+1;if(action==='remove')nextAnchor=null;}else{if(action==='curve'||action==='straight')setRoadCurve(o,curveSegment,action==='curve');else if(action==='insert')nextAnchor=insertRoadAnchor(o,curveSegment);else if(action==='remove'){removeRoadAnchor(o,curveAnchor);nextAnchor=null;}}current.objects=current.objects.map(x=>x.id===o.id?o:x);if(['insert','remove'].includes(action)){curveAnchor=nextAnchor;curveSegment=null}commitGesture(before);render();}catch(err){current=before;notify(err.message)}}
 for(const action of ['curve','straight','insert','remove'])$('wm-'+action).onclick=()=>editCurve(action);

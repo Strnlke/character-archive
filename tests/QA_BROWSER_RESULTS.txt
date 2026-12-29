@@ -1,2 +1,1 @@
-v4.8.3 browser fixture syntax checked. Chromium launch attempted; /usr/lib/chromium/chromium missing (exit 127). Live browser acceptance not executed.
-Desktop Edge/Chrome QC remains pending; physical drive removal not verified.
+v4.8.4: Playwright fixture syntax checked. Live browser acceptance NOT RUN: /usr/bin/chromium could not launch because /usr/lib/chromium/chromium is missing (exit 127).

@@ -160,3 +160,6 @@ html[data-cb-theme=light] body.cb-global-map-toolbar .toolbar{background:#e1e8f0
 
 /* v4.8.3: persistent lock state and separate selection/edit affordances. */
 #wm-lock-toggle{width:100%;text-align:left}#wm-object-lock{margin-bottom:8px}#wm-lock-status{margin:6px 0 0}#wm-lot-help{margin:6px 0 10px}#wm-pencil-controls label{margin-top:8px}.stage[data-tool=edit-points]{cursor:default}.stage[data-tool=edit-points] .point-handle{cursor:move}
+
+/* v4.8.4 inspector menus: grouped, scrollable previews without a canvas overlay. */
+.wm-inspector-menu{width:100%}.wm-inspector-menu summary{width:100%;padding:8px 10px;font-size:13px;display:flex;justify-content:space-between;align-items:center}.wm-inspector-options{display:grid;gap:4px;padding:6px 0 0}.wm-inspector-options button{width:100%;text-align:left;font-size:13px;padding:8px 10px}.wm-inspector-options button[aria-pressed=true]{border-color:#8db5ec;background:#31567a}.wm-menu-divider{height:1px;background:currentColor;opacity:.2;margin:3px 0}.wm-font-field{font-size:12px;display:grid;gap:5px;margin-bottom:10px}.wm-font-options{max-height:330px;overflow-y:auto;overscroll-behavior:contain}.wm-font-group{font:600 11px system-ui,sans-serif;color:var(--muted,#8fa9c7);padding:7px 3px 2px}.wm-font-options button{font-size:15px;min-height:34px}.wm-font-picker summary{font-size:14px}

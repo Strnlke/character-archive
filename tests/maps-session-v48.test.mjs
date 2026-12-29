@@ -9,6 +9,7 @@ import * as imports from '../world-maps-import-v427.mjs';
 import * as refine from '../world-maps-refinement-v482.mjs';
 import * as live from '../world-maps-live-v481.mjs';
 import * as editor from '../world-maps-editor-v483.mjs';
+import {FONT_GROUPS,fontExportData} from '../world-maps-fonts-v484.mjs';
 import * as region from '../world-maps-region-v48.mjs';
 const html=readFileSync(new URL('../world-maps.html',import.meta.url),'utf8');
 const script=readFileSync(new URL('../world-maps.js',import.meta.url),'utf8').replace(/^import .*;\s*$/gm,'');
@@ -36,7 +37,7 @@ function harness(){
  for(const [id,v] of Object.entries({'design-tool':'landmass','draw-method':'points','road-style':'main','stamp-kind':'tree','new-background':'parchment'}))nodes.get(id).value=v;
  const doc={getElementById:id=>{assert.ok(nodes.has(id),'Missing HTML element: '+id);return nodes.get(id)},createElement:tag=>new Node(tag),createElementNS:(_,tag)=>new Node(tag),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},body:new Node()};
  const win={addEventListener(){}};win.parent=win;
- const ctx=vm.createContext({...geometry,...core,...interactions,...imports,...region,...live,...refine,...editor,window:win,document:doc,structuredClone,console,crypto:globalThis.crypto,TextEncoder,Blob,URL,setTimeout:()=>1,clearTimeout(){}});
+ const ctx=vm.createContext({...geometry,...core,...interactions,...imports,...region,...live,...refine,...editor,FONT_GROUPS,fontExportData,window:win,document:doc,structuredClone,console,crypto:globalThis.crypto,TextEncoder,Blob,URL,setTimeout:()=>1,clearTimeout(){}});
  vm.runInContext(script,ctx);
  const run=expr=>vm.runInContext(expr,ctx);
  // Startup ran the real no-map render. Use a controlled SVG stub for subsequent state tests.
@@ -68,3 +69,45 @@ test('actual Lot midpoint pointer gesture reshapes a blank rectangle and undo re
 test('Pencil freehand draws the configured dash style and edits live with one checkpoint',()=>{const {run,nodes}=harness();nodes.get('wm-pencil-style').value='dashdot';nodes.get('wm-pencil-dash').value='14';nodes.get('wm-pencil-gap').value='6';nodes.get('wm-pencil-smooth').value='45';nodes.get('wm-pencil-cap').value='square';run("requestTool('pencil');pan={x:0,y:0,w:1000,h:800};const t={closest:()=>null};const evt=(x,y)=>({button:0,pointerId:1,clientX:x,clientY:y,target:t,preventDefault(){}});pointerDown(evt(20,20));pointerMove(evt(40,30));pointerMove(evt(60,15));pointerUp(evt(80,30));");assert.equal(run('current.objects[0].lineStyle'),'dashdot');assert.equal(run('current.objects[0].dashGap'),6);assert.equal(run('current.objects[0].smoothing'),45);assert.equal(run('current.objects[0].lineCap'),'square');assert.equal(run('history.length'),1);run("requestTool('navigate');selectedId=current.objects[0].id;requestTool('edit-points');previewLiveProperty('dashGap',8);previewLiveProperty('dashGap',10);commitLiveEdit()");assert.equal(run('selectedObject().dashGap'),10);assert.equal(run('history.length'),2);run('undo()');assert.equal(run('selectedObject().dashGap'),6);});
 test('double click switches to dedicated Edit for every asset, and locked text does not open inline editing',()=>{const {run}=harness();run("current.objects=[{id:'a',kind:'stamp',asset:'tree',x:100,y:100,scale:1},{id:'t',kind:'text',x:20,y:20,text:'Locked',locked:true}];const event=id=>({target:{closest:s=>s==='[data-id]'?{getAttribute:()=>id}:null},preventDefault(){}});doubleClickStage(event('a'))");assert.equal(run('tool'),'edit-points');assert.equal(run('selectedId'),'a');run("requestTool('navigate');doubleClickStage(event('t'))");assert.equal(run('tool'),'edit-points');assert.equal(run('selectedId'),'t');assert.equal(run('inlineEdit'),null);});
 test('parking space placement has independent exact dimensions, unaffected by general stamp scale',()=>{const {run,nodes}=harness();run("requestTool('stamp');chooseAssetTab('buildings')");nodes.get('wm-stamp-size').value='320';const tile=nodes.get('wm-building-grid').children.find(b=>b.dataset.assetChoice==='parking-space');tile.onclick();assert.equal(run('placementAssetObject({x:0,y:0}).w'),9);assert.equal(run('placementAssetObject({x:0,y:0}).h'),18);nodes.get('wm-parking-width').value='10';nodes.get('wm-parking-width').oninput();assert.equal(run('placementAssetObject({x:0,y:0}).w'),10);});
+test('bulk lock without a selection is one map-only undo checkpoint, retains implicit terrain semantics and preserves already locked assets',()=>{
+ const {run,nodes}=harness();run("const other=newMap({title:'Other'});other.objects=[{id:'other',kind:'stamp',asset:'tree',x:0,y:0}];current.objects=[{id:'land',kind:'shape',template:'rectangle',x:10,y:10,w:50,h:50},{id:'stamp',kind:'stamp',asset:'tree',x:20,y:20},{id:'label',kind:'text',text:'Road',x:30,y:30,locked:true},{id:'road',kind:'road',style:'main',width:20,points:[[0,0],[20,20]],locked:false},{id:'stroke',kind:'stroke',points:[[0,0],[60,40]]},{id:'lot',kind:'building',asset:'parking-blank',x:100,y:100,w:90,h:54}];selectedId=null;markExpanded(current);validate(current);requestTool('edit-points');updateInspector()");
+ assert.equal(nodes.get('wm-lock-toggle').disabled,true);assert.equal(nodes.get('wm-lock-all').disabled,false);assert.equal(nodes.get('wm-lock-summary').textContent,'Lock options · 2/6');
+ nodes.get('wm-lock-all').onclick();assert.equal(run('current.objects.every(objectLocked)'),true);assert.equal(run('current.objects[0].locked'),undefined);assert.equal(run('history.length'),1);assert.equal(run('other.objects[0].locked'),undefined);
+ nodes.get('wm-lock-all').onclick();assert.equal(run('history.length'),1);
+ run('updateInspector()');assert.equal(nodes.get('wm-lock-all').disabled,true);assert.equal(nodes.get('wm-unlock-all').disabled,false);
+ run('undo()');assert.equal(run('current.objects.filter(objectLocked).length'),2);run('redo()');assert.equal(run('current.objects.filter(objectLocked).length'),6);
+ nodes.get('wm-unlock-all').onclick();assert.equal(run('current.objects.filter(objectLocked).length'),0);assert.equal(run('current.objects[0].locked'),false);assert.equal(run('history.length'),2);
+ nodes.get('wm-unlock-all').onclick();assert.equal(run('history.length'),2);run('undo()');assert.equal(run('current.objects.every(objectLocked)'),true);
+});
+test('lock dropdown switches selected action and bulk controls disable for empty maps',()=>{
+ const {run,nodes}=harness();run('updateInspector()');assert.equal(nodes.get('wm-lock-all').disabled,true);assert.equal(nodes.get('wm-unlock-all').disabled,true);
+ run("current.objects=[{id:'a',kind:'stamp',asset:'tree',x:20,y:20}];selectedId='a';updateInspector()");assert.equal(nodes.get('wm-lock-toggle').textContent,'Lock selected asset');nodes.get('wm-lock-toggle').onclick();run('updateInspector()');assert.equal(nodes.get('wm-lock-toggle').textContent,'Unlock selected asset');assert.equal(nodes.get('wm-lock-summary').textContent,'Lock options · 1/1');
+});
+test('font picker previews all choices and routes placement and live text edits through the same font IDs',()=>{
+ const {run,nodes}=harness();const placement=nodes.get('wm-text-font');assert.equal(Object.keys(placement._wmFontButtons).length,26);
+ placement._wmFontButtons.inter.onclick();assert.equal(placement.value,'inter');assert.equal(placement._wmFontSummary.textContent,'Inter');assert.equal(placement._wmFontButtons.inter.attrs['aria-pressed'],'true');assert.equal(run('placementTextStyle().fontFamily'),'inter');
+ run("current.objects=[{id:'label',kind:'text',x:10,y:10,text:'Elm Road',fontSize:28,fontFamily:'inter'}];selectedId='label';requestTool('edit-points');previewLiveProperty('fontFamily','lora');commitLiveEdit()");
+ assert.equal(run('current.objects[0].fontFamily'),'lora');assert.equal(run('history.length'),1);run('undo()');assert.equal(run('current.objects[0].fontFamily'),'inter');
+});
+
+test('bulk lock rolls back invalid maps without reporting a successful lock',()=>{
+ const {run,nodes}=harness();run("current.objects=[{id:'bad',kind:'road',style:'main',width:20,points:[[0,0]]}];selectedId=null;requestTool('edit-points')");
+ nodes.get('wm-lock-all').onclick();assert.equal(run('current.objects[0].locked'),undefined);assert.equal(run('history.length'),0);assert.equal(nodes.get('message').textContent,'Invalid road geometry');
+});
+test('bulk lock persists explicit locks and unlocks alongside legacy defaults in validated serialized maps',()=>{
+ const {run,nodes}=harness();run("current=newMap({title:'Persist',outline:'rectangle'});current.objects.push({id:'a',kind:'stamp',asset:'tree',x:20,y:20,scale:1});requestTool('navigate')");
+ nodes.get('wm-lock-all').onclick();assert.equal(run('validate(JSON.parse(JSON.stringify(current)))'),true);assert.equal(run('JSON.parse(JSON.stringify(current)).objects[1].locked'),true);assert.equal(run('JSON.parse(JSON.stringify(current)).objects.every(objectLocked)'),true);
+ nodes.get('wm-unlock-all').onclick();assert.equal(run('JSON.parse(JSON.stringify(current)).objects.every(o=>o.locked===false)'),true);assert.equal(run('validate(JSON.parse(JSON.stringify(current)))'),true);
+});
+
+test('keyboard operation of the font menu does not prematurely finish or cancel inline text',()=>{
+ const {run}=harness();run("current.objects=[{id:'t',kind:'text',x:20,y:20,text:'Map label'}];openInlineText(current.objects[0])");
+ assert.equal(run("handleMapKey({key:'Enter',target:{tagName:'BUTTON',closest:()=>({})}})"),false);assert.equal(run('inlineEdit.id'),'t');
+ run("const openMenu={open:true,querySelector:()=>({focus(){}})};document.querySelector=s=>s==='details.menu[open]'&&openMenu.open?openMenu:null;document.querySelectorAll=s=>s==='details.menu[open]'&&openMenu.open?[openMenu]:[]");
+ assert.equal(run("handleMapKey({key:'Escape'})"),true);assert.equal(run('openMenu.open'),false);assert.equal(run('inlineEdit.id'),'t');
+ assert.equal(run("handleMapKey({key:'Enter',target:{tagName:'INPUT',type:'text'}})"),true);assert.equal(run('inlineEdit'),null);
+});
+test('actual selected-label font picker buttons update the saved font, and undo restores the original',()=>{
+ const {run}=harness();run("current.objects=[{id:'t',kind:'text',x:20,y:20,text:'Elm Road',fontFamily:'sans'}];selectedId='t';requestTool('edit-points');const field=inspectorField($('wm-properties-fields'),'fontFamily','Typeface','sans','select',{options:MAP_FONTS});field._wmFontButtons.lora.onclick()");
+ assert.equal(run('current.objects[0].fontFamily'),'lora');assert.equal(run('history.length'),1);assert.equal(run('field._wmFontSummary.textContent'),'Lora');run('undo()');assert.equal(run('current.objects[0].fontFamily'),'sans');
+});

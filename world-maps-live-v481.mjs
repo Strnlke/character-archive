@@ -1,6 +1,6 @@
-import {roadControls,roadSegmentPoint,rotateRoad,rotatePoints} from './world-maps-geometry-v43.mjs?v=4.8.3';
-export const MAP_FONTS=Object.freeze({sans:'System sans',serif:'Georgia / serif',mono:'Monospace',humanist:'Trebuchet / humanist',classic:'Times / classic',modern:'Verdana / modern'});
-export const FONT_STACKS=Object.freeze({sans:'Arial, sans-serif',serif:'Georgia, serif',mono:'Consolas, monospace',humanist:'Trebuchet MS, sans-serif',classic:'Times New Roman, serif',modern:'Verdana, sans-serif'});
+import {roadControls,roadSegmentPoint,rotateRoad,rotatePoints} from './world-maps-geometry-v43.mjs?v=4.8.4';
+import {MAP_FONTS,FONT_STACKS} from './world-maps-fonts-v484.mjs?v=4.8.4';
+export {MAP_FONTS,FONT_STACKS};
 export const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 export function bendRoadSegment(road,index,x,y){
  if(!Number.isInteger(index)||index<0||index>=road.points.length-1||!Number.isFinite(x)||!Number.isFinite(y))throw Error('Invalid road segment.');

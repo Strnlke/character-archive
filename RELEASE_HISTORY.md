@@ -1,5 +1,33 @@
 # Character Bookshelf Release History
 
+## v4.8.4 - Map Locks and Typography
+
+**December 29, 2026 | Base: complete v4.8.3 | Release candidate; not deployed.**
+
+### Map asset locks
+- The right-hand Select/Move (Z) and Edit (B) inspector now contains one **Lock options** dropdown. It displays the number locked out of the total, offers the contextual Lock selected asset / Unlock selected asset action, and groups Lock all assets and Unlock all assets in the same menu. The bulk actions are available even without a selected asset. Empty, fully locked, or fully unlocked maps disable inapplicable actions.
+- Bulk operations affect only the open map and save through the existing verified autosave workflow. Each actual bulk operation is one undo checkpoint, preserves the previous lock states on Undo, supports Redo, and creates no checkpoint when nothing changes. The default implicit terrain lock remains intact until explicitly unlocked. Unlock all intentionally includes terrain. If validation rejects a change, it restores the original snapshot and does not report success. Individual locking and legacy map behavior remain compatible.
+- Locking is an editing safeguard, not an access-control mechanism: locked assets can be selected, copied, and used in map copies, but remain protected against normal editing, moving, resizing, deleting and erasing until unlocked.
+
+### Map typography
+- Expanded the Text placement controls and selected text Edit inspector to 26 typeface choices in grouped, scrollable dropdowns, with each option shown in its own typeface. Font changes are live, without opening a separate dialog; the existing inline label editing, size, rotation, color, opacity, bold, italic and alignment controls remain available.
+- Fourteen bundled families: Inter, Roboto, Carlito, Lato, Montserrat, Cormorant Garamond, Lora, Bodoni Moda, Playfair Display, Oswald, Bebas Neue, Barlow Condensed, Caveat, and DM Mono. These 47 original TrueType faces are included locally with their SIL Open Font License 1.1 notices and source provenance (SHA-256 checksums, copyright and internal license metadata). No proprietary system font binaries are distributed. Twelve device font choices reference locally installed fonts only, with generic fallbacks; the six legacy IDs and stacks are preserved. A missing optional device font falls back to the available system font. Browser-synthesized bold/italic may be used for families without those particular faces. Local fonts do not require an external font service.
+- SVG exports embed the bundled faces used by the map and their original license notices. The existing PNG/PDF export paths consume the same generated SVG. Device font files are never embedded. The actual rendering of embedded fonts in downloaded SVG, PNG and PDF is still subject to desktop acceptance testing. SVG files may be larger when bundled fonts are used.
+- The dropdowns support outside-click dismissal. Keyboard activation of a dropdown does not accidentally finish an inline label; Escape closes the menu first. UI changes are confined to World Maps; global navigation and writer folder format are unchanged.
+
+### Verification
+- **297/297 automated Node checks passed** (286 previous plus 11 new). The recovered checkpoint's two initial failures were incorrect test fixtures (legacy font ID and invalid road geometry); these are corrected, and a real false-success status edge case is fixed. New checks cover each object kind, mixed implicit/explicit locks, empty map, bulk lock/undo/redo, no-op checkpoints, rollback, serialization, current-map isolation, picker buttons, keyboard handling, catalog validation, file integrity and license inclusion. All root JS/MJS syntax checks and unique HTML IDs/local script-style paths pass.
+- The Playwright acceptance fixture syntax-checks, but the browser runner cannot launch because the Chromium executable target is absent (exit 127). Real browser layout, UI interaction, downloaded-image typography and physical-drive behaviors remain unverified. Do not treat this as a live-browser acceptance pass.
+- Full and update-only archives contain no writer data. The update is an exact overlay of the verified complete v4.8.3 release. Global navigation source files are byte-for-byte unchanged.
+
+## Install and smoke test
+1. Back up the writer folder and retain the complete v4.8.3 application for rollback. Extract the **GitHub Update Only** ZIP over the complete v4.8.3 application root, preserving folder paths (particularly fonts/). Deploy normally, hard-refresh, confirm v4.8.4.
+2. On a disposable map, place terrain, stamps, a road and a label. Enter Edit (B), click blank canvas, open Lock options, Lock all assets; verify panning/selecting without moving. Undo restores the mixed lock states in one action; Redo re-locks. Unlock all also unlocks terrain. Relock terrain if desired. Reopen the map to confirm persistence.
+3. Press D, choose a bundled typeface, place and type a label. Double-click to Edit; change typeface, size, color and opacity live, then finish. Check previews, old labels, keyboard/outside-click dismissal and saved font choice after reopening. Export SVG, PNG and PDF to check font appearance. For consistent portability prefer bundled families rather than optional device fonts.
+4. Wait for Saved before removing the flash drive. Only after these checks pass use v4.8.4 to rebuild Stern Lake. Keep a data backup because older app versions do not recognize the new font IDs.
+
+---
+
 ## v4.8.3 - Map Editing Tools
 
 **December 28, 2026 | Base: complete v4.8.2 | Release candidate; not deployed.**

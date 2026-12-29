@@ -36,9 +36,9 @@ try:
   page.keyboard.press('f');page.click('[data-asset-choice="tree"]');click(850,350);save()
   page.keyboard.press('z');double(850,350)
   assert page.locator('[data-tool="edit-points"]').get_attribute('aria-pressed')=='true'
-  page.click('#wm-lock-toggle');save();assert record()['objects'][1]['locked'] is True
+  page.click('#wm-lock-summary');page.click('#wm-lock-toggle');save();assert record()['objects'][1]['locked'] is True
   page.keyboard.press('x');assert len(record()['objects'])==2
-  page.click('#wm-lock-toggle');save();assert record()['objects'][1]['locked'] is False
+  page.click('#wm-lock-summary');page.click('#wm-lock-toggle');save();assert record()['objects'][1]['locked'] is False
   page.keyboard.press('f');page.click('[data-asset-tab="buildings"]');page.click('[data-asset-choice="parking-blank"]')
   page.fill('#wm-parking-width','200');page.fill('#wm-parking-height','100');click(1000,550);save()
   page.keyboard.press('z');double(1000,550)

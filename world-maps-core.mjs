@@ -1,4 +1,5 @@
-import {generateRings, markExpanded, validateExpanded} from './world-maps-geometry-v43.mjs?v=4.8.3';
+import {MAP_FONTS} from './world-maps-fonts-v484.mjs?v=4.8.4';
+import {generateRings, markExpanded, validateExpanded} from './world-maps-geometry-v43.mjs?v=4.8.4';
 /* Character Bookshelf World Maps — pure, dependency-free data helpers.
    Schema 1 is additive and does not alter any existing Bookshelf files. */
 export const SCHEMA = 1;
@@ -72,7 +73,7 @@ export function validate(map){
   }
   if(o.opacity!==undefined&&(!Number.isFinite(o.opacity)||o.opacity<0||o.opacity>1))throw Error('Invalid object opacity');
   if(o.kind==='text'){
-   if(o.fontFamily!==undefined&&!['sans','serif','mono','humanist','classic','modern'].includes(o.fontFamily))throw Error('Invalid map typeface');
+   if(o.fontFamily!==undefined&&!Object.hasOwn(MAP_FONTS,o.fontFamily))throw Error('Invalid map typeface');
    if(o.align!==undefined&&!['left','center','right'].includes(o.align))throw Error('Invalid map text alignment');
    for(const key of ['bold','italic'])if(o[key]!==undefined&&typeof o[key]!=='boolean')throw Error('Invalid map text style');
   }
