@@ -151,9 +151,12 @@ html[data-cb-theme=light] .wm-asset-tile[aria-pressed=true],html[data-cb-theme=l
 html[data-cb-theme=light] .wm-measure-readout{color:#20598b}
 #wm-scale-editor{border-top:1px solid #52687f;padding-top:10px;margin-top:10px}
 #wm-scale-editor .buttons{display:flex;flex-wrap:wrap;gap:5px}
-#wm-terrain-unlock[aria-pressed=true]{background:#825c28;border-color:#d4ae64}
+#wm-lock-toggle[aria-pressed=true]{background:#825c28;border-color:#d4ae64}
 #wm-inline-text{min-width:24px}
 .wm-midpoint,.point-handle{touch-action:none;pointer-events:all}
 body.cb-global-map-toolbar .app>.topbar{visibility:hidden!important}
 body.cb-global-map-toolbar .toolbar{position:relative;isolation:isolate;z-index:12;background:#151f2c}
 html[data-cb-theme=light] body.cb-global-map-toolbar .toolbar{background:#e1e8f0}
+
+/* v4.8.3: persistent lock state and separate selection/edit affordances. */
+#wm-lock-toggle{width:100%;text-align:left}#wm-object-lock{margin-bottom:8px}#wm-lock-status{margin:6px 0 0}#wm-lot-help{margin:6px 0 10px}#wm-pencil-controls label{margin-top:8px}.stage[data-tool=edit-points]{cursor:default}.stage[data-tool=edit-points] .point-handle{cursor:move}

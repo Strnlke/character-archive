@@ -1,4 +1,4 @@
-import {generateRings, markExpanded, validateExpanded} from './world-maps-geometry-v43.mjs?v=4.8.2';
+import {generateRings, markExpanded, validateExpanded} from './world-maps-geometry-v43.mjs?v=4.8.3';
 /* Character Bookshelf World Maps — pure, dependency-free data helpers.
    Schema 1 is additive and does not alter any existing Bookshelf files. */
 export const SCHEMA = 1;
@@ -63,6 +63,13 @@ export function validate(map){
  if(map.canvas.width>12000||map.canvas.height>12000||map.canvas.width<100||map.canvas.height<100)throw new Error('Unsupported canvas dimensions');
  if(map.objects.some(x=>typeof x.id!=='string'||!['shape','stroke','text','stamp','road','building'].includes(x.kind)))throw new Error('Invalid annotation object');
  for(const o of map.objects){
+  if(o.locked!==undefined&&typeof o.locked!=='boolean')throw Error('Invalid object lock');
+  if(o.kind==='stroke'){
+   if(o.lineStyle!==undefined&&!['solid','dashed','dotted','dashdot'].includes(o.lineStyle))throw Error('Invalid pencil style');
+   if(o.lineCap!==undefined&&!['round','butt','square'].includes(o.lineCap))throw Error('Invalid pencil line cap');
+   for(const key of ['dashLength','dashGap'])if(o[key]!==undefined&&(!Number.isFinite(o[key])||o[key]<.1||o[key]>1000))throw Error('Invalid pencil dash setting');
+   if(o.smoothing!==undefined&&(!Number.isFinite(o.smoothing)||o.smoothing<0||o.smoothing>100))throw Error('Invalid pencil smoothing');
+  }
   if(o.opacity!==undefined&&(!Number.isFinite(o.opacity)||o.opacity<0||o.opacity>1))throw Error('Invalid object opacity');
   if(o.kind==='text'){
    if(o.fontFamily!==undefined&&!['sans','serif','mono','humanist','classic','modern'].includes(o.fontFamily))throw Error('Invalid map typeface');

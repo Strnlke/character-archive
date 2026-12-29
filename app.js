@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.8.2';
+const APP_VERSION = '4.8.3';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.8.3','Map Editing Tools',['Persistent per-asset locking, including terrain','Dedicated B Edit tool and R Roads shortcut','Pencil line styles, dash spacing, smoothing and line caps','Morphable blank Lots and matching parking space proportions']],
   ['4.8.2','Map Navigation & Measuring',['Curved temporary measurement with live adaptive units and sidebar calibration','Terrain pans by default; intentionally unlock movement','Parking bays keep their size, blank/custom lots and standalone spots, stamp overlap priority and tight text boxes']],
   ['4.8.1','Map Editor Interaction Refinement',['Drag the midpoint of a completed road directly to curve it','Visual stamp and overhead-building galleries; corner transforms and live property controls','Inline text with typeface, size, alignment, color, opacity and rotation; map keyboard routing']],
   ['4.8','World Maps Overhaul',['Dedicated map tool rail and fixed inspector with single-key shortcuts','Editable road curves, anchor handles, safe drawing completion and object transforms','Independent visible-area map copies and safe SVG / browser-supported JPEG XL image import','Manuscript Find tolerates smart and straight quotation marks']],
@@ -4731,7 +4732,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.8.2','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.8.3','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }

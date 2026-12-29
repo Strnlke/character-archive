@@ -1,1 +1,2 @@
-v4.8.2 live-browser acceptance: Chromium launch attempted, exited 127 because /usr/lib/chromium/chromium is unavailable. New fixture tests/browser-v482-map-refinement.py syntax-checked; actual rendering, browser event flow, artifact fix and physical drive removal still require desktop QC.
+v4.8.3 browser fixture syntax checked. Chromium launch attempted; /usr/lib/chromium/chromium missing (exit 127). Live browser acceptance not executed.
+Desktop Edge/Chrome QC remains pending; physical drive removal not verified.

@@ -1,3 +1,26 @@
+# Character Bookshelf v4.8.3 - Map Editing Tools
+
+**December 28, 2026 | Base: complete v4.8.2 | Release candidate; not deployed.**
+
+### Dedicated Map Editor
+- Z now selects and moves unlocked assets; B opens dedicated Edit mode; Roads and Paths now uses R. Double-click in Select/Move or Edit automatically activates Edit, including road points, lot boundaries, stamp transforms, and inline text. Placement tools keep placement priority. Edit mode allows panning without translating objects by dragging their bodies. The right inspector shows the selected asset's lock and Edit action in Z, detailed property controls in B. Existing map shortcuts and global navigation remain unchanged.
+- Persistent locking applies to all six annotation kinds (terrain, stamps, text, pencil strokes, roads, buildings/lots). Legacy and newly created terrain defaults to locked; other assets default to unlocked. Lock and Unlock are undoable saved changes. Locked assets remain selectable, display a lock indicator, pan rather than move, and cannot be resized, rotated, changed, erased or deleted until unlocked. Copy and duplicate remain available and preserve the object's lock state. Whole-map destructive actions retain their existing explicit confirmation; lock is per asset, not a security control.
+- The marked **Parking Lot** uses fixed 9 x 18 map-unit bays by default, a two-bay-width aisle when two rows fit, and markers open toward the aisle. Existing explicit bay dimensions and existing individual space dimensions are preserved; old marked lots without explicit bay dimensions adopt the new defaults. The new standalone Parking Space uses identical 9 x 18 dimensions, with independent width and depth fields that are not affected by the general stamp scale. Parking Lot and Lot have independent default 90 x 54 placement dimensions. These are illustrative map proportions, not calibrated real-world engineering standards.
+- Blank parking lots are now called **Lot**. The existing parking-blank asset ID is retained. Both rectangular and custom Lots can be edited directly: drag white anchors, bend a blue midpoint on any edge, insert/remove anchors, or straighten an edge. No automatic stripes are added. Curve controls are stored with the closed boundary; existing simple rectangles are not converted until edited. Manual edge editing replaces automatic boundary smoothing. Width and depth remain editable reference dimensions for scaling the shape; rotation applies to its entire outline.
+- Pencil now supports solid, dashed, dotted and dash-dot strokes, adjustable dash length and gap, width, color, opacity, smoothing and rounded/flat/square ends. The inspector previews styling live; the actual drawn path matches it. New strokes store raw anchors and style rather than baking smoothing into geometry. Edit existing strokes through B to adjust all options or move anchors. Long new strokes are adaptively thinned at the existing point safety cap.
+- All changes remain local to the writer folder and are additive within the existing map schema. No library migration or user data in the release. Update-only package is an exact overlay of full v4.8.2; global navigation files are unchanged.
+
+### Verification
+- 286/286 automated Node checks pass (270 previous, plus 16 new checks). Existing tests were updated to reflect the deliberate shortcut, lock and parking dimension changes. New tests cover actual controller lock toggles/undo, Edit selection and double-click, lot midpoint gestures and undo, pencil freehand creation and live edit, parking placement dimensions, lock serialization, invalid fields, curve closing edges, region copies and bay layout.
+- All root JS/MJS parse, entrypoint IDs are unique, and the new Playwright fixture syntax-checks. Chromium failed to launch because its executable target is missing (exit 127); actual browser pointer, appearance, desktop layout, and physical-drive acceptance remain unverified.
+
+## Install and test
+1. Back up the writer folder and keep complete v4.8.2 for rollback. Extract the update-only ZIP on the complete v4.8.2 application root, preserving paths. Deploy normally, refresh, confirm 4.8.3.
+2. On a disposable map, test default locked terrain, locking a stamp, panning, unlock/rotate/resize, and reopen to confirm persistence. Double-click roads and assets; press B to edit and R to draw roads. Test curved Lots including closing edge, independent parking space sizing, pencil styles and live edits, Undo/Redo, and the existing curved measurement tool.
+3. Check actual screen rendering and interaction in Edge/Chrome before rebuilding Stern Lake. Wait for verified Saved before disconnecting the drive. Preserve a writer-folder backup because older app versions do not enforce new locks or display all new geometry/style fields.
+
+---
+
 # Character Bookshelf v4.8.2 - Map Navigation & Measurement
 
 **December 28, 2026 | Base: complete v4.8.1 | Release candidate; not deployed.**

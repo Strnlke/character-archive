@@ -1,5 +1,6 @@
-import {newMap,validate,id} from './world-maps-core.mjs?v=4.8.2';
-import {markExpanded,roadControls} from './world-maps-geometry-v43.mjs?v=4.8.2';
+import {isLot,lotRoute} from './world-maps-editor-v483.mjs?v=4.8.3';
+import {newMap,validate,id} from './world-maps-core.mjs?v=4.8.3';
+import {markExpanded,roadControls} from './world-maps-geometry-v43.mjs?v=4.8.3';
 // Intersect the viewport with the original canvas, rounding outward to whole pixels.
 export function visibleRegion(canvas,view){
  const x=Math.max(0,Math.floor(view.x)),y=Math.max(0,Math.floor(view.y)),right=Math.min(canvas.width,Math.ceil(view.x+view.w)),bottom=Math.min(canvas.height,Math.ceil(view.y+view.h));
@@ -9,6 +10,7 @@ export function visibleRegion(canvas,view){
 // Conservative envelopes keep crossing objects whole and editable; viewport clips them.
 function envelope(o){
  if(o.kind==='stroke'||o.kind==='road'){const pts=[...o.points];if(o.kind==='road'&&o.curves)for(let i=0;i<o.curves.length;i++)if(o.curves[i])pts.push(...roadControls(o,i));const m=(o.width||3)+Math.max(0,(o.name||'').length*12);return {l:Math.min(...pts.map(p=>p[0]))-m,r:Math.max(...pts.map(p=>p[0]))+m,t:Math.min(...pts.map(p=>p[1]))-m,b:Math.max(...pts.map(p=>p[1]))+m};}
+ if(isLot(o)){const route=lotRoute(o),pts=[...route.points];if(route.curves)for(let i=0;i<route.curves.length;i++)if(route.curves[i])pts.push(...roadControls(route,i));const r=(o.rotation||0)*Math.PI/180,c=Math.cos(r),s=Math.sin(r),world=pts.map(([x,y])=>[o.x+x*o.w*c-y*o.h*s,o.y+x*o.w*s+y*o.h*c]),pad=4+(o.name||'').length*12;return {l:Math.min(...world.map(p=>p[0]))-pad,r:Math.max(...world.map(p=>p[0]))+pad,t:Math.min(...world.map(p=>p[1]))-pad,b:Math.max(...world.map(p=>p[1]))+pad};}
  const radius=o.kind==='text'?Math.max(1,o.text?.length||1)*(o.fontSize||30)*1.4:o.kind==='stamp'?160*(o.scale||1):Math.hypot(o.w||1,o.h||1)+Math.max(0,(o.name||'').length*12);
  return {l:o.x-radius,r:o.x+radius,t:o.y-radius,b:o.y+radius};
 }

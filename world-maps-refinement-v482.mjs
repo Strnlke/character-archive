@@ -1,18 +1,18 @@
-import {roadControls,roadSegmentPoint,routeLength} from './world-maps-geometry-v43.mjs?v=4.8.2';
-export const PARKING_BAY_WIDTH=12, PARKING_BAY_DEPTH=24;
+import {roadControls,roadSegmentPoint,routeLength} from './world-maps-geometry-v43.mjs?v=4.8.3';
+export const PARKING_BAY_WIDTH=9, PARKING_BAY_DEPTH=18;
 export const isTerrain=o=>o?.kind==='shape';
 export function terrainDragAllowed(o,enabledId){return !isTerrain(o)||o.id===enabledId;}
 export function parkingGeometry(w,h,bayWidth=PARKING_BAY_WIDTH,bayDepth=PARKING_BAY_DEPTH){
  // Draw in unscaled map coordinates. Keep every bay identical as the lot grows.
  if(![w,h,bayWidth,bayDepth].every(n=>Number.isFinite(n)&&n>0))return [];
  const vertical=h>w,length=vertical?h:w,across=vertical?w:h;
- const n=Math.min(1000,Math.floor(length/bayWidth)),rows=across>=bayDepth*2+bayWidth?2:across>=bayDepth?1:0;
+ const n=Math.min(1000,Math.floor(length/bayWidth)),rows=across>=bayDepth*2+bayWidth*2?2:across>=bayDepth?1:0;
  if(n<1||!rows)return [];
  const start=-n*bayWidth/2,lines=[],xy=(a,b)=>vertical?[b,a]:[a,b];
  for(let row=0;row<rows;row++){
   const side=row===0?-1:1,outer=side*across/2,inner=outer-side*bayDepth;
   for(let i=0;i<=n;i++){const a=start+i*bayWidth;lines.push([xy(a,outer),xy(a,inner)]);}
-  lines.push([xy(start,inner),xy(start+n*bayWidth,inner)]);
+  lines.push([xy(start,outer),xy(start+n*bayWidth,outer)]);
  }
  return lines;
 }
