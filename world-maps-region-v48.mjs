@@ -1,4 +1,4 @@
-import {newMap,validate,id} from './world-maps-core.mjs?v=4.8';
+import {newMap,validate,id} from './world-maps-core.mjs?v=4.8.1';
 import {markExpanded,roadControls} from './world-maps-geometry-v43.mjs?v=4.8';
 // Intersect the viewport with the original canvas, rounding outward to whole pixels.
 export function visibleRegion(canvas,view){

@@ -1,23 +1,22 @@
-# QA report — Character Bookshelf v4.8
+# Character Bookshelf v4.8.1 QA report
 
-December 28, 2026 · World Maps Overhaul · QA candidate
+**December 28, 2026 | Release candidate | v4.8 baseline**
 
-**Automated result: 245/245 passed. Not live-browser certified.**
+- **Automated tests:** 258/258 passed; no failed or skipped tests.
+- **Static checks:** All root JS/MJS parsed. HTML IDs unique (index: 625; World Maps: 220; tutorial: 18).
+- **Navigation:** navigation-v464.js and navigation-v464.css unchanged byte-for-byte; only version/cache labels and map-host keyboard delegation modified.
+- **Data:** No library/working manuscript data packed. Existing storage logic retained; additive map opacity and typography, no schema migration.
 
-- 231 inherited checks (version-only expectations updated): passed.
-- 14 additional checks: passing. Curve paths and insertion geometry, validation, snapping, copying/rotation/recovery, independent region copy, tool-control IDs and simulated module/session transitions, plus typographic search matching.
-- JS/MJS syntax and Python browser fixture parsing: passed. HTML IDs unique; navigation, gallery styling, portable setup, and recovery source files unchanged.
-- Chromium executable missing locally. No live browser results, image codec tests, visual screenshots, or real flash-drive test claimed.
+## Verified in automated state/geometry tests
+- Direct road midpoint drag follows the requested point, with fixed endpoints and single undo; legacy automatic smoothing converts to manual geometry only when edited.
+- Stamp/building corner transforms preserve the fixed opposite corner and proportions; pointer cancellation restores object state.
+- Repeated live scale values update selected object; commit adds one checkpoint. Cancelled road rotation restores existing geometry.
+- Inline text, style/opacity changes and text cancellation preserve history and reject stale map edits.
+- Both distinct house variants exist in visual galleries. Key routing handles established shortcuts without swallowing typed text.
+- Existing regression suite remains passing, including persistence, map sources, portable settings and manuscript Find.
 
-## Acceptance checklist (disposable library)
+## Desktop acceptance still required
+Chromium launch was attempted but its executable target was missing; browser tests could not run. The Playwright fixture tests road drag, undo/redo, galleries, corner resize, slider and inline text. No claim of live browser QA is made. Visual polish, native color picker, large map interaction performance, and real Edge/Chrome behavior require user QC.
 
-1. Confirm v4.8 and no change to global navigation or deletion controls. Open World Maps at 1920 px and a narrower desktop size; check icon labels, fixed inspector, fit/pan/zoom, active tools, input focus.
-2. Draw a point-to-point road, change to another tool and verify it persists; test incomplete road blocking and Esc cancellation. Undo/redo without loss of map.
-3. Double-click a road, select a diamond, Curve; drag handles, insert/remove anchor, Straighten and undo each completed gesture. Save, reopen, export. Check old roads still render in their prior form before manual modification.
-4. Place several assets in repeat mode; duplicate and resize/rotate using inspector then Apply. Verify one undo per apply, original remains intact and shortcuts are blocked inside typing fields.
-5. Zoom to part of a map, Maps > Copy visible area; verify distinct map/family, editable geometry, image crop, original unchanged. Reopen both from local writer folder.
-6. Import a standalone SVG, confirm generated PNG; reject external/active SVG. Import JPEG XL only on a browser with decoding support; unsupported case must show clear conversion guidance. Verify source PNG re-link and backup.
-7. Search a phrase ending in a straight quote when source ends in a smart quote; test apostrophes and the earlier ligature phrase. Check exact highlight range, next and previous matches, no source mutation.
-8. Verify Saved and reopen from copied test writer folder on another computer. Test removal warning only with disposable files.
-
-**Rollback:** restore v4.7.6 app and the pre-update writer-folder backup. New curved geometry uses additive optional controls; earlier apps cannot display them. Mobile work stays deferred.
+## Safe deployment
+Back up the writer folder and v4.8. Overlay the update-only ZIP on complete v4.8; confirm 4.8.1 after refresh. Test on a disposable map: B + two points + Enter + drag midpoint; Z, F, house variants, corner drag, scale/rotation/opacity slider, copy/paste and undo; D and inline label; test changing tools from parent toolbar. Wait for verified Saved and reopen. Do not remove the drive while any edit is in progress. No live GitHub deployment performed.

@@ -29,10 +29,10 @@ test('stamp popover only shows for selected stamps and is not inside scrollable 
  assert.match(css,/\.stamp-context\{position:absolute/);
 });
 test('versions match and legacy index schema remains unchanged',()=>{
- assert.match(source('app.js'),/APP_VERSION = '4\.8'/);
- assert.match(source('world-maps.html'),/world-maps\.js\?v=4\.8/);
+ assert.match(source('app.js'),/APP_VERSION = '4\.8\.1'/);
+ assert.match(source('world-maps.html'),/world-maps\.js\?v=4\.8\.1/);
  assert.match(source('world-maps-core.mjs'),/export const SCHEMA = 1/);
- assert.match(source('index.html'),/app\.js\?v=4\.8/);
+ assert.match(source('index.html'),/app\.js\?v=4\.8\.1/);
 });
 
 test('Settings are spaced, topbar actions consolidated, manuscript reference tools swapped and shelf dimensions fixed',()=>{
@@ -48,6 +48,6 @@ test('navigation release defines one Manage pins control, compact pin icons, lan
  assert.equal((html.match(/id="qaManage"/g)||[]).length,1);assert.doesNotMatch(html,/id="qaRecentManage"/);
  assert.match(html,/id="qaLandingOverride"/);assert.match(html,/id="qaPinsBtn"/);assert.match(html,/id="qaMoreBtn"/);
  assert.match(css,/\.qaPinIcon\{width:13px;height:13px/);assert.match(css,/\.qaShortcutList\{display:flex;flex-wrap:wrap/);assert.match(nav,/route==='bookshelf'\|\|!qaPrefs.toolbarPins/);
- assert.match(source('world-maps.js'),/!attachedLoading&&!dirty&&!busy&&!gesture&&!designPoints.length&&!mapModalOpen\(\)/);assert.match(source('maps-host-v420.js'),/globalToolbar:true/);
+ assert.match(source('world-maps.js'),/!attachedLoading&&!dirty&&!busy&&!gesture&&!liveEdit&&!inlineEdit&&!designPoints.length&&!mapModalOpen\(\)/);assert.match(source('maps-host-v420.js'),/globalToolbar:true/);
  assert.match(css,/\.seriesHeader>\.seriesHeaderActions/);assert.doesNotMatch(css,/\.qa464-ready \.seriesHeaderActions\{/);
 });

@@ -100,3 +100,48 @@ html[data-cb-theme="light"] .wm-inspector :is(input:not([type=checkbox]):not([ty
 html[data-cb-theme="light"] .wm-rail button:not(.active){color:#28445f}
 @media(max-width:850px){.wm-inspector{width:205px}.wm-rail{width:45px;padding:5px 3px}.wm-rail button{width:38px;height:38px}}
 @media(max-width:560px){.wm-inspector{width:165px}.wm-inspector-body{padding:8px}.wm-inspector-head{padding:8px}.wm-rail{width:40px}.wm-rail button{width:34px;height:34px;padding:6px}}
+
+/* 4.8.1 map-only creative controls: preview tiles, compact sliders, direct handles. */
+.wm-inspector{width:300px}
+.wm-inspector-body{padding:12px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.wm-section{border:1px solid #35475d;background:#182332;border-radius:8px;padding:10px;margin-bottom:10px}
+.wm-section-title{font-size:12px;font-weight:700;color:inherit;letter-spacing:.015em;margin:0 0 9px}
+.wm-segments{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:10px}
+.wm-segments button{font-size:11px;padding:7px 4px;border:1px solid #35475d;background:#101c29;color:inherit;border-radius:5px;cursor:pointer}
+.wm-segments button[aria-pressed=true]{background:#25476b;border-color:#729dcb;color:#f4f8ff}
+.wm-asset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.wm-asset-tile{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 3px 6px;border-radius:5px;border:1px solid #35475d;background:#111b28;color:inherit;cursor:pointer}
+.wm-asset-tile[aria-pressed=true]{border-color:#80b0e5;background:#244464;box-shadow:inset 0 0 0 1px #80b0e5}
+.wm-asset-tile svg{width:100%;height:42px!important;max-width:100%;margin:0!important;background:#ede5cc!important;border-radius:3px;pointer-events:none}
+.wm-asset-tile span{font-size:10px;line-height:1.15;min-height:22px;display:grid;align-items:center;text-align:center;overflow-wrap:anywhere}
+.wm-range-line{display:grid;grid-template-columns:minmax(0,1fr) 66px;align-items:center;gap:8px;min-width:0;width:100%}
+.wm-range-line input[type=range]{width:100%!important;min-width:0;accent-color:#80b0e5;cursor:pointer}
+.wm-range-line input[type=number]{width:100%!important;padding:6px!important;font-variant-numeric:tabular-nums}
+.wm-preview{background:#eee6cc;border:1px solid #72828c;border-radius:6px;overflow:hidden;margin-bottom:11px}
+.wm-preview svg{width:100%;height:92px;display:block}
+.wm-check-line{display:flex;gap:12px;align-items:center}
+.wm-road-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.wm-road-grid .wm-asset-tile svg{height:30px!important}
+.wm-inspector .wm-legacy-choice,[hidden]{display:none!important}
+.wm-inspector .design-panel{gap:7px}
+.wm-inspector #wm-design-palette{margin-bottom:8px}
+.wm-inspector #wm-properties-fields{display:grid;gap:4px}
+.wm-shortcuts{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:12px}
+.wm-shortcuts kbd{padding:2px 5px;border:1px solid #52687f;border-radius:4px;font-size:11px}
+.wm-handle{cursor:nwse-resize;touch-action:none;pointer-events:all}
+.wm-bend-handle{cursor:move;touch-action:none;pointer-events:all}
+#stage{outline:none}
+#wm-inline-text{position:absolute;z-index:8;min-width:36px;max-width:95%;margin:0;padding:0 2px;border:1px solid #4c8bd4;border-radius:2px;outline:1px solid #d9ecff;background:rgba(242,232,205,.88);box-shadow:0 0 0 1px #fff8;line-height:1.1;box-sizing:border-box;transform-origin:left center}
+#wm-advanced-curve summary{cursor:pointer;font-size:12px}
+html[data-cb-theme=light] .wm-section{background:#edf3f8;border-color:#b9c8d8}
+html[data-cb-theme=light] .wm-asset-tile,html[data-cb-theme=light] .wm-segments button{background:#f7f9fc;color:#263e55;border-color:#b4c5d8}
+html[data-cb-theme=light] .wm-asset-tile[aria-pressed=true],html[data-cb-theme=light] .wm-segments button[aria-pressed=true]{background:#d8e9fa;border-color:#5789bc;color:#132d48}
+@media(max-width:1050px){.wm-inspector{width:260px}}
+@media(max-width:850px){.wm-inspector{width:215px}.wm-asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wm-range-line{grid-template-columns:minmax(0,1fr) 58px}}
+@media(max-width:560px){.wm-inspector{width:178px}.wm-inspector-body{padding:8px}.wm-section{padding:6px}}
+
+[data-placement-ghost],[data-placement-ghost] *{pointer-events:none!important}
+.wm-midpoint{cursor:grab}.wm-midpoint:active{cursor:grabbing}
+.wm-handle{cursor:nwse-resize}
+.wm-handle[data-transform-corner="1,-1"],.wm-handle[data-transform-corner="-1,1"]{cursor:nesw-resize}
+.wm-inspector.collapsed{width:36px}

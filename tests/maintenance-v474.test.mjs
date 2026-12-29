@@ -16,19 +16,7 @@ class Node{
 function ctx(extra={}){const nodes=new Map();const $=id=>{if(!nodes.has(id))nodes.set(id,new Node('div'));return nodes.get(id)};
  const c=vm.createContext({$,document:{createElement:t=>new Node(t)},console,structuredClone,...extra});return {run:s=>vm.runInContext(s,c),$};}
 const maps=src('world-maps.js');
-test('map label text size color saved together with exactly one checkpoint; cancel and unchanged edit do not checkpoint',()=>{
- const {run,$}=ctx();run("let current={id:'map',objects:[{id:'label',kind:'text',text:'Main',fontSize:28,color:'#263f4b',x:10,y:20,rotation:17}]},saved=0,history=[],renders=0;const checkpoint=()=>history.push(structuredClone(current)),changed=()=>saved++,render=()=>renders++,notify=()=>{};");
- run(slice(maps,'let mapTextTarget=null;',"$('draw-color').addEventListener"));
- run('openMapTextEditor(current.objects[0])');assert.equal($('map-text-size').value,28);
- $('map-text-value').value='Elm Road';$('map-text-size').value='42';$('map-text-color').value='#123456';$('form-map-text').onsubmit({preventDefault(){}});
- assert.equal(run('saved'),1);assert.equal(run('history.length'),1);assert.equal(run('current.objects[0].fontSize'),42);assert.equal(run('current.objects[0].rotation'),17);assert.equal(run('current.objects[0].x'),10);
- run('openMapTextEditor(current.objects[0])');$('form-map-text').onsubmit({preventDefault(){}});assert.equal(run('history.length'),1);
- run('openMapTextEditor(current.objects[0])');$('map-text-value').value='discard';$('map-text-cancel').onclick();assert.equal(run('current.objects[0].text'),'Elm Road');
-});
-test('map label stale dialog cannot modify another map',()=>{
- const {run,$}=ctx();run("let current={id:'a',objects:[{id:'same',kind:'text',text:'First',fontSize:28}]},saved=0;const checkpoint=()=>{},changed=()=>saved++,render=()=>{},notify=()=>{};");run(slice(maps,'let mapTextTarget=null;',"$('draw-color').addEventListener"));
- run("openMapTextEditor(current.objects[0]);current={id:'b',objects:[{id:'same',kind:'text',text:'Second'}]}");$('map-text-value').value='Wrong';$('form-map-text').onsubmit({preventDefault(){}});assert.equal(run('current.objects[0].text'),'Second');assert.equal(run('saved'),0);
-});
+// Inline label editing supersedes the v4.7.4 modal. Equivalent transaction and stale-map tests live in maps-session-v48.test.mjs.
 test('map list groups different families by owner and scope, while retaining independent copy labels',()=>{
  const {run,$}=ctx();$('filter-scope').value='all';run("let current=null,records=[{id:'a',scope:'novel',owner:'one',familyId:'x',title:'Town'},{id:'b',scope:'novel',owner:'one',familyId:'y',title:'House'},{id:'c',scope:'novel',owner:'one',familyId:'x',title:'Town copy',originId:'a'},{id:'d',scope:'series',owner:'one',familyId:'z',title:'Series map'}];const shownOwners=()=>null,readableOwner=(s,id)=>s+' '+id,selectMap=()=>{};");
  run(slice(maps,'function renderList(){','async function refreshList'));run('renderList()');

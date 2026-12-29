@@ -1,3 +1,30 @@
+# Character Bookshelf v4.8.1 - Map Editor Interaction Refinement
+
+**December 28, 2026 | Base: complete v4.8. Release candidate; not deployed.**
+
+### Creative tools
+- Road midpoint handles appear when a point-to-point road is finished or selected. Drag the blue midpoint directly; the segment bends under the pointer and its endpoints stay fixed. White anchors remain draggable. Advanced Bézier handles are optional. Straighten, insert and remove anchors remain available. Existing automatically smoothed roads retain their original rendering until explicitly converted to manual segment geometry.
+- Stamps use a visual asset gallery with **Symbols & nature** and **Top-down** tabs. The house icon and overhead footprint are separate, labeled variants of the same concept. Existing asset IDs and map objects remain intact. Click to place; Shift-click places over existing assets. The Buildings rail button leads to the Top-down tab. Repeat placement remains optional.
+- Select or double-click an asset to reveal its proportional corner handles, which resize while keeping the opposite corner fixed. Stamps, overhead buildings and terrain use live transforms. Scale/size, rotation, color and opacity update on input; width/height, road style, markings, notes and layer controls are context-dependent. Sliders and numeric fields remain linked. One completed slider/drag edit produces one undo checkpoint, not one per movement. Escape cancels an in-progress gesture.
+- Text is entered directly on the map, including double-click edits of existing labels. The inspector supports typeface (six local font stacks), size, bold/italic, alignment, color, opacity and rotation. Enter completes the label; Escape cancels; empty new labels are discarded. The editor returns to Select/Move after creating or editing a label. Typography is additive and old labels retain default styling.
+- Every tool has purposeful controls in the same inspector: pencil stroke preview, terrain and road visual palettes, generated-shape preview and dimensions, measurement scale/distance controls, eraser stroke hit radius, and selection/transform options. The canvas stays in place. No visible Apply changes button for annotation properties.
+- Z/C/V/X/A/B/D/F/Q/W continue to select tools or perform map operations, including when focus is on the host toolbar while World Maps is open. Ctrl+Z/Y/Shift+Z/C/V/D/S are supported in the map; ordinary typing and dialogs are excluded. Map keyboard routing is scoped to the map workspace and not the application's global layout.
+
+### Data and constraints
+- Global navigation files, layout, manuscript, binder, character tree, local-folder storage, and recovery design stay unchanged. Version labels and tutorial updated. No migration of existing map objects, no user data included. New optional opacity and text style fields are validated and stored in the same map-file schema. Fonts use local system fallbacks rather than downloading a font. The map’s visual opacity is applied to rendered objects; overlapping road rendering passes can blend differently.
+- Live controls preview before committing an undo checkpoint; completion occurs on input change/blur, pointer release, or Enter for inline labels. Verified on-disk saving still happens after the committed edit. Do not remove the drive until Saved is visible. Mobile overhaul remains deferred.
+
+### Verification
+- 258/258 Node tests passed, including original regression coverage, updated modal-replacement tests, and new midpoint, corner, keyboard, text, and live property transaction checks. All root JS/MJS syntax checks passed, and the three HTML entrypoints have unique IDs.
+- Live Chromium/Edge pointer behavior, visual rendering, browser-native color picker behavior, performance on large maps, and physical removable-drive scenarios remain **unverified** because the environment's Chromium executable cannot launch. A Playwright acceptance fixture is included. Use a disposable map before upgrading your production writer folder.
+
+## Install and verify
+1. Back up your writer folder; keep a known-good v4.8 application copy.
+2. Extract the GitHub Update Only ZIP directly over the **complete v4.8** repository root. Preserve paths; do not upload any writer files. Deploy through your usual GitHub process, hard refresh, confirm 4.8.1.
+3. In a disposable map, use B, place two endpoints, Enter, bend midpoint, and test undo/redo. Test F, both house variants, corner resize, scale/rotation/opacity sliders, D inline text, and all single-letter keys. Verify the map saves and reopens. Re-test flash-drive removal on a copy rather than risking production data.
+
+---
+
 # Character Bookshelf v4.8 — World Maps Overhaul
 
 **December 28, 2026 | Base: complete v4.7.6. QA candidate; not deployed.**

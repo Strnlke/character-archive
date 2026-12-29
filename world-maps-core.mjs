@@ -62,6 +62,14 @@ export function validate(map){
  if(map.objects.length>MAX_OBJECTS)throw new Error('Too many objects');
  if(map.canvas.width>12000||map.canvas.height>12000||map.canvas.width<100||map.canvas.height<100)throw new Error('Unsupported canvas dimensions');
  if(map.objects.some(x=>typeof x.id!=='string'||!['shape','stroke','text','stamp','road','building'].includes(x.kind)))throw new Error('Invalid annotation object');
+ for(const o of map.objects){
+  if(o.opacity!==undefined&&(!Number.isFinite(o.opacity)||o.opacity<0||o.opacity>1))throw Error('Invalid object opacity');
+  if(o.kind==='text'){
+   if(o.fontFamily!==undefined&&!['sans','serif','mono','humanist','classic','modern'].includes(o.fontFamily))throw Error('Invalid map typeface');
+   if(o.align!==undefined&&!['left','center','right'].includes(o.align))throw Error('Invalid map text alignment');
+   for(const key of ['bold','italic'])if(o[key]!==undefined&&typeof o[key]!=='boolean')throw Error('Invalid map text style');
+  }
+ }
  validateExpanded(map);
  return true;
 }
