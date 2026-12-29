@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.7.6';
+const APP_VERSION = '4.8';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.8','World Maps Overhaul',['Dedicated map tool rail and fixed inspector with single-key shortcuts','Editable road curves, anchor handles, safe drawing completion and object transforms','Independent visible-area map copies and safe SVG / browser-supported JPEG XL image import','Manuscript Find tolerates smart and straight quotation marks']],
   ['4.7.6','Delete Icon and Manuscript Ligature Hotfix',['One consistent SVG delete icon centered independently of font and button size','Find matches PDF-converted Latin ligatures without rewriting source text']],
   ['4.7.5','Gallery and Manuscript Find Hotfix',['Centered book and character delete icons','Compact character gallery with full-width title and single desktop filter row','Whitespace-tolerant manuscript Find with original-text highlights']],
   ['4.7.4','Workspace Maintenance Patch',['Edit map label text, size and color; group maps by novel or series','Note subjects and order; linked timeline events and per-novel calendar visibility','Manuscript Find, tighter character gallery and responsive tree layout']],
@@ -3686,11 +3687,13 @@ function msFindNormalize(value,withOffsets=false){
   // Match ordinary/Unicode whitespace, invisible Word formatting and Latin
   // presentation ligatures produced by PDF conversion (e.g. ﬂ = fl).
   // Only fold these seven presentation ligatures, not arbitrary compatibility
-  // characters, accents, punctuation or meaningful script joiners.
-  for(const m of source.matchAll(/[\s\u0085\u00ad\u200b\u2060\ufeff]+|[\ufb00-\ufb06]/gu)){
+  // characters, accents or meaningful script joiners. Fold smart quotes/apostrophes for keyboard-friendly Find.
+  for(const m of source.matchAll(/[\s\u0085\u00ad\u200b\u2060\ufeff]+|[\ufb00-\ufb06\u2018-\u201f]/gu)){
     if(m.index>originalAt)emit(source.slice(originalAt,m.index),originalAt,m.index,false);
     const end=m.index+m[0].length;
     if(/^[\ufb00-\ufb06]$/u.test(m[0]))emit(m[0].normalize('NFKC'),m.index,end,true);
+    else if(/[‘-‛]/u.test(m[0]))emit("'",m.index,end,true);
+    else if(/[“-‟]/u.test(m[0]))emit('"',m.index,end,true);
     else if(/[^\S\ufeff]|\u0085/u.test(m[0]))emit(' ',m.index,end,true);
     originalAt=end;
   }
@@ -4726,7 +4729,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.7.6','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.8','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }

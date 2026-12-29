@@ -65,3 +65,38 @@ body.sidebar-collapsed .main{width:100%}
    Standalone maps and older Bookshelf hosts retain the original header. */
 body.cb-global-map-toolbar .app>.topbar,body.cb-global-map-toolbar #duplicate-map,body.cb-global-map-toolbar #export-map,body.cb-global-map-toolbar #undo{display:none!important}
 body.cb-global-map-toolbar .app{min-height:0}
+
+/* 4.8: stable map-only workspace. Tool options never resize vertically on placement. */
+.wm-editor-body{display:flex;flex:1;min-height:0;min-width:0;overflow:hidden}
+.wm-rail{width:53px;flex:none;padding:8px 6px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;background:#151f2c;border-right:1px solid #35475d}
+.wm-rail button{display:grid;place-items:center;width:40px;height:40px;flex:none;padding:8px;border:1px solid transparent;background:transparent;border-radius:6px}
+.wm-rail svg{width:22px;height:22px;pointer-events:none}
+.wm-rail button:hover:not(:disabled){background:#25394d}
+.wm-rail button.active{background:#233f5c;border-color:#6999ce;color:#a6d0ff}
+.wm-rail hr{border:0;border-top:1px solid #35475d;width:100%;margin:5px 0}
+.wm-inspector{width:248px;flex:none;min-width:0;display:flex;flex-direction:column;background:#151f2c;border-left:1px solid #35475d}
+.wm-inspector-head{display:flex;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid #35475d;font-size:13px;gap:8px}
+.wm-inspector-head button{padding:2px 8px;font-size:17px}
+.wm-inspector-body{overflow:auto;padding:12px;min-height:0}
+.wm-inspector label{font-size:12px;display:grid;gap:5px;align-items:center;margin:0 0 10px}
+.wm-inspector :is(input:not([type=checkbox]):not([type=range]),select,textarea){width:100%;min-width:0;border-radius:5px;border:1px solid #35475d;background:#0e1926;color:#e9eef7;padding:7px;font-size:12px}
+.wm-inspector input[type=color]{height:32px;padding:3px!important}
+.wm-inspector input[type=checkbox]{margin:0 5px 0 0}
+.wm-inspector label:has(input[type=checkbox]){display:flex}
+.wm-inspector .design-panel,.wm-inspector .design-fields{position:static;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;border:0;background:transparent;overflow:visible;box-shadow:none;max-height:none}
+.wm-inspector .design-panel button,.wm-inspector form button{font-size:12px;margin-bottom:6px;padding:7px}
+.wm-inspector .design-panel svg{height:96px;width:100%;margin-bottom:10px}
+.wm-inspector #design-help{white-space:normal;line-height:1.5;margin-top:8px}
+.wm-inspector .expanded-context,.wm-inspector .stamp-context{display:none!important}
+.wm-inspector form{display:grid;gap:8px}
+.wm-actions{display:flex;flex-wrap:wrap;gap:5px}
+.wm-inspector.collapsed{width:42px}
+.wm-inspector.collapsed .wm-inspector-body,.wm-inspector.collapsed strong{display:none}
+.wm-inspector.collapsed .wm-inspector-head{padding:8px}
+.wm-editor-body .stage-wrap{min-width:0;flex:1}
+.wm-rail button:focus-visible{outline:2px solid #9abfff;outline-offset:-2px}
+html[data-cb-theme="light"] .wm-rail,html[data-cb-theme="light"] .wm-inspector{background:#e4ebf3;border-color:#a7b8ca;color:#1d3348}
+html[data-cb-theme="light"] .wm-inspector :is(input:not([type=checkbox]):not([type=range]),select,textarea){background:#f7f9fc;color:#1d3348;border-color:#a7b8ca}
+html[data-cb-theme="light"] .wm-rail button:not(.active){color:#28445f}
+@media(max-width:850px){.wm-inspector{width:205px}.wm-rail{width:45px;padding:5px 3px}.wm-rail button{width:38px;height:38px}}
+@media(max-width:560px){.wm-inspector{width:165px}.wm-inspector-body{padding:8px}.wm-inspector-head{padding:8px}.wm-rail{width:40px}.wm-rail button{width:34px;height:34px;padding:6px}}

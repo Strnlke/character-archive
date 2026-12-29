@@ -1,3 +1,33 @@
+# Character Bookshelf v4.8 — World Maps Overhaul
+
+**December 28, 2026 | Base: complete v4.7.6. QA candidate; not deployed.**
+
+### World Maps
+- Dedicated vertical, icon-based tool rail with hover labels and keyboard shortcuts: Z Select/Move, C Copy, V Paste, X Delete object, A Pencil, B Roads and Paths, D Text, F Stamps, Q Terrain, W Eraser. Buildings and measuring have their own tools. Existing Ctrl+C/V/D/Z/Y and Ctrl+Shift+Z remain. Text fields suppress tool shortcuts. No map deletion is bound to X.
+- Fixed, collapsible inspector on the right; map list on the left; canvas between them. Tool options and object properties no longer appear in a shifting submenu above the canvas. One click selects; drag an object to move it or empty space to pan; double-click opens text editing or geometry/property editing. Properties include dimensions, scale, text size, color, name/notes, road width/style/markings, layer, and rotation with numeric entry and a slider where applicable. Apply commits one change; duplicates are independent.
+- Repeat terrain/building placement defaults on, remains on across tool changes, and can be turned off. Pencil, stamp, text tools remain active. Point-to-point roads commit valid paths when changing tools; insufficient points require Finish or explicit Cancel/Esc. Draft point undo is separate from committed map undo; committed changes, manual controls, and completed move gestures have individual checkpoints.
+- Editable cubic road segments: select the segment diamond, choose Curve or Straighten, drag the square handles or round anchors; Insert anchor splits a cubic exactly and Remove anchor joins adjacent segments with a straight segment. Auto-smoothed legacy roads retain their appearance until manual segment editing replaces automatic smoothing. Freehand and snap/marking options are retained. Curve control pairs are optional additive fields in existing schema 2, validated and preserved by copying, saving, combining and recovery. Earlier releases will not render manual curves; keep the pre-update backup for rollback.
+- Maps > Copy visible area creates a new independent map and new family, with the same owner and calibration, new object IDs, cropped source image (if present), and translated editable annotations. Intersecting objects crossing the boundary remain whole and visually clipped; a conservative object-bound estimate may include some additional off-canvas geometry. It never edits the source map. Missing source image must be re-linked first. A generated source PNG is also downloaded for recovery. Minimum area 100 x 100 map units.
+- New map import accepts simple self-contained static SVG and JPEG XL when the browser can decode it. Both are rasterized to a verified PNG, and a PNG copy is downloaded for emergency re-linking. SVG scripts, external resources, external declarations, animation and embedded stylesheets are rejected. JPEG XL has no bundled decoder; unsupported browsers show conversion instructions. Existing PNG, JPEG and WebP handling remains. Converted images are subject to 64 MiB / 35 million pixels / 100–12000 px per side limits.
+
+### Manuscript
+- Typography-tolerant Find matches straight and curly double quotes and apostrophes in either direction, even across text nodes. Previous whitespace, invisible formatting and Latin presentation ligature folding remain. Case behavior and exact original highlight offsets remain; periods, question marks, dashes, accents and other punctuation are significant. No manuscript content is changed.
+
+### Scope and data
+- Delete icons, gallery, global navigation layout and its January 3 freeze, settings, writer setup, storage and previously verified recovery behavior remain unchanged. Mobile overhaul/performance tuning is deferred. Maps still save to verified writer-folder files with no browser-only fallback. The source-image PNG downloads are local files, not network uploads. No user writer content is packaged.
+
+### Verification
+- 245/245 Node checks passed (231 baseline checks including only intentional version assertion updates, plus 14 new tests). New tests cover curves, anchor insertion/removal, rotation, snap, validation, independent region copy, real HTML control IDs, a stubbed map state/undo sequence and full typography-tolerant matching. Root JavaScript/module syntax passed; HTML IDs unique. Live Chromium/Edge rendering, pointer behavior, real file-picker JPEG XL/SVG decoding, and real removable-drive smoke test remain **unverified** because the local browser executable is unavailable. A browser acceptance fixture is included for a working Chromium installation.
+
+## Install and verify
+
+1. Back up the writer folder and freeze the v4.7.6 app.
+2. Extract the update-only ZIP into the complete v4.7.6 repository root, preserving paths, then commit/deploy normally. Do not upload writer files. Refresh and confirm v4.8.
+3. Use a disposable novel/map for the road, undo, transform, region-copy and import acceptance checks; test the manuscript Find on your existing manuscript without editing it.
+4. Wait for verified Saved status; reopen maps and confirm curves and changes travel with the writer folder. For rollback, use the old application and the pre-update writer backup rather than relying on old software to render manual curves.
+
+---
+
 # Character Bookshelf v4.7.6 — Delete Icon and Manuscript Ligature Hotfix
 
 **December 28, 2026 | Base: complete v4.7.5. QA candidate; not deployed.**

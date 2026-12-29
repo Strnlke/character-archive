@@ -119,3 +119,12 @@ test('all Latin presentation ligatures expand, repeated pieces of one glyph do n
  assert.equal(fixture(['\ufb02ower']).find('lower')[0].toString(),'\ufb02ower');
  assert.equal(fixture(['\u00b2 \u2460']).find('2').length,0);
 });
+test('typography-tolerant Find matches straight and smart quotation marks across text nodes',()=>{
+ const f=fixture(['Before. “They usually grow over there by the trail head.','” Then it’s done.']);
+ assert.equal(f.find('They usually grow over there by the trail head."')[0].toString(),'They usually grow over there by the trail head.”');
+ assert.equal(f.find("it's done.")[0].toString(),'it’s done.');
+ assert.equal(f.find('“They usually grow over there by the trail head.”')[0].toString(),'“They usually grow over there by the trail head.”');
+ assert.equal(f.find('trail head?').length,0);
+ assert.equal(fixture(['"Hi"']).find('“Hi”')[0].toString(),'"Hi"');
+ assert.equal(fixture(['a—b']).find('a-b').length,0);
+});

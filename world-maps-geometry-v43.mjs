@@ -81,14 +81,14 @@ export function smoothPoints(points,closed=false){if(points.length<3)return poin
 export function pathFor(points,closed=false,smooth=false){const p=smooth?smoothPoints(points,closed):points;return p.length?'M'+p.map(q=>q.map(round).join(' ')).join('L')+(closed?'Z':''):'';}
 export function routeLength(points){return points.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p[0]-points[i][0],p[1]-points[i][1]),0)}
 export function rotatePoints(points,degrees){const b=bounds(points),r=degrees*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return points.map(([x,y])=>[round(b.x+(x-b.x)*c-(y-b.y)*s),round(b.y+(x-b.x)*s+(y-b.y)*c)])}
-export function snapRoadPoint(point,roads,tolerance){let best=point,d=tolerance;for(const road of roads){const points=road.smooth?smoothPoints(road.points):road.points;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((point[0]-a[0])*dx+(point[1]-a[1])*dy)/(dx*dx+dy*dy||1))),p=[a[0]+t*dx,a[1]+t*dy],dist=Math.hypot(point[0]-p[0],point[1]-p[1]);if(dist<d){best=p;d=dist}}}return best.map(round)}
+export function snapRoadPoint(point,roads,tolerance){let best=point,d=tolerance;for(const road of roads){const points=roadSamples(road);for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((point[0]-a[0])*dx+(point[1]-a[1])*dy)/(dx*dx+dy*dy||1))),p=[a[0]+t*dx,a[1]+t*dy],dist=Math.hypot(point[0]-p[0],point[1]-p[1]);if(dist<d){best=p;d=dist}}}return best.map(round)}
 export function expandedObject(o){return o.kind==='road'||o.kind==='building'||(o.kind==='shape'&&Array.isArray(o.rings))}
 export function markExpanded(map){if(map.canvas.calibration||map.objects.some(expandedObject))map.schema=2;return map}
 export function validateExpanded(map){
  const num=(n,min=-1e7,max=1e7)=>Number.isFinite(n)&&n>=min&&n<=max;
  const pts=(p,min)=>Array.isArray(p)&&p.length>=min&&p.length<=MAX_POINTS&&p.every(q=>Array.isArray(q)&&q.length===2&&q.every(v=>num(v)));
  let total=0;for(const o of map.objects){if(o.kind==='shape'&&o.rings!==undefined&&!Array.isArray(o.rings))throw Error('Invalid closed boundary');if(!expandedObject(o))continue;if(map.schema!==2)throw Error('Expanded map objects require schema 2');
-  if(o.kind==='road'){if(!pts(o.points,2)||!Object.hasOwn(ROAD_STYLES,o.style)||!num(o.width,.1,10000))throw Error('Invalid road geometry');total+=o.points.length;}
+  if(o.kind==='road'){if(!pts(o.points,2)||!Object.hasOwn(ROAD_STYLES,o.style)||!num(o.width,.1,10000))throw Error('Invalid road geometry');total+=o.points.length;if(o.curves!==undefined){if(!Array.isArray(o.curves)||o.curves.length!==o.points.length-1||!o.curves.every(c=>c===null||(c&&['out','in'].every(k=>Array.isArray(c[k])&&c[k].length===2&&c[k].every(v=>num(v))))))throw Error('Invalid road curve controls');total+=o.curves.filter(Boolean).length*2;}}
   else {if(!num(o.x)||!num(o.y)||!num(o.w,.001,1e6)||!num(o.h,.001,1e6)||!num(o.rotation||0))throw Error('Invalid expanded shape dimensions');
    if(o.kind==='building'&&!Object.hasOwn(BUILDINGS,o.asset)&&o.asset!=='custom')throw Error('Unknown building template');
    if(o.rings!==undefined){if(!Array.isArray(o.rings)||!o.rings.length||o.rings.length>8||!o.rings.every(r=>pts(r,3)))throw Error('Invalid closed boundary');total+=o.rings.reduce((s,r)=>s+r.length,0);}else if(o.kind==='building'&&o.asset==='custom')throw Error('Missing custom boundary');
@@ -98,3 +98,16 @@ export function validateExpanded(map){
  if(total>200000)throw Error('Map geometry exceeds 200,000 saved points');
  const c=map.canvas.calibration;if(c&&(map.schema!==2||!num(c.unitsPerPixel,1e-12,1e12)||!['ft','m','mi','km'].includes(c.unit)))throw Error('Invalid map calibration');
 }
+
+// 4.8: segment-local cubic controls are relative to their respective anchors.
+// Legacy smooth routes retain their original appearance until explicitly edited.
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1]], mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+export function roadControls(road,i){const a=road.points[i],b=road.points[i+1],c=road.curves?.[i];return c?[a,add(a,c.out),add(b,c.in),b]:[a,mix(a,b,1/3),mix(a,b,2/3),b]}
+export function roadSegmentPoint(road,i,t=.5){const [a,b,c,d]=roadControls(road,i),ab=mix(a,b,t),bc=mix(b,c,t),cd=mix(c,d,t);return mix(mix(ab,bc,t),mix(bc,cd,t),t)}
+export function roadCurvePath(road){if(!road.curves)return pathFor(road.points,false,road.smooth);let d='M'+road.points[0].map(round).join(' ');for(let i=0;i<road.points.length-1;i++){const [,b,c,end]=roadControls(road,i);d+=road.curves[i]?'C'+[b,c,end].map(p=>p.map(round).join(' ')).join(' '):'L'+end.map(round).join(' ')}return d}
+export function roadSamples(road){if(!road.curves)return road.smooth?smoothPoints(road.points):road.points;const out=[road.points[0]];for(let i=0;i<road.points.length-1;i++){if(road.curves[i])for(let k=1;k<=16;k++)out.push(roadSegmentPoint(road,i,k/16));else out.push(road.points[i+1]);}return out}
+function initCurves(road){if(!road.curves){road.curves=Array(road.points.length-1).fill(null);road.smooth=false}}
+export function setRoadCurve(road,i,curved){if(!Number.isInteger(i)||i<0||i>=road.points.length-1)throw Error('Select a road segment.');initCurves(road);if(!curved){road.curves[i]=null;return}if(road.curves[i])return;const [dx,dy]=sub(road.points[i+1],road.points[i]);road.curves[i]={out:[dx/3-dy*.20,dy/3+dx*.20],in:[-dx/3-dy*.20,-dy/3+dx*.20]}}
+export function insertRoadAnchor(road,i){if(!Number.isInteger(i)||i<0||i>=road.points.length-1||road.points.length>=MAX_POINTS)throw Error('Cannot insert anchor here.');initCurves(road);const [a,b,c,d]=roadControls(road,i),ab=mix(a,b,.5),bc=mix(b,c,.5),cd=mix(c,d,.5),abc=mix(ab,bc,.5),bcd=mix(bc,cd,.5),mid=mix(abc,bcd,.5);const curved=road.curves[i];road.points.splice(i+1,0,mid);road.curves.splice(i,1,curved?{out:sub(ab,a),in:sub(abc,mid)}:null,curved?{out:sub(bcd,mid),in:sub(cd,d)}:null);return i+1}
+export function removeRoadAnchor(road,i){if(!Number.isInteger(i)||i<0||i>=road.points.length||road.points.length<=2)throw Error('Roads need at least two anchors.');initCurves(road);if(i===0)road.curves.shift();else if(i===road.points.length-1)road.curves.pop();else road.curves.splice(i-1,2,null);road.points.splice(i,1)}
+export function rotateRoad(road,degrees){road.points=rotatePoints(road.points,degrees);const r=degrees*Math.PI/180,c=Math.cos(r),s=Math.sin(r);if(road.curves)for(const v of road.curves)if(v)for(const key of ['out','in']){const [x,y]=v[key];v[key]=[x*c-y*s,x*s+y*c]}}
