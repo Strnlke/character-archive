@@ -1,4 +1,5 @@
-import {assetBounds} from './world-maps-assets-v485.mjs?v=4.8.6';
+import {rekeyNetworkCopies} from './world-maps-network-v49.mjs?v=4.9';
+import {assetBounds} from './world-maps-assets-v485.mjs?v=4.9';
 export function translateAsset(o,dx,dy){
  const next=structuredClone(o);
  if(['road','stroke'].includes(next.kind))next.points=next.points.map(([x,y])=>[x+dx,y+dy]);
@@ -30,5 +31,5 @@ export function nearbyOffset(objects,canvas){
 }
 export function duplicateAssets(objects,canvas,makeId){
  const [dx,dy]=nearbyOffset(objects,canvas);
- return objects.map(o=>({...translateAsset(o,dx,dy),id:makeId(),source:null}));
+ return rekeyNetworkCopies(objects.map(o=>({...translateAsset(o,dx,dy),id:makeId(),source:null})),makeId);
 }

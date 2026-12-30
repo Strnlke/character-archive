@@ -1,6 +1,6 @@
 /* Persistent editing conventions; existing object IDs and map schema remain intact. */
-import {roadCurvePath,roadSegmentPoint,insertRoadAnchor,removeRoadAnchor,setRoadCurve,MAX_POINTS} from './world-maps-geometry-v43.mjs?v=4.8.6';
-import {bendRoadSegment} from './world-maps-live-v481.mjs?v=4.8.6';
+import {roadCurvePath,roadSegmentPoint,insertRoadAnchor,removeRoadAnchor,setRoadCurve,MAX_POINTS} from './world-maps-geometry-v43.mjs?v=4.9';
+import {bendRoadSegment} from './world-maps-live-v481.mjs?v=4.9';
 export const objectLocked=o=>!!o&&(o.locked??(o.kind==='shape'));
 export const PENCIL_STYLES=Object.freeze({solid:'Solid',dashed:'Dashed',dotted:'Dotted',dashdot:'Dash-dot'});
 export const PENCIL_CAPS=Object.freeze({round:'Rounded',butt:'Flat',square:'Square'});

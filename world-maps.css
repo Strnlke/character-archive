@@ -185,3 +185,11 @@ html[data-cb-theme=light] body.cb-global-map-toolbar .toolbar{background:#e1e8f0
 #wm-locked-results{margin:3px 0}
 #wm-parking-reset{width:100%;margin:0 0 10px}
 html[data-cb-theme=light] :is(.wm-rail,.wm-inspector-body,.wm-font-options,#wm-locked-list,.sidebar-list){scrollbar-color:#9cabbc transparent}
+
+/* 4.9 geometry-following selection, group transform and road network inspector */
+.wm-handle[data-group-corner="1,-1"],.wm-handle[data-group-corner="-1,1"]{cursor:nesw-resize}
+#wm-group-size,#wm-junction-controls{margin:9px 0;padding-top:8px;border-top:1px solid color-mix(in srgb,currentColor 15%,transparent)}
+#wm-group-size label,#wm-junction-controls label{display:block;margin:0 0 7px;white-space:normal}
+#wm-group-size label:has(input[type=checkbox]){display:flex;align-items:center;gap:6px}
+#wm-road-network .wm-actions{gap:5px;flex-wrap:wrap}
+#wm-road-network .wm-actions button{flex:1 1 auto}

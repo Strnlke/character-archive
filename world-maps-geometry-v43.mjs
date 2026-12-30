@@ -3,6 +3,11 @@ export const MAX_POINTS=2048;
 export const ROAD_STYLES={residential:{width:12,color:'#9da3a6',markings:false},main:{width:20,color:'#91999e',markings:true},highway:{width:34,color:'#89939a',markings:true},dirt:{width:12,color:'#bd9a70',markings:false},path:{width:5,color:'#cbbd9a',markings:false},rail:{width:10,color:'#797e81',markings:false}};
 // Normalized footprints: body and optional roof/detail paths, in a [-.5,.5] square.
 export const BUILDINGS={
+ 'roundabout-grass':['M-.5 0A.5 .5 0 1 0 .5 0A.5 .5 0 1 0 -.5 0',''],
+ 'roundabout-concrete':['M-.5 0A.5 .5 0 1 0 .5 0A.5 .5 0 1 0 -.5 0',''],
+ 'roundabout-plants':['M-.5 0A.5 .5 0 1 0 .5 0A.5 .5 0 1 0 -.5 0',''],
+ 'traffic-stop':['M-.2 -.5H.2L.5 -.2V.2L.2 .5H-.2L-.5 .2V-.2Z',''],
+ 'traffic-light':['M-.25 -.5H.25V.5H-.25Z',''],
  house:['M-.5 -.5H.5V.5H-.5Z','M-.5 -.5L0 0 .5 -.5M-.5 .5L0 0 .5 .5M0 -.5V.5'],
  largeHouse:['M-.5 -.5H.1V-.22H.5V.5H-.5Z','M-.5 -.5L-.2 -.15 .1 -.5M-.2 -.15V.5M.1 -.22L.5 .14 .1 .5'],
  apartments:['M-.5 -.5H.5V.5H-.5Z','M-.25 -.5V.5M0 -.5V.5M.25 -.5V.5'],
@@ -26,8 +31,8 @@ export const BUILDINGS={
  tower:['M-.5 0A.5 .5 0 1 0 .5 0A.5 .5 0 1 0 -.5 0','M-.3 0A.3 .3 0 1 0 .3 0A.3 .3 0 1 0 -.3 0'],
  rectangle:['M-.5 -.5H.5V.5H-.5Z',''],circle:['M-.5 0A.5 .5 0 1 0 .5 0A.5 .5 0 1 0 -.5 0',''],
  lshape:['M-.5 -.5H0V0H.5V.5H-.5Z',''],tshape:['M-.5 -.5H.5V0H.15V.5H-.15V0H-.5Z',''],ushape:['M-.5 -.5H-.2V.15H.2V-.5H.5V.5H-.5Z','']};
-export const BUILDING_NAMES={largeHouse:'Large house',lshape:'L-shaped',tshape:'T-shaped',ushape:'U-shaped',gas:'Gas station',parking:'Parking Lot','parking-blank':'Lot','parking-space':'Parking space',sports:'Sports field',tower:'Water tower',police:'Police station',fire:'Fire station'};
-export const buildingColor=a=>a==='parking-space'?'#f2ecda':['park','sports'].includes(a)?'#79966c':['parking','parking-blank','parking-space','bridge'].includes(a)?'#929ba0':['hospital','office','warehouse','apartments','police','tower'].includes(a)?'#a7b6bf':a==='fire'?'#b47a69':'#b7a18a';
+export const BUILDING_NAMES={'roundabout-grass':'Roundabout · grass','roundabout-concrete':'Roundabout · concrete','roundabout-plants':'Roundabout · plants','traffic-stop':'Stop sign','traffic-light':'Traffic light',largeHouse:'Large house',lshape:'L-shaped',tshape:'T-shaped',ushape:'U-shaped',gas:'Gas station',parking:'Parking Lot','parking-blank':'Lot','parking-space':'Parking space',sports:'Sports field',tower:'Water tower',police:'Police station',fire:'Fire station'};
+export const buildingColor=a=>a.startsWith('roundabout-')?'#929ba0':a==='traffic-stop'?'#b94945':a==='traffic-light'?'#31424b':a==='parking-space'?'#f2ecda':['park','sports'].includes(a)?'#79966c':['parking','parking-blank','parking-space','bridge'].includes(a)?'#929ba0':['hospital','office','warehouse','apartments','police','tower'].includes(a)?'#a7b6bf':a==='fire'?'#b47a69':'#b7a18a';
 const round=n=>Math.round(n*10000)/10000;
 function random(seed){let n=seed>>>0;return ()=>{n=(n+0x6D2B79F5)>>>0;let t=Math.imul(n^(n>>>15),n|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}}
 // Synthetic elevation contours, not copied terrestrial outlines. The broad landform
@@ -90,7 +95,7 @@ export function validateExpanded(map){
  const num=(n,min=-1e7,max=1e7)=>Number.isFinite(n)&&n>=min&&n<=max;
  const pts=(p,min)=>Array.isArray(p)&&p.length>=min&&p.length<=MAX_POINTS&&p.every(q=>Array.isArray(q)&&q.length===2&&q.every(v=>num(v)));
  let total=0;for(const o of map.objects){if(o.kind==='shape'&&o.rings!==undefined&&!Array.isArray(o.rings))throw Error('Invalid closed boundary');if(!expandedObject(o))continue;if(map.schema!==2)throw Error('Expanded map objects require schema 2');
-  if(o.kind==='road'){if(!pts(o.points,2)||!Object.hasOwn(ROAD_STYLES,o.style)||!num(o.width,.1,10000))throw Error('Invalid road geometry');total+=o.points.length;if(o.curves!==undefined){if(!Array.isArray(o.curves)||o.curves.length!==o.points.length-1||!o.curves.every(c=>c===null||(c&&['out','in'].every(k=>Array.isArray(c[k])&&c[k].length===2&&c[k].every(v=>num(v))))))throw Error('Invalid road curve controls');total+=o.curves.filter(Boolean).length*2;}}
+  if(o.kind==='road'){if(o.networkId!==undefined&&(typeof o.networkId!=='string'||!o.networkId.length||o.networkId.length>150))throw Error('Invalid road link ID');if(!pts(o.points,2)||!Object.hasOwn(ROAD_STYLES,o.style)||!num(o.width,.1,10000))throw Error('Invalid road geometry');total+=o.points.length;if(o.curves!==undefined){if(!Array.isArray(o.curves)||o.curves.length!==o.points.length-1||!o.curves.every(c=>c===null||(c&&['out','in'].every(k=>Array.isArray(c[k])&&c[k].length===2&&c[k].every(v=>num(v))))))throw Error('Invalid road curve controls');total+=o.curves.filter(Boolean).length*2;}}
   else {if(!num(o.x)||!num(o.y)||!num(o.w,.001,1e6)||!num(o.h,.001,1e6)||!num(o.rotation||0))throw Error('Invalid expanded shape dimensions');
    if(o.kind==='building'&&!Object.hasOwn(BUILDINGS,o.asset)&&o.asset!=='custom')throw Error('Unknown building template');
    if(o.rings!==undefined){if(!Array.isArray(o.rings)||!o.rings.length||o.rings.length>8||!o.rings.every(r=>pts(r,3)))throw Error('Invalid closed boundary');total+=o.rings.reduce((s,r)=>s+r.length,0);}else if(o.kind==='building'&&o.asset==='custom')throw Error('Missing custom boundary');

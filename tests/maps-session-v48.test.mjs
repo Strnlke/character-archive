@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
+import * as network from '../world-maps-network-v49.mjs';
 import * as selection from '../world-maps-selection-v486.mjs';
 import * as assets from '../world-maps-assets-v485.mjs';
 import * as geometry from '../world-maps-geometry-v43.mjs';
@@ -39,7 +40,7 @@ function harness(){
  for(const [id,v] of Object.entries({'design-tool':'landmass','draw-method':'points','road-style':'main','stamp-kind':'tree','new-background':'parchment'}))nodes.get(id).value=v;
  const doc={getElementById:id=>{assert.ok(nodes.has(id),'Missing HTML element: '+id);return nodes.get(id)},createElement:tag=>new Node(tag),createElementNS:(_,tag)=>new Node(tag),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},body:new Node()};
  const win={addEventListener(){}};win.parent=win;
- const ctx=vm.createContext({...geometry,...core,...interactions,...imports,...region,...live,...refine,...editor,...assets,...selection,FONT_GROUPS,fontExportData,window:win,document:doc,structuredClone,console,crypto:globalThis.crypto,TextEncoder,Blob,URL,setTimeout:()=>1,clearTimeout(){}});
+ const ctx=vm.createContext({...geometry,...core,...interactions,...imports,...region,...live,...refine,...editor,...assets,...selection,...network,FONT_GROUPS,fontExportData,window:win,document:doc,structuredClone,console,crypto:globalThis.crypto,TextEncoder,Blob,URL,setTimeout:()=>1,clearTimeout(){}});
  vm.runInContext(script,ctx);
  const run=expr=>vm.runInContext(expr,ctx);
  // Startup ran the real no-map render. Use a controlled SVG stub for subsequent state tests.
@@ -205,4 +206,32 @@ test('parking duplicates progress along rotated width at actual scale, including
  run("current.objects=[{id:'a',kind:'building',asset:'parking-space',x:100,y:100,w:4.5,h:9,rotation:60}];markExpanded(current);setSelection(['a']);handleMapKey({key:'d',ctrlKey:true});handleMapKey({key:'d',ctrlKey:true})");
  assert.equal(run('current.objects.length'),3);assert.ok(Math.abs(run('current.objects[1].x-current.objects[0].x')-4.635*.5)<1e-8);
  assert.ok(Math.abs(run('current.objects[2].y-current.objects[1].y')-4.635*Math.sin(Math.PI/3))<1e-8);assert.equal(run('history.length'),2);
+});
+
+test('v4.9 rotated parking selection follows footprint and live group size commits one history step',()=>{
+ const {run,nodes}=harness();run("render=()=>updateInspector();current.objects=[{id:'a',kind:'building',asset:'parking-space',x:100,y:100,w:9,h:18,rotation:45},{id:'b',kind:'building',asset:'parking-space',x:120,y:120,w:9,h:18,rotation:45}];markExpanded(current);setSelection(['a','b']);render()");
+ const overlay=run("assetSelectionShape(current.objects[0],1,null)");assert.equal(overlay.children[0].tagName,'path');assert.match(overlay.children[0].attrs.transform,/rotate\(45\)/);
+ run("previewGroupSize('scale',150);previewGroupSize('scale',200)");assert.equal(run('current.objects[0].w'),18);assert.equal(run('current.objects[1].h'),36);assert.equal(run('history.length'),0);
+ run('commitLiveEdit()');assert.equal(run('history.length'),1);run('undo()');assert.equal(run('current.objects[0].w'),9);run('redo()');assert.equal(run('current.objects[0].w'),18);
+});
+test('v4.9 actual corner gesture transforms whole group and cancellation restores geometry',()=>{
+ const {run}=harness();run("current.objects=[{id:'a',kind:'building',asset:'parking-space',x:100,y:100,w:10,h:20},{id:'b',kind:'building',asset:'parking-space',x:120,y:100,w:10,h:20}];markExpanded(current);setSelection(['a','b']);render();pan={x:0,y:0,w:1000,h:800};const target={closest:s=>s==='[data-group-corner]'?{dataset:{groupCorner:'1,1'}}:null};const ev=(x,y)=>({button:0,pointerId:1,clientX:x,clientY:y,target,preventDefault(){}});pointerDown(ev(125,110));pointerMove(ev(155,130));pointerUp(ev(155,130))");assert.equal(run('current.objects[0].w'),20);assert.equal(run('current.objects[1].x-current.objects[0].x'),40);assert.equal(run('history.length'),1);
+ run('pointerDown(ev(155,130));pointerMove(ev(185,150));cancelGesture()');assert.equal(run('current.objects[0].w'),20);assert.equal(run('history.length'),1);
+});
+test('v4.9 linked roads select as group in Z, edit individual via double click, and unlink atomically',()=>{
+ const {run}=harness();run("current.objects=[{id:'a',kind:'road',style:'main',points:[[0,100],[100,100]],width:20},{id:'b',kind:'road',style:'residential',points:[[100,100],[200,100]],width:12}];markExpanded(current);setSelection(['a']);render();linkSelectedRoads(true)");
+ assert.equal(run('selectedObjects().length'),2);assert.equal(run('current.objects[0].networkId===current.objects[1].networkId'),true);assert.equal(run('history.length'),1);
+ run("doubleClickStage({target:{closest:()=>({getAttribute:()=> 'a'})},preventDefault(){}})");assert.equal(run('selectedObject().id'),'a');assert.equal(run('tool'),'edit-points');run("requestTool('navigate')");assert.equal(run('selectedObjects().length'),2);run('unlinkSelectedRoads()');assert.equal(run('current.objects[0].networkId'),undefined);assert.equal(run('history.length'),2);run('undo()');assert.ok(run('current.objects[0].networkId'));
+});
+test('v4.9 intersection controls are independent saved assets, replace and remove through inspector with undo',()=>{
+ const {run,nodes}=harness();run("render=()=>updateInspector();current.objects=[{id:'a',kind:'road',style:'main',points:[[100,0],[100,300]],width:20},{id:'b',kind:'road',style:'path',points:[[20,150],[100,150]],width:5}];markExpanded(current);setSelection(['a']);render()");assert.equal(run('activeJunctions.length'),1);
+ nodes.get('wm-junction-type').value='traffic-stop';nodes.get('wm-junction-type').onchange();assert.equal(run('current.objects.at(-1).asset'),'traffic-stop');assert.equal(run('current.objects.at(-1).x'),100);assert.equal(run('history.length'),1);
+ run("setJunctionControl('traffic-light')");assert.equal(run('current.objects.at(-1).asset'),'traffic-light');assert.equal(run('current.objects.length'),3);run("setJunctionControl('none')");assert.equal(run('current.objects.length'),2);run('undo()');assert.equal(run('current.objects.at(-1).asset'),'traffic-light');
+});
+test('v4.9 actual SVG road rendering includes generic masks and roundabout island, but exports no edit overlays',()=>{
+ const {run}=harness();run("current.objects=[{id:'a',kind:'road',style:'main',points:[[100,0],[100,300]],width:20,markings:true},{id:'b',kind:'road',style:'residential',points:[[20,150],[91,150]],width:9},{id:'r',kind:'building',asset:'roundabout-plants',x:200,y:150,w:100,h:100,fill:'#929ba0'},{id:'s',kind:'building',asset:'traffic-stop',x:100,y:150,w:10,h:10}];markExpanded(current);setSelection(['a','b']);const ex=makeCanvas({editorGrid:false}),ed=makeCanvas({editorGrid:true}),walk=n=>[n,...n.children.flatMap(walk)]");
+ assert.ok(run("walk(ex).some(n=>n.tagName==='mask')"));assert.ok(run("walk(ex).some(n=>n.tagName==='ellipse')"));assert.ok(run("walk(ex).some(n=>n.textContent==='STOP')"));assert.equal(run("walk(ex).filter(n=>n.attrs['data-id']).length"),0);assert.ok(run("walk(ed).some(n=>n.attrs['data-id']==='r')"));assert.equal(run("walk(ex).filter(n=>n.attrs['data-group-corner']).length"),0);
+});
+test('v4.9 road palette roundabout tile opens dedicated placement settings and creates independent editable asset',()=>{
+ const {run,nodes}=harness();nodes.get('wm-road-palette').children.find(b=>b.dataset.roundaboutChoice==='roundabout-concrete').onclick();assert.equal(run('designMode()'),'building');assert.equal(nodes.get('building-asset').value,'roundabout-concrete');assert.equal(nodes.get('building-width').value,'90');const o=run('placementObject(designMode(),{x:200,y:200})');assert.equal(o.asset,'roundabout-concrete');assert.equal(o.w,o.h);assert.equal(run('addDesignObject(placementObject(designMode(),{x:200,y:200}))'),true);assert.equal(run('current.objects.length'),1);
 });

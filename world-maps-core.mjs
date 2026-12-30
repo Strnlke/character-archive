@@ -1,5 +1,6 @@
-import {MAP_FONTS} from './world-maps-fonts-v484.mjs?v=4.8.6';
-import {generateRings, markExpanded, validateExpanded} from './world-maps-geometry-v43.mjs?v=4.8.6';
+import {rekeyNetworkCopies} from './world-maps-network-v49.mjs?v=4.9';
+import {MAP_FONTS} from './world-maps-fonts-v484.mjs?v=4.9';
+import {generateRings, markExpanded, validateExpanded} from './world-maps-geometry-v43.mjs?v=4.9';
 /* Character Bookshelf World Maps — pure, dependency-free data helpers.
    Schema 1 is additive and does not alter any existing Bookshelf files. */
 export const SCHEMA = 1;
@@ -19,7 +20,7 @@ export function duplicateMap(map,{scope=map.scope,owner=map.owner,title=`${map.t
  const m=clone(map),oldid=m.id,now=new Date().toISOString();
  m.id=id();m.scope=scope;m.owner=owner;m.title=title;m.createdAt=now;m.updatedAt=now;m.originId=oldid;
  m.combinedOf=combined?oldid:null;m.importedFrom=[];
- m.objects=m.objects.map(o=>({...o,id:id(),source:combined?{mapId:oldid,objectId:o.id}:null}));
+ m.objects=rekeyNetworkCopies(m.objects.map(o=>({...o,id:id(),source:combined?{mapId:oldid,objectId:o.id}:null})),id);
  if(m.baseImage) m.baseImage={...m.baseImage,storageFile:null,unlinked:true}; // caller may copy image into own storage
  return m;
 }
@@ -43,6 +44,7 @@ export function combine(target,source,selectedIds=null){
   next.objects.push({...clone(obj),id:id(),source:original});
   next.importedFrom.push(original);records.add(key);added++;
  }
+ rekeyNetworkCopies(next.objects.slice(target.objects.length),id);
  next.updatedAt=new Date().toISOString();
  markExpanded(next);validate(next);
  return {map:next,added,skipped};
@@ -64,6 +66,7 @@ export function validate(map){
  if(map.canvas.width>12000||map.canvas.height>12000||map.canvas.width<100||map.canvas.height<100)throw new Error('Unsupported canvas dimensions');
  if(map.objects.some(x=>typeof x.id!=='string'||!['shape','stroke','text','stamp','road','building'].includes(x.kind)))throw new Error('Invalid annotation object');
  for(const o of map.objects){
+  if(o.junctionControl!==undefined&&(typeof o.junctionControl!=='boolean'||o.kind!=='building'||!['traffic-stop','traffic-light'].includes(o.asset)))throw Error('Invalid intersection control');
   if(o.locked!==undefined&&typeof o.locked!=='boolean')throw Error('Invalid object lock');
   if(o.kind==='stroke'){
    if(o.lineStyle!==undefined&&!['solid','dashed','dotted','dashdot'].includes(o.lineStyle))throw Error('Invalid pencil style');

@@ -1,6 +1,7 @@
-import {isLot,lotRoute} from './world-maps-editor-v483.mjs?v=4.8.6';
-import {newMap,validate,id} from './world-maps-core.mjs?v=4.8.6';
-import {markExpanded,roadControls} from './world-maps-geometry-v43.mjs?v=4.8.6';
+import {rekeyNetworkCopies} from './world-maps-network-v49.mjs?v=4.9';
+import {isLot,lotRoute} from './world-maps-editor-v483.mjs?v=4.9';
+import {newMap,validate,id} from './world-maps-core.mjs?v=4.9';
+import {markExpanded,roadControls} from './world-maps-geometry-v43.mjs?v=4.9';
 // Intersect the viewport with the original canvas, rounding outward to whole pixels.
 export function visibleRegion(canvas,view){
  const x=Math.max(0,Math.floor(view.x)),y=Math.max(0,Math.floor(view.y)),right=Math.min(canvas.width,Math.ceil(view.x+view.w)),bottom=Math.min(canvas.height,Math.ceil(view.y+view.h));
@@ -19,5 +20,5 @@ export function copyRegion(source,region,title){
  if(![x,y,w,h].every(Number.isInteger)||x<0||y<0||w<100||h<100||x+w>source.canvas.width||y+h>source.canvas.height)throw Error('Invalid map region.');
  const map=newMap({title,scope:source.scope,owner:source.owner,width:w,height:h,background:source.canvas.background});map.originId=source.id;map.canvas.grid=source.canvas.grid;if(source.canvas.calibration)map.canvas.calibration=structuredClone(source.canvas.calibration);
  map.objects=source.objects.filter(o=>{const e=envelope(o);return e.r>=x&&e.l<=x+w&&e.b>=y&&e.t<=y+h}).map(o=>{const n=structuredClone(o);n.id=id();n.source=null;if(n.points)n.points=n.points.map(([a,b])=>[a-x,b-y]);else{n.x-=x;n.y-=y}return n});
- markExpanded(map);validate(map);return map;
+ rekeyNetworkCopies(map.objects,id);markExpanded(map);validate(map);return map;
 }
