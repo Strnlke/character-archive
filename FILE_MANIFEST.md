@@ -1,4 +1,4 @@
-# Character Bookshelf v4.9 release files
+# Character Bookshelf v4.9.1 release files
 
 SHA-256 hashes (manifest excludes itself).
 
@@ -46,14 +46,15 @@ SHA-256 hashes (manifest excludes itself).
 `07e62e0a2eda0d874d11e8fe956d2efd91c2d71e28ab13490a4f8aeca9074ec2`  `Character_Bookshelf_Project_Knowledge_v4.8.5.md`
 `ab4b4d8a764c710c161341307da934e7a8a11296c53ddfe963e7900374b0617f`  `Character_Bookshelf_Project_Knowledge_v4.8.6.md`
 `1b4fa0a9ba8ba3e0a588b0815b547751d0c7fd42ad2f47b0b534a178a67c1dae`  `Character_Bookshelf_Project_Knowledge_v4.8.md`
+`b3f870a61255700e474f2650935a95469710c3621676aca43147eede439c68d4`  `Character_Bookshelf_Project_Knowledge_v4.9.1.md`
 `1ba57872e24cb10e3a0f02b576350b6e4305bf80460dd4e03537a3eb92b44d55`  `Character_Bookshelf_Project_Knowledge_v4.9.md`
-`02896eda85cdba96ce234565da6999033362c33387e98f9cc57540f47123c839`  `QA_REPORT.md`
-`e2615e0dc887dd94cdd25a49c4b5bc608fc0ab1d020fa4e1ac2c3d1bbb559f04`  `QA_REPORT.pdf`
-`7893b21393fdaf151928973bc72e7cb25a72aa5131c1996f10847b42902b51f2`  `README.md`
-`6a0217677b9d3d373fafef7b96674cad448ae6d74e50c2e70b939380a2a86a75`  `RELEASE_HISTORY.md`
+`de1f6820dca81e53cbb53d60c648ee2f42c41d9146811c7d9be4cb0e193a6f53`  `QA_REPORT.md`
+`075c5709cac726463c50979fad1a603ba67c054f5ec2b996090ebc2c659f1c70`  `QA_REPORT.pdf`
+`b3f870a61255700e474f2650935a95469710c3621676aca43147eede439c68d4`  `README.md`
+`586281b75b5add96f3627f98ad6484170e3a3164b92bf40ac61da51d3b20c1e8`  `RELEASE_HISTORY.md`
 `3ee331a076140877f10016cb5eb0feefa11bf10c7eceb72698f2595f0a42f43e`  `THIRD_PARTY_LICENSES.md`
 `fc9b6129e7ba3f0e03c967dfa13d659a8cc0ecfa092baffdf4bc0bd5858d9122`  `adaptive-v461.css`
-`1313ad51c5b4f556e3703f6bc51efca34cc07b451e2472b07c9386e65f5d7a77`  `app.js`
+`0638e006155285abe8d043faa9e6f055215110792154264fd332b481c18a6a4e`  `app.js`
 `4bcf3f77f9e1ebf39c984835daf07b08a4ef94d909038fc2fa6aeba360b809dd`  `binder-v471.js`
 `078251c2ff6ef8186f95a35b72bac99282114ebc8043137ac36b006f6c83825b`  `bookshelf-v423.css`
 `23c809bf825cd12c3e73675eaca74d9468a9c0e487e5e9827a3ae61121d7afe5`  `bookshelf-v424.css`
@@ -122,14 +123,14 @@ SHA-256 hashes (manifest excludes itself).
 `6a372c348dc20c246b92d60b9bda3c0a9ffedc129790ed3f31faf89daa99d793`  `fonts/roboto/Roboto_400Regular_Italic.ttf`
 `4aaf8c5b661a386998c2e70cf2b87e2440f5404e0b8fd81164f0413fb3435ec6`  `fonts/roboto/Roboto_700Bold.ttf`
 `c6a5e7c224d3bf6698e5d3c124f0f0220cad20d5d413920447a96f033a0292ee`  `fonts/roboto/Roboto_700Bold_Italic.ttf`
-`a86feac70970b616cb3f5b6bb23a25e37ea2018ca255fbba551ac50e2cbb5c22`  `index.html`
+`85af229e0066cb211e5b3d10c2ddb4b340917676f41d4ac7cddad0340ccd398c`  `index.html`
 `94f3fbd46e87ff232b6ae2a648bbd021cfe0e960e4fac9ef11405be221c0952d`  `manuscript-v41.js`
 `2ee74af1d92f52bee12ec77221b1ed07956c8a450060210a4a080df5f1efdfa4`  `manuscript-v453.css`
 `766fe9aec08749d99148b44806d71bab96a44236e8837ec7e19def92d2189705`  `manuscript-v453.js`
 `47e31326355eed9053cbce8e275a8aff8241b4c79e32c8fd9ef2d692fd8867a6`  `map-fonts-v484.css`
 `a5c665757262f7627a31549976efb706cbc7e931a0a51753500a98f72877aadd`  `map-theme-v47.css`
 `6058e2445f9c8995d4e322c149e9ac39a3f8c576b769bfe76933f02d57446dfb`  `maps-host-v420.css`
-`472ba5c3eb13a49f29fd9b6d02aff606e6e44797728249ce382de147b875c2e2`  `maps-host-v420.js`
+`c97209c7d91bdffc31d70a91db00c6054a7bfc48a057ef77ad26d592a7d12978`  `maps-host-v420.js`
 `15dff71b928a767700453645a8a3ac266c37626982fc8bbbca782e49a7f410e8`  `mobile-v413.css`
 `8ebe665a34eaf526231d660141282332c2b50b4c4c5bb848ce2e560100bb55fc`  `mobile-v413.js`
 `27bb60103256cb8c66b5663a1f83768d9e2df68381af13521ba4dbbab5c6afb1`  `navigation-v464.css`
@@ -142,8 +143,8 @@ SHA-256 hashes (manifest excludes itself).
 `623bf6fff7283e27088704fbcf73c6d52c7505932e7b6c0c2dbf3cd810d661cc`  `series-v41.js`
 `dddc15e8d5c8aef8912a91fbb8b31e1fbe7bb95cd01a03f91d16e59b0433102c`  `styles.css`
 `168a83385ddc1c171d2313f71cceee2fd4c992f2d2fda1c530efd63a4d4bc698`  `tests/QA_BINDER_RESULTS.txt`
-`3f656386f4b90f19fe0b0fb0d5d11ecff6438c7bc356aad87e0cd8ef1aa96dcc`  `tests/QA_BROWSER_RESULTS.txt`
-`c34225b6eaecc5309388beb9bf2f55563f91d794b6ba4af88671aa8654c06b7e`  `tests/QA_NODE_RESULTS.txt`
+`77ad7ed3f23b1b498ef0c6b87062edb863e5fb27442c4e14329f543b5c5acb73`  `tests/QA_BROWSER_RESULTS.txt`
+`6c09b8f611e165e7554a31508e388991afb4da5da65c9e363cb9a60c385a51ae`  `tests/QA_NODE_RESULTS.txt`
 `b13b05e769a65e3235edb294f4d878e3471a08a7321378bc4b198f4b5bbf73c4`  `tests/binder-v471.test.mjs`
 `f8b92c2f50ddf36494aae2b5ac7764b818cffdb9e95a57a51427bd0d224b951e`  `tests/browser-v43.py`
 `9852a80ec07018f6c15d6fb2a197d1d5e895199556ab51bbb561d8791d460396`  `tests/browser-v432.py`
@@ -177,7 +178,7 @@ SHA-256 hashes (manifest excludes itself).
 `cc23efe8d390227fac1ab17cb36defd3abf109b0af438a5b3c5ca4d8463e484b`  `tests/browser-v484-locks-and-fonts.py`
 `613d9279fee1ccc63275b17856659877ce201697e9c02f9424b7a4c20ef17e51`  `tests/browser-v485-assets.py`
 `031bf67fa4ef56d696edde3c620d6f83a7709fe38bb6b89ff056ced4345186bc`  `tests/browser-v486-selection.py`
-`1967c53b8a73f6956b94b6cfef3a8f91b798a1aaefc2b3f94283351a9ada1940`  `tests/browser-v49-network.py`
+`a3357b32e5de0c5bb8310df815ebe4add559196a5ec053e88d7891d5295a7acc`  `tests/browser-v49-network.py`
 `22f17fa4ba03a12d7763f04fc28090ffd32d0b576bd0703135ed8f05d6cfad43`  `tests/build-theme-v47.py`
 `831a2cd613a3e596737bad9ce3dee69af9ff90a0ec11630b96551e43c0a229e9`  `tests/cancel-import-v428.test.mjs`
 `a8bedbde1e8efbd32dca5b6c53267bd070c6a30202354d3695ac010b97cd6281`  `tests/cover-title-v425.test.mjs`
@@ -189,7 +190,7 @@ SHA-256 hashes (manifest excludes itself).
 `37abb48f806246be2e4e9a351aed805f8d30ccb45d3b8479eaa55078b1b55884`  `tests/import-saved-maps-v427.test.mjs`
 `75a9a4e7a07ffcb312bf615c61519818fa20dbb44f2089c16f8576dd11ea356e`  `tests/interactions-v423.test.mjs`
 `41d1ee439683e137d2e527b7db6ee26f661c6fed917340f16487c7d46d1cefdf`  `tests/maintenance-v474.test.mjs`
-`3fd224d04d3f47b682a7574f7ab78808cd55ab08fa2479a0cdcb36b03bf7d99a`  `tests/map-startup-v422.test.mjs`
+`32ce9f0c7798fc777ee8fca9ae01b29dd641d3aa3377f249aa4a56f001d1c75b`  `tests/map-startup-v422.test.mjs`
 `db099bfea52a630423321190463a3fc5673c7ecd36cb3d574a38030c88845f94`  `tests/maps-assets-v485.test.mjs`
 `d7091da0ed4858cfdbf4b339372161280d3269535297b89616b559ac8b681498`  `tests/maps-core-v421.test.mjs`
 `4b299dbd649fafe28209cb5ed34a905be7f9904c2aff91b9fa986a9d6f442d7c`  `tests/maps-editor-v483.test.mjs`
@@ -198,16 +199,17 @@ SHA-256 hashes (manifest excludes itself).
 `21b139933c93ad2bfbd0644f3f205a7a8bb0dc28c868b6e5f0a4a9799dd19468`  `tests/maps-menu-v472.test.mjs`
 `bde0f8068f7f01246cfe1bd92c0d49070aff4244b243ee7f814f3215f9402a06`  `tests/maps-network-v49.test.mjs`
 `ade97b14a3a2b3abc19831924b66df30c5d78c0adc17fb61a8bac21b56f33d72`  `tests/maps-overhaul-v48.test.mjs`
+`aeddfa4a438f9a3edeffa9e4f922d8de98b2dcb85a7662955fa2dc468cac793a`  `tests/maps-refine-v491.test.mjs`
 `45fae99a7fef9c97c2b88bb844805c791acd19012fcd34029d64738c251f27f6`  `tests/maps-refinement-v482.test.mjs`
 `d56c0597092a86cd41141ef97ed7e8a46e5109395f479823a98c5713cf71774e`  `tests/maps-selection-v486.test.mjs`
-`4abd143679f3993597bf59e93efb19ea07f474883a68b79f846045d09b752d15`  `tests/maps-session-v48.test.mjs`
+`2c383ecba7f983b6d8f0105c3e980a977247c6056a33fd17eb4eb82e44d1c38d`  `tests/maps-session-v48.test.mjs`
 `059bb7da3644480cd7b736cc57205bcf8bd647428dca10664a5f61dbdd82182d`  `tests/navigation-v464-maps.test.mjs`
 `527c9ac7c8a1466fdfe2b20e71078971146668fdb6dddaebeebdae579f91db0d`  `tests/profile-parent-v4511.test.mjs`
 `ac1f7748835710bdf025860155c23fb0676db70e000b1f6583e6a4b35f34ea07`  `tests/storage-watch-v473.test.mjs`
-`c4b9dc260603636ba92a912a784de8c251f7add08d01ec304a5c62eb8cfd2949`  `tests/timeline-v46.test.mjs`
+`649ed55c88b85be6b009a8061473acb48b74bb2a2d46a3b111c450c95ed52e28`  `tests/timeline-v46.test.mjs`
 `030ad6d3ba90475f69d4eb147f31e4ee7fc9ed08316979ee6ee43ad16892533a`  `tests/tree-v44.test.mjs`
-`bf5a73c9f22726d4194e98c67a0102bba833879fdd17d5e6360783745682c775`  `tests/visual-v425.test.mjs`
-`3a6a9e12cad0300c06bb5517de3bfd22747c5fc0143489db0fc090631a00b739`  `tests/writer-discovery-v426.test.mjs`
+`ba3ad3e9b379c8da22578daed3bec367b795ad1b76cd9acd116d1ac9271a97e4`  `tests/visual-v425.test.mjs`
+`25b9aee0dd1cfc1d7ff028d6689f3379a5601d77df2864635a27cb4a7e3528f5`  `tests/writer-discovery-v426.test.mjs`
 `94536e28a93040f0eaabcf9530d73c34f4d6646ca75d71ff4b255ca2413098df`  `theme-v47.css`
 `3b720f03fe8eddc4b8e1bed2f21979fec34556ddfc083efe3e7f96e3cbe28801`  `theme-v47.js`
 `27ae8cd2cdffa77c47998421d821a3a392306d09e5c1b75e726305bc32f54cc8`  `timeline-v452.css`
@@ -266,24 +268,25 @@ SHA-256 hashes (manifest excludes itself).
 `01419e05d6246ef9353245b27097a8ee2e93410be37e0800b72fc7e4f62328c5`  `tutorial-assets/world-maps-v431-qa.png`
 `a0f5248f42f404c7ed7d49e433ec599d00be74438c3517d0f5f2ec1e001086c3`  `tutorial-assets/world-maps-v431-tools-qa.png`
 `9244e5e373dc83f0f283c84a5219528ef5e9e63c1f5ff27d9e6e3e64c021ab9c`  `tutorial-assets/world-maps-v432-drag-qa.png`
-`5de8d0e60dd253232ba4cbc5bfa126f94b30f67118ef2e99461ceea1b8efaf05`  `tutorial.html`
+`68b733c9d062c73f046c66b0efc3b10b3b9ab4c5354e482a032d611769c55b71`  `tutorial.html`
 `ec4ea230ae49a80e20fe0af60667924c1ec3f1ae8e6c9c992f283c9a309b0b2b`  `ui-v414.css`
 `ba6b086be6dcec2910b61c20762b7754d288493058406e8d4244d7c38583c30b`  `ui-v414.js`
-`f6544af1121f9aa62480a2d95013b67a16dca3c75566b1608bc3fa36d8bb189a`  `world-maps-assets-v485.mjs`
-`2e0596f49a2706525fb6bbca10dcae2abd2235d62e87bac58c0fe4f81404c3d7`  `world-maps-core.mjs`
-`f2590b5b8ae47dfd2e2a29bed4d27208a6d992a29a9465c4b25d47d8bd20014e`  `world-maps-editor-v483.mjs`
+`6216d8271f03d6bf1eb5d8608d0e06be49eb5eda65b44a8f5b03c361d6dd3b2a`  `world-maps-assets-v485.mjs`
+`2b51d75034574e68bba9e61f8a50228f61351abbd861eb988fd24b489e5ccc2c`  `world-maps-core.mjs`
+`5b3f429835d7888c4d8bec8551c331f06efa84c9f0cc636ac959d206554d0335`  `world-maps-editor-v483.mjs`
 `e458d05f100a45dd397c1f290a33748f1d1d35fe87fad5b87dd276eb443f4bc0`  `world-maps-fonts-v484.mjs`
-`f82146ec136655dbfd7363ffc27690e554df50513eb6f40dd5dddf252c8694a8`  `world-maps-geometry-v43.mjs`
-`d1c7da546d835edf3def73038ceca7e4b230f7cb4b9b7d514fb2014b82c521ed`  `world-maps-import-v427.mjs`
+`d08e4bff7b270fbbfa50a441305611c8076e9a7dfe80af01fedd1fc7d94f3185`  `world-maps-geometry-v43.mjs`
+`43a2990c45af790408614bd805898beab87db15187eb55aa496a4c9dd2292d14`  `world-maps-import-v427.mjs`
 `d4a143b5f09c161c4a4ab46844b0ef7589bb0959eabdbdc787e462c604893296`  `world-maps-interactions-v423.mjs`
-`f0a8f20b36c38ad8005b846fa809a277b5abf1c45983ce08f13d2a1e1a2d19f8`  `world-maps-live-v481.mjs`
-`6335be9a8cccb9e3922f43d155bb46488b745f8359a047381be5723447fb59e6`  `world-maps-network-v49.mjs`
-`2ba4a93cacbf3f9362c2e3a95e7f990d19306f2d58cf96e8f27f521398d48fe5`  `world-maps-refinement-v482.mjs`
-`8f15e89706b989c698b2371419a2b4f45f8935337f1d339038bdc0ee36e1a9ad`  `world-maps-region-v48.mjs`
-`9487254f15d4b73835431656379d567ed490bfd4ec22b628254a8000faa76ff2`  `world-maps-selection-v486.mjs`
+`b38ad3eca28f5c29dfec3b5c0b37e91e27ecd9fa9933c4966508254c478ef806`  `world-maps-live-v481.mjs`
+`44a9e139250370adef7b37941b31041e4748fb82108d8a66ebdf7b9b15c35c12`  `world-maps-network-v49.mjs`
+`d9c33eeacc34372ecdf49efd591bcc8e2a8aa03b42fa046d048ecd7dfc70ed47`  `world-maps-refine-v491.mjs`
+`4b98289896f6682c002f97a81fef06f2ac8d2760ea227896c7d76040613eaf93`  `world-maps-refinement-v482.mjs`
+`4b29ab3a9a989485447c1b3009f74a2f780e011d48eb626a7215c866f9d7723c`  `world-maps-region-v48.mjs`
+`23c5375adf0d2bcf149dcd0ed749666bffba12bb174da0836abf9e10aced9410`  `world-maps-selection-v486.mjs`
 `de83abbdb3892599b7a5cb1d4956a193b59e85ae6caa37044dbd81c115051cec`  `world-maps.css`
-`716036be8d661d891ef59d66694594501006c2227a3ba47b5f048a9f40fb5b60`  `world-maps.html`
-`fa6c010ad7267acca3b993f67da49403d40af12f1e7a912ba9fe493f77f818cc`  `world-maps.js`
+`63b43b34fd6951ae912d9635f0d56dec860b8469f3c3e2b23a196e4b6a01f256`  `world-maps.html`
+`f396193cc12abf7d45cd6f146725cb9e39468f4dcd970243d852b68d2c985054`  `world-maps.js`
 `e714a31b7d3c4124b698b5d558a39871825a99960b0b804c3c3b8e514a93489c`  `writer-discovery-v426.css`
 `d5b90b71dd495f3f2a667fd7cd9fadac25d1bfe2d62f48a84cbdc905643941bb`  `writing-workspace-v47.css`
 `37f60a55a52794e3813ec8c71b33905ac1c75ce3350ed8f4baeaa345afa6c874`  `writing-workspace-v47.js`

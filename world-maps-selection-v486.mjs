@@ -1,5 +1,5 @@
-import {rekeyNetworkCopies} from './world-maps-network-v49.mjs?v=4.9';
-import {assetBounds} from './world-maps-assets-v485.mjs?v=4.9';
+import {rekeyNetworkCopies} from './world-maps-network-v49.mjs?v=4.9.1';
+import {assetBounds} from './world-maps-assets-v485.mjs?v=4.9.1';
 export function translateAsset(o,dx,dy){
  const next=structuredClone(o);
  if(['road','stroke'].includes(next.kind))next.points=next.points.map(([x,y])=>[x+dx,y+dy]);

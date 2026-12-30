@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.9';
+const APP_VERSION = '4.9.1';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.9.1','Road and Edit Refinement',['Edit-mode object movement and dependable Ctrl-click selection','Railway welding and live corner smoothing','Flared junctions and smaller, editable traffic controls']],
   ['4.9','Road Network Expansion',['Geometry-following selection and live group resizing','Connected road and railway links, cross-type junction rendering','Intersection stop signs and traffic lights; three roundabout island styles']],
   ['4.8.6','Multi-Selection & Duplication',['Ctrl-click to select multiple map assets','Group movement, copy, duplicate, delete and lock/unlock','Nearby size-aware parking-space duplication']],
   ['4.8.5','Asset & Interface Refinements',['Quiet, responsive map scrollbars','Search, locate and unlock individual locked assets','Matching parking-space defaults and proportional live resizing']],
@@ -4736,7 +4737,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.9','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.9.1','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }

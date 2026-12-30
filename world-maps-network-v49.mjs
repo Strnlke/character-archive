@@ -1,5 +1,5 @@
-import {roadSamples,roadControls,roadCurvePath,smoothPoints,MAX_POINTS,BUILDINGS} from './world-maps-geometry-v43.mjs?v=4.9';
-import {assetBounds,rectangularAsset} from './world-maps-assets-v485.mjs?v=4.9';
+import {roadSamples,roadControls,roadCurvePath,smoothPoints,MAX_POINTS,BUILDINGS} from './world-maps-geometry-v43.mjs?v=4.9.1';
+import {assetBounds,rectangularAsset} from './world-maps-assets-v485.mjs?v=4.9.1';
 const RAD=Math.PI/180,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const ROUNDABOUTS=['roundabout-grass','roundabout-concrete','roundabout-plants'];
 export const TRAFFIC_ASSETS=['traffic-stop','traffic-light'];
@@ -37,10 +37,10 @@ export function roadIndex(roads){
  };
  return {query,byId};
 }
-export function nearestRoadPoint(p,index,exclude=null,tolerance=8,width=0,approach=null){
+export function nearestRoadPoint(p,index,exclude=null,tolerance=8,width=0,approach=null,accept=null){
  let best=null,score=Infinity;
  for(const s of index.query(bbox(p,p,tolerance+Math.min(10000,width/2)))){
-  if(s.road.id===exclude)continue;
+  if(s.road.id===exclude||(accept&&!accept(s.road)))continue;
   const q=projection(p,s.a,s.b),d=dist(p,q),limit=Math.max(tolerance,(s.road.width||12)/2+Math.min(width/2,8)+2);
   if(d>limit||d>=score)continue;
   // Avoid surprising side-by-side parallel snapping when retroactively joining legacy ends.
@@ -56,8 +56,8 @@ export function snapNetworkEnds(road,index,tolerance=8){
  return next;
 }
 export function visibleRoad(road,index){
- if(road.roundabout)return road;
- const pts=road.points,first=nearestRoadPoint(pts[0],index,road.id,2,road.width,pts[1]),last=nearestRoadPoint(pts.at(-1),index,road.id,2,road.width,pts.at(-2));
+ if(road.roundabout||road.style==='rail')return road;
+ const pts=road.points,first=nearestRoadPoint(pts[0],index,road.id,2,road.width,pts[1],r=>r.style!=='rail'),last=nearestRoadPoint(pts.at(-1),index,road.id,2,road.width,pts.at(-2),r=>r.style!=='rail');
  if((!first||first.distance<.01)&&(!last||last.distance<.01))return road;
  const next={...road,points:road.smooth&&!road.curves?smoothPoints(pts):pts.map(p=>[...p]),smooth:false,curves:road.curves?.map(c=>c&&structuredClone(c))};
  if(first&&first.distance>=.01){next.points.unshift(first.point);if(next.curves)next.curves.unshift(null);}

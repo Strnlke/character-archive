@@ -30,9 +30,11 @@ try:
   page.keyboard.press('z');click(800,300)
   page.wait_for_function("document.querySelector('#wm-junction-select').options.length>0")
   page.select_option('#wm-junction-type','traffic-stop');save()
-  assert any(o.get('asset')=='traffic-stop' for o in record()['objects'])
+  assert any(o.get('asset')=='traffic-stop' and o['w']<=5.5 for o in record()['objects'])
   page.click('#wm-link-connected');save()
   assert len({o['networkId'] for o in record()['objects'] if o['kind']=='road'})==1
+  assert page.locator('[data-group-corner]').count()==0
+  page.keyboard.press('b')
   assert page.locator('[data-group-corner]').count()==4
   page.fill('#wm-group-scale','125');page.locator('#wm-group-scale').press('Tab');save()
   page.keyboard.press('Control+z');save()
