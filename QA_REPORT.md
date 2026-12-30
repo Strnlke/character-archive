@@ -1,21 +1,18 @@
-# Character Bookshelf v4.8.4 QA Report
+# Character Bookshelf v4.8.5 QA Report
+**December 29, 2026 | Package A | Private QA candidate**
 
-297/297 automated checks passed; syntax, entrypoint IDs, font file integrity and exact overlay passed; real browser acceptance pending.
+## Results
+**307/307 automated Node checks passed** (297 retained, 10 new). Existing version assertions updated only. New automated checks exercise locked asset list filtering, pagination, no-save locate, per-asset unlock/undo, stale map isolation, 9 x 18 bay consistency, live proportional sizing, explicit free sizing, reset, rotated corners and duplication. All JS/MJS parse, HTML entrypoint IDs are unique; local script/style paths resolve and release overlay is verified.
 
-## Asset locking
-Lock menu combines selected lock/unlock with Lock All and Unlock All. Bulk scope is the active map only; mixed states restored with one Undo/Redo. Empty/no-op operations do not checkpoint; failed validation rolls back without false success.
+## Scope
+Quiet, compact map scrollbars; locked asset browser in Lock options; matching bay placement; live proportional resize/reset. Blank Lot points remain freely editable. Existing maps, saved dimensions, font files, data/recovery format and global navigation are unchanged. Package B road changes are not included.
 
-## Typography and licensing
-26 grouped choices; 14 bundled SIL OFL families (47 unmodified TTF faces with original notices and matching SHA-256 provenance), 12 optional device fonts with fallback, six legacy IDs preserved. No proprietary font binaries. Live picker changes and JSON validation tested.
+## Limits
+Real browser acceptance attempted; Chromium executable is missing (exit 127). New Playwright fixture is syntax-checked, not executed end-to-end. Actual small-screen appearance, pointer behavior, exports and physical removable-drive acceptance require desktop testing. No commercial clearance: outstanding nested JSZip notices and other audit items are not resolved by Package A.
 
-## Export and compatibility
-SVG embeds used bundled font faces and license notices; PNG and PDF use the SVG pipeline. Screen and exported appearance require desktop QC. No schema migration or global navigation changes. Older versions do not recognize new font IDs.
-
-## Regression coverage
-297 automated checks passed, including 11 new tests. The two recovered-checkpoint failures were incorrect fixtures; corrected. Source syntax, unique entrypoint IDs, license hashes, baseline and exact overlay checks pass.
-
-## Desktop QC pending
-Chromium executable target missing (exit 127); the new browser fixture was syntax-checked but not run. Real browser UI, font loading, exported typography and physical USB removal remain unverified.
-
-## After-work smoke test
-Back up the writer folder. Overlay complete v4.8.3, confirm 4.8.4; test on a spare map. Lock all, pan, undo/redo, unlock all (including terrain), relock terrain; reopen. Place and edit a label with a bundled font; test SVG/PNG/PDF exports. Wait for Saved before removing USB. Verify before rebuilding Stern Lake.
+## Smoke test
+1. Back up writer folder and retain complete v4.8.4. Overlay the update-only archive on complete 4.8.4, reload, confirm 4.8.5.
+2. On Babynovo, inspect the rail at normal window height and fullscreen; every icon must remain accessible.
+3. On a disposable map, search/filter locked objects, locate (still locked), unlock one, undo/redo, test bulk actions and reopen.
+4. Place a standard parking space (9 x 18), scale to 50%, duplicate, corner-resize, turn off Keep proportions, edit one dimension, reset; verify Undo and saved persistence. Check marked lots and morphable blank Lots.
+5. Test old maps, fonts and export. Wait for Saved before unplugging a drive. Test before trusting production data.

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
+import * as assets from '../world-maps-assets-v485.mjs';
 import * as geometry from '../world-maps-geometry-v43.mjs';
 import * as core from '../world-maps-core.mjs';
 import * as interactions from '../world-maps-interactions-v423.mjs';
@@ -37,7 +38,7 @@ function harness(){
  for(const [id,v] of Object.entries({'design-tool':'landmass','draw-method':'points','road-style':'main','stamp-kind':'tree','new-background':'parchment'}))nodes.get(id).value=v;
  const doc={getElementById:id=>{assert.ok(nodes.has(id),'Missing HTML element: '+id);return nodes.get(id)},createElement:tag=>new Node(tag),createElementNS:(_,tag)=>new Node(tag),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},body:new Node()};
  const win={addEventListener(){}};win.parent=win;
- const ctx=vm.createContext({...geometry,...core,...interactions,...imports,...region,...live,...refine,...editor,FONT_GROUPS,fontExportData,window:win,document:doc,structuredClone,console,crypto:globalThis.crypto,TextEncoder,Blob,URL,setTimeout:()=>1,clearTimeout(){}});
+ const ctx=vm.createContext({...geometry,...core,...interactions,...imports,...region,...live,...refine,...editor,...assets,FONT_GROUPS,fontExportData,window:win,document:doc,structuredClone,console,crypto:globalThis.crypto,TextEncoder,Blob,URL,setTimeout:()=>1,clearTimeout(){}});
  vm.runInContext(script,ctx);
  const run=expr=>vm.runInContext(expr,ctx);
  // Startup ran the real no-map render. Use a controlled SVG stub for subsequent state tests.
@@ -110,4 +111,56 @@ test('keyboard operation of the font menu does not prematurely finish or cancel 
 test('actual selected-label font picker buttons update the saved font, and undo restores the original',()=>{
  const {run}=harness();run("current.objects=[{id:'t',kind:'text',x:20,y:20,text:'Elm Road',fontFamily:'sans'}];selectedId='t';requestTool('edit-points');const field=inspectorField($('wm-properties-fields'),'fontFamily','Typeface','sans','select',{options:MAP_FONTS});field._wmFontButtons.lora.onclick()");
  assert.equal(run('current.objects[0].fontFamily'),'lora');assert.equal(run('history.length'),1);assert.equal(run('field._wmFontSummary.textContent'),'Lora');run('undo()');assert.equal(run('current.objects[0].fontFamily'),'sans');
+});
+test('locked asset browser filters, locates without saving and individually unlocks with undo',()=>{
+ const {run,nodes}=harness();
+ run("current.objects=[{id:'land',kind:'shape',template:'rectangle',x:100,y:100,w:200,h:120},{id:'label',kind:'text',text:'Elm Road',x:800,y:500,locked:true},{id:'space',kind:'building',asset:'parking-space',w:9,h:18,x:300,y:200,locked:true}];markExpanded(current);requestTool('navigate');updateInspector();$('wm-lock-menu').open=true;refreshLockedList(true)");
+ assert.equal(nodes.get('wm-locked-list').children.length,3);
+ nodes.get('wm-locked-search').value='elm';nodes.get('wm-locked-search').oninput();
+ assert.equal(nodes.get('wm-locked-list').children.length,1);
+ const locate=nodes.get('wm-locked-list').children[0].children[0];locate.onclick();
+ assert.equal(run('selectedId'),'label');assert.equal(run('objectLocked(selectedObject())'),true);assert.equal(run('history.length'),0);assert.ok(run('pan.w<1600'));
+ run("$('wm-lock-menu').open=true;refreshLockedList(true)");
+ nodes.get('wm-locked-list').children[0].children[1].onclick();
+ assert.equal(run('objectLocked(selectedObject())'),false);assert.equal(run('history.length'),1);assert.ok(run('objectLocked(current.objects[0])'));assert.ok(run('objectLocked(current.objects[2])'));
+ run('undo()');assert.equal(run('objectLocked(selectedObject())'),true);
+});
+test('large locked lists paginate and stale map rows never mutate another map',()=>{
+ const {run,nodes}=harness();
+ run("current.objects=Array.from({length:205},(_,i)=>({id:'a'+i,kind:'stamp',asset:'tree',x:i,y:i,locked:true}));requestTool('navigate');updateInspector();$('wm-lock-menu').open=true;refreshLockedList(true)");
+ assert.equal(nodes.get('wm-locked-list').children.length,100);
+ nodes.get('wm-locked-more').onclick();assert.equal(nodes.get('wm-locked-list').children.length,200);
+ nodes.get('wm-locked-more').onclick();assert.equal(nodes.get('wm-locked-list').children.length,205);
+ const oldButton=nodes.get('wm-locked-list').children[0].children[1];
+ run("current=newMap();current.objects=[{id:'a0',kind:'stamp',asset:'tree',locked:true,x:10,y:10}];updateInspector()");oldButton.onclick();
+ assert.equal(run('objectLocked(current.objects[0])'),true);assert.equal(run('history.length'),0);
+});
+test('parking placement defaults match in both tools, live scale and reset maintain dimensions',()=>{
+ const {run,nodes}=harness();run("requestTool('stamp');chooseAssetTab('buildings')");
+ nodes.get('wm-building-grid').children.find(b=>b.dataset.assetChoice==='parking-space').onclick();
+ assert.equal(run('placementAssetObject({x:10,y:10}).h'),18);
+ nodes.get('wm-parking-scale').value='50';nodes.get('wm-parking-scale').oninput();
+ assert.equal(run('placementAssetObject({x:10,y:10}).w'),4.5);assert.equal(run('placementAssetObject({x:10,y:10}).h'),9);
+ nodes.get('wm-parking-proportions').checked=false;nodes.get('wm-parking-height').value='30';nodes.get('wm-parking-height').oninput();assert.equal(run('placementAssetObject({x:10,y:10}).w'),4.5);
+ nodes.get('wm-parking-reset').onclick();assert.equal(run('placementAssetObject({x:10,y:10}).w'),9);assert.equal(run('placementAssetObject({x:10,y:10}).h'),18);
+ run("requestTool('design','building');$('building-asset').value='parking-space';$('building-asset').onchange()");
+ assert.equal(run("placementObject('building',{x:10,y:10}).w"),9);assert.equal(run("placementObject('building',{x:10,y:10}).h"),18);
+});
+test('selected space slider edits live, with single undo, free dimensions opt-in and exact reset',()=>{
+ const {run}=harness();
+ run("current.objects=[{id:'p',kind:'building',asset:'parking-space',x:300,y:200,w:9,h:18,rotation:20}];markExpanded(current);selectedId='p';requestTool('edit-points');updateInspector();previewLiveProperty('sizeScale',75);previewLiveProperty('sizeScale',50)");
+ assert.equal(run('selectedObject().w'),4.5);assert.equal(run('selectedObject().h'),9);assert.equal(run('history.length'),0);
+ run('commitLiveEdit()');assert.equal(run('history.length'),1);
+ run('undo()');assert.equal(run('selectedObject().w'),9);assert.equal(run('selectedObject().h'),18);
+ run("resizeContext(selectedObject()).keep=false;previewLiveProperty('h',5);commitLiveEdit()");assert.equal(run('selectedObject().w'),9);assert.equal(run('selectedObject().h'),5);
+ run('resetSelectedParkingSize()');assert.equal(run('selectedObject().h'),18);assert.equal(run('selectedObject().rotation'),20);
+ run('undo()');assert.equal(run('selectedObject().h'),5);
+});
+test('parking corner gestures preserve proportions by default and free-resize only on opt-in',()=>{
+ const {run}=harness();
+ run("current.objects=[{id:'p',kind:'building',asset:'parking-space',x:100,y:100,w:20,h:40}];markExpanded(current);selectedId='p';requestTool('edit-points');pan={x:0,y:0,w:1000,h:800};const target={closest:s=>s==='[data-transform-corner]'?{dataset:{transformCorner:'1,1'}}:null};const evt=(x,y)=>({button:0,pointerId:1,clientX:x,clientY:y,target,preventDefault(){}});pointerDown(evt(110,120));pointerMove(evt(100,100));pointerUp(evt(100,100))");
+ assert.equal(run('selectedObject().w'),10);assert.equal(run('selectedObject().h'),20);assert.equal(run('history.length'),1);
+ run("resizeContext(selectedObject()).keep=false;pointerDown(evt(100,100));pointerMove(evt(120,90));pointerUp(evt(120,90))");
+ assert.equal(run('selectedObject().w'),30);assert.equal(run('selectedObject().h'),10);assert.equal(run('history.length'),2);
+ run('undo()');assert.equal(run('selectedObject().h'),20);
 });

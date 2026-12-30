@@ -1,6 +1,6 @@
-import {isLot,lotRoute} from './world-maps-editor-v483.mjs?v=4.8.4';
-import {newMap,validate,id} from './world-maps-core.mjs?v=4.8.4';
-import {markExpanded,roadControls} from './world-maps-geometry-v43.mjs?v=4.8.4';
+import {isLot,lotRoute} from './world-maps-editor-v483.mjs?v=4.8.5';
+import {newMap,validate,id} from './world-maps-core.mjs?v=4.8.5';
+import {markExpanded,roadControls} from './world-maps-geometry-v43.mjs?v=4.8.5';
 // Intersect the viewport with the original canvas, rounding outward to whole pixels.
 export function visibleRegion(canvas,view){
  const x=Math.max(0,Math.floor(view.x)),y=Math.max(0,Math.floor(view.y)),right=Math.min(canvas.width,Math.ceil(view.x+view.w)),bottom=Math.min(canvas.height,Math.ceil(view.y+view.h));

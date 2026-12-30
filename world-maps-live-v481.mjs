@@ -1,5 +1,5 @@
-import {roadControls,roadSegmentPoint,rotateRoad,rotatePoints} from './world-maps-geometry-v43.mjs?v=4.8.4';
-import {MAP_FONTS,FONT_STACKS} from './world-maps-fonts-v484.mjs?v=4.8.4';
+import {roadControls,roadSegmentPoint,rotateRoad,rotatePoints} from './world-maps-geometry-v43.mjs?v=4.8.5';
+import {MAP_FONTS,FONT_STACKS} from './world-maps-fonts-v484.mjs?v=4.8.5';
 export {MAP_FONTS,FONT_STACKS};
 export const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 export function bendRoadSegment(road,index,x,y){
@@ -20,9 +20,13 @@ export function transformHalfSize(obj){
 }
 const rotate=(x,y,deg)=>{const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return {x:x*c-y*s,y:x*s+y*c}};
 export function transformCorner(obj,sx,sy){const {hw,hh}=transformHalfSize(obj);const p=rotate(sx*hw,sy*hh,obj.rotation||0);return {x:obj.x+p.x,y:obj.y+p.y};}
-export function scaleFromCorner(original,sx,sy,target){
+export function scaleFromCorner(original,sx,sy,target,keepProportions=true){
  const {hw,hh}=transformHalfSize(original),anchor=transformCorner(original,-sx,-sy),r=original.rotation||0;
  const vec=rotate(target.x-anchor.x,target.y-anchor.y,-r),vx=sx*hw*2,vy=sy*hh*2;
+ if(original.kind!=='stamp'&&!keepProportions){
+  const w=clamp(sx*vec.x,.01,12000),h=clamp(sy*vec.y,.01,12000),shift=rotate(sx*w/2,sy*h/2,r);
+  return {...original,w,h,x:anchor.x+shift.x,y:anchor.y+shift.y};
+ }
  const min=original.kind==='stamp'?.01/(original.scale||1):Math.max(.01/original.w,.01/original.h);
  const max=original.kind==='stamp'?1000/(original.scale||1):Math.min(12000/original.w,12000/original.h);
  const f=clamp((vec.x*vx+vec.y*vy)/(vx*vx+vy*vy||1),Math.min(min,max),Math.max(min,max)),shift=rotate(sx*hw*f,sy*hh*f,r);

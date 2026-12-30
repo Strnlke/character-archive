@@ -1,5 +1,5 @@
-import {MAP_FONTS} from './world-maps-fonts-v484.mjs?v=4.8.4';
-import {generateRings, markExpanded, validateExpanded} from './world-maps-geometry-v43.mjs?v=4.8.4';
+import {MAP_FONTS} from './world-maps-fonts-v484.mjs?v=4.8.5';
+import {generateRings, markExpanded, validateExpanded} from './world-maps-geometry-v43.mjs?v=4.8.5';
 /* Character Bookshelf World Maps — pure, dependency-free data helpers.
    Schema 1 is additive and does not alter any existing Bookshelf files. */
 export const SCHEMA = 1;

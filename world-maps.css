@@ -163,3 +163,25 @@ html[data-cb-theme=light] body.cb-global-map-toolbar .toolbar{background:#e1e8f0
 
 /* v4.8.4 inspector menus: grouped, scrollable previews without a canvas overlay. */
 .wm-inspector-menu{width:100%}.wm-inspector-menu summary{width:100%;padding:8px 10px;font-size:13px;display:flex;justify-content:space-between;align-items:center}.wm-inspector-options{display:grid;gap:4px;padding:6px 0 0}.wm-inspector-options button{width:100%;text-align:left;font-size:13px;padding:8px 10px}.wm-inspector-options button[aria-pressed=true]{border-color:#8db5ec;background:#31567a}.wm-menu-divider{height:1px;background:currentColor;opacity:.2;margin:3px 0}.wm-font-field{font-size:12px;display:grid;gap:5px;margin-bottom:10px}.wm-font-options{max-height:330px;overflow-y:auto;overscroll-behavior:contain}.wm-font-group{font:600 11px system-ui,sans-serif;color:var(--muted,#8fa9c7);padding:7px 3px 2px}.wm-font-options button{font-size:15px;min-height:34px}.wm-font-picker summary{font-size:14px}
+
+/* 4.8.5 Quiet local scrollbars; rail buttons always fit the content width. */
+.wm-rail,.wm-inspector-body,.wm-font-options,#wm-locked-list,.sidebar-list {
+ scrollbar-width:thin;scrollbar-color:#53677e transparent;
+}
+.wm-rail::-webkit-scrollbar,.wm-inspector-body::-webkit-scrollbar,.wm-font-options::-webkit-scrollbar,#wm-locked-list::-webkit-scrollbar,.sidebar-list::-webkit-scrollbar{width:5px;height:5px}
+.wm-rail::-webkit-scrollbar-thumb,.wm-inspector-body::-webkit-scrollbar-thumb,.wm-font-options::-webkit-scrollbar-thumb,#wm-locked-list::-webkit-scrollbar-thumb,.sidebar-list::-webkit-scrollbar-thumb{background:#53677e;border-radius:8px}
+.wm-rail::-webkit-scrollbar-thumb:hover,.wm-inspector-body::-webkit-scrollbar-thumb:hover,.wm-font-options::-webkit-scrollbar-thumb:hover,#wm-locked-list::-webkit-scrollbar-thumb:hover,.sidebar-list::-webkit-scrollbar-thumb:hover{background:#89a2bc}
+.wm-rail{overflow-x:hidden;align-items:center;padding-inline:3px}
+.wm-rail button{width:100%;max-width:40px;min-width:0;box-sizing:border-box}
+@media(max-height:740px){.wm-rail{gap:2px;padding-block:4px}.wm-rail button{height:34px;padding:5px}.wm-rail svg{width:20px;height:20px}.wm-rail hr{margin:3px 0}}
+@media(max-height:575px){.wm-rail{gap:1px;padding-block:3px}.wm-rail button{height:29px;padding:4px}.wm-rail svg{width:18px;height:18px}.wm-rail hr{margin:2px 0}}
+#wm-locked-list{max-height:min(260px,34vh);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:grid;gap:5px}
+.wm-locked-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:stretch}
+.wm-locked-row button{min-width:0;padding:6px!important}
+.wm-locked-row button:first-child{display:grid;gap:2px;overflow:hidden}
+.wm-locked-row button:first-child span,.wm-locked-row button:first-child small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wm-locked-row button:last-child{width:auto;text-align:center;font-size:11px}
+.wm-locked-row small{font-size:10px;opacity:.72}
+#wm-locked-results{margin:3px 0}
+#wm-parking-reset{width:100%;margin:0 0 10px}
+html[data-cb-theme=light] :is(.wm-rail,.wm-inspector-body,.wm-font-options,#wm-locked-list,.sidebar-list){scrollbar-color:#9cabbc transparent}

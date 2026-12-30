@@ -1,3 +1,31 @@
+# Character Bookshelf v4.8.5 - Asset & Interface Refinements
+
+**December 29, 2026 | Base: complete v4.8.4 | Private QA release candidate; not deployed.**
+
+### Map-only interface
+- The rail, map list, inspector and scrollable inspector menus have quiet thin scrollbars, transparent tracks and muted thumb colors in dark and light themes. Rail buttons fit the available width without horizontal overflow; shorter viewports use smaller buttons and gaps. Global navigation remains unchanged.
+- The existing Lock options menu in Select/Move and Edit now includes a searchable, type-filtered list of locked assets. It includes implicitly locked terrain, user-supplied names or label text, type-based ordinal fallback names, and up to 100 results initially with Show more. Filtering covers the entire active map, not just the displayed rows. Locate zooms to the asset and highlights a locked selection without altering data; Unlock locates that same asset, releases its lock and registers exactly one verified autosave/undo transaction. Bulk actions remain unchanged. A stale row cannot mutate another map. Selecting the map or moving the viewport does not create an undo checkpoint.
+- The location frame uses geometric bounds (including road control points, rotated footprints, and curved Lot boundaries; text bounds are approximate). The asset's name or text is inserted as plain text, not HTML. Numbered fallback names are display-only and may change when objects are reordered; no name or ID is rewritten.
+
+### Parking and proportional sizing
+- Standalone parking spaces use the same shared 9 x 18 map-unit defaults as generated marked-lot bays in both the visual asset gallery and the older building placement control. These are map proportions, not calibrated engineering measurements. Existing spaces retain their actual saved dimensions; no conversion or migration is done.
+- Parking placement and the selected rectangular-asset Edit panel now provide a live Scale field/slider. Parking space scale uses the standard bay width as its 100% reference; other rectangular assets use a reference width from selection. Width/depth or width/height changes preserve the aspect ratio by default. Uncheck Keep proportions to explicitly permit independent width/height and corner resizing; corner resizing keeps the opposite corner fixed. Re-selecting an asset defaults back to proportional sizing. Size controls are session-only; width and height are the existing persisted fields. Scale changes use the current proportion, even after custom dimensions are chosen.
+- Reset to standard size restores a parking space to 9 x 18 without changing its location, rotation, color or lock state. Duplication preserves the exact current dimensions and rotation. Blank Lot point/edge morphing is intentionally still independent of proportional scale. Marked parking bays retain fixed dimensions when the overall Lot is resized; standalone spaces can be resized deliberately. Existing custom bay settings and lock protection are retained.
+
+### Verification and scope
+- 307/307 Node checks passed (297 prior plus 10 new); version-only assertions in four existing test files updated to v4.8.5. Focused tests cover locked list rendering/filter/pagination/locate/unlock, stale map isolation, standard bay geometry, gallery and legacy placement, live scale and reset, locked/explicit independent dimensions, rotated corners, duplicate dimensions and one-step Undo. All root JS/MJS syntax and HTML entrypoint IDs/local paths checked. New browser acceptance fixture syntax-checked; real browser test attempted but Chromium cannot launch (missing executable, exit 127). Visual layout on Babynovo, real mouse interaction, and physical USB acceptance remain pending. No writer files modified.
+- This is Package A only. Road Network Expansion (smart junctions, intersection controls, roundabouts, road/path linking) is reserved for v4.9 after the writing goal. No map schema, font assets, recovery design, or third-party dependency payload changes.
+- Outstanding v4.8.4 IP/licensing audit items, including nested JSZip license notices, remain unresolved and must be handled before public/commercial distribution. Package is for private testing and development.
+
+## Install and smoke test
+1. Back up the writer folder and retain complete v4.8.4. Overlay the GitHub Update Only ZIP on complete v4.8.4, preserving paths. Confirm 4.8.5 after reload. No automatic deployment.
+2. On Babynovo, use a normal browser window and full screen. Check that the rail never covers its icons or scrolls horizontally; confirm every tool is accessible.
+3. In a disposable map with several locked assets, search by name, then filter to Roads & Paths or Buildings & Lots. Click a result to locate it (still locked), then use its Unlock action and Undo. Check map switching and bulk lock/unlock, and reopen after Saved.
+4. In Stamps > Top-down choose Parking space. Confirm 9 x 18; use the Scale slider to shrink to 50%, place it, duplicate, double-click, and resize by a corner or Scale. Width/depth should retain proportions unless unchecked. Reset to standard size, confirm Undo/Redo, and reopen the map after Saved. Check a marked lot still changes bay count instead of stretching its individual bays. Check a blank Lot can still morph.
+5. Verify original maps, typography and SVG/PNG/PDF exports on a spare map before working on production Stern Lake. Wait for Saved before disconnecting any drive. Do not use the private QA candidate as a commercial release.
+
+---
+
 # Character Bookshelf v4.8.4 - Map Locks and Typography
 
 **December 29, 2026 | Base: complete v4.8.3 | Release candidate; not deployed.**

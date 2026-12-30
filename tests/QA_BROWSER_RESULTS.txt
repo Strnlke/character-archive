@@ -1,1 +1,1 @@
-v4.8.4: Playwright fixture syntax checked. Live browser acceptance NOT RUN: /usr/bin/chromium could not launch because /usr/lib/chromium/chromium is missing (exit 127).
+v4.8.5: Playwright acceptance fixture syntax checked; launch attempted; browser executable missing (exit 127). No end-to-end real browser acceptance completed.
