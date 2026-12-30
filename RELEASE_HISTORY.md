@@ -1,3 +1,27 @@
+# Character Bookshelf v4.8.6 — Multi-Selection & Duplication
+
+**December 29, 2026 | Base: complete v4.8.5 | Private QA release candidate; not deployed.**
+
+## World Maps
+- With Select / Move (Z) or Edit (B), Ctrl-click (Mac: Cmd-click) toggles individual assets in the selection, including locked assets. Each selected asset receives a blue outline; locked group members use dashed outlines. Modifier clicks never move the map, mutate saved objects or create undo entries. Ordinary blank click clears selection; Escape clears in Select / Move; the group inspector also provides Clear selection. Once selected, a group can be dragged in Z by any member when all members are unlocked. In B, a regular click selects one asset for detailed edits.
+- The group inspector provides selection count, Copy, Duplicate, Delete and Clear selection. Existing shortcuts C / Ctrl+C, V / Ctrl+V, X, Ctrl+D and Ctrl+Z apply to groups. All members retain relative positions, z-order within the group, individual appearance/rotation/dimensions, geometry, and lock state when copied. Duplicates have independent IDs and null source provenance. Group duplication selects the new copies. Copy is transient and resets on a map change; repeated paste places the copied geometry close to its preceding paste.
+- Existing Lock options menu supports locking or unlocking only the selected assets as a single operation. In a mixed selection, both Lock selected assets and Unlock selected assets are available. Map-wide lock/unlock and the locked asset browser remain unchanged. Mixed or fully locked groups cannot move or delete until all selected members are unlocked; dragging such a group pans instead. Locked assets may be duplicated, with locks preserved.
+- Duplication now uses asset geometry instead of the historical fixed 30-unit diagonal offset. Single parking spaces advance along their rotated local width axis, with a small gap proportionate to their actual width. Other single assets and groups use a small bounding-box-relative offset; all group members receive the same translation. The algorithm tries alternative nearby directions if the primary placement would leave the canvas. Crowded, oversized or edge-adjacent copies can still overlap: there is no automatic collision avoidance or snapping. Text/shape bounds are geometric estimates, not pixel-perfect.
+- Move, duplicate, paste, delete and selected lock/unlock use one existing validated map-history transaction per action. Undo/redo prunes invalid selection IDs, and no group/clipboard state is persisted. Individual edit handles apply only to single selection. No writer-data or map-schema migration, dependency changes, font changes, or global-navigation changes.
+
+## Verification and scope
+- 317/317 automated Node tests passed (307 previous plus 10 new). Tests cover group modifier clicks, locked handling, group movement and cancel/undo/redo, lock/unlock and delete, clipboard and duplicate properties, rotated/scaled parking duplication, canvas-edge fallback, and curve/local geometry preservation. Root JS/MJS syntax and HTML IDs/local resources checked. Browser fixture syntax checked; attempt could not launch because the Chromium executable is missing (exit 127). Visual, real pointer and physical USB testing remain pending.
+- Road Network Expansion v4.9 remains separate: smart cross-type road junctions, intersection controls, roundabouts and linked roads/railways. No implementation of that package here.
+- Existing commercial-readiness audit items remain open, including nested JSZip license notices. For private development/testing only.
+
+## Install and smoke test
+1. Back up the writer folder and retain the complete v4.8.5 fallback. Overlay GitHub Update Only on complete v4.8.5; confirm 4.8.6 after reloading. No automatic deployment.
+2. In a disposable map, Ctrl-click several assets (including a locked one) and inspect selection highlights and count. Toggle one off; clear the selection and repeat. Try Lock selected assets and Unlock selected assets and check that unrelated assets remain unchanged.
+3. Select unlocked objects. In Z drag a selected member; confirm all move together and one Undo restores the group. Use Ctrl+D repeatedly on a rotated, scaled parking space; verify copies are next to one another. Duplicate several assets and check relative positions and locks. Copy/paste, delete and undo. Reopen after Saved.
+4. Check on Babynovo and your main device. Keep a backup and wait for Saved before disconnecting a USB drive. Keep Stern Lake production maps intact until the candidate passes your testing.
+
+---
+
 # Character Bookshelf v4.8.5 - Asset & Interface Refinements
 
 **December 29, 2026 | Base: complete v4.8.4 | Private QA release candidate; not deployed.**

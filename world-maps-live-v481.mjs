@@ -1,5 +1,5 @@
-import {roadControls,roadSegmentPoint,rotateRoad,rotatePoints} from './world-maps-geometry-v43.mjs?v=4.8.5';
-import {MAP_FONTS,FONT_STACKS} from './world-maps-fonts-v484.mjs?v=4.8.5';
+import {roadControls,roadSegmentPoint,rotateRoad,rotatePoints} from './world-maps-geometry-v43.mjs?v=4.8.6';
+import {MAP_FONTS,FONT_STACKS} from './world-maps-fonts-v484.mjs?v=4.8.6';
 export {MAP_FONTS,FONT_STACKS};
 export const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 export function bendRoadSegment(road,index,x,y){

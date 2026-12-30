@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
+import * as selection from '../world-maps-selection-v486.mjs';
 import * as assets from '../world-maps-assets-v485.mjs';
 import * as geometry from '../world-maps-geometry-v43.mjs';
 import * as core from '../world-maps-core.mjs';
@@ -38,7 +39,7 @@ function harness(){
  for(const [id,v] of Object.entries({'design-tool':'landmass','draw-method':'points','road-style':'main','stamp-kind':'tree','new-background':'parchment'}))nodes.get(id).value=v;
  const doc={getElementById:id=>{assert.ok(nodes.has(id),'Missing HTML element: '+id);return nodes.get(id)},createElement:tag=>new Node(tag),createElementNS:(_,tag)=>new Node(tag),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},body:new Node()};
  const win={addEventListener(){}};win.parent=win;
- const ctx=vm.createContext({...geometry,...core,...interactions,...imports,...region,...live,...refine,...editor,...assets,FONT_GROUPS,fontExportData,window:win,document:doc,structuredClone,console,crypto:globalThis.crypto,TextEncoder,Blob,URL,setTimeout:()=>1,clearTimeout(){}});
+ const ctx=vm.createContext({...geometry,...core,...interactions,...imports,...region,...live,...refine,...editor,...assets,...selection,FONT_GROUPS,fontExportData,window:win,document:doc,structuredClone,console,crypto:globalThis.crypto,TextEncoder,Blob,URL,setTimeout:()=>1,clearTimeout(){}});
  vm.runInContext(script,ctx);
  const run=expr=>vm.runInContext(expr,ctx);
  // Startup ran the real no-map render. Use a controlled SVG stub for subsequent state tests.
@@ -163,4 +164,45 @@ test('parking corner gestures preserve proportions by default and free-resize on
  run("resizeContext(selectedObject()).keep=false;pointerDown(evt(100,100));pointerMove(evt(120,90));pointerUp(evt(120,90))");
  assert.equal(run('selectedObject().w'),30);assert.equal(run('selectedObject().h'),10);assert.equal(run('history.length'),2);
  run('undo()');assert.equal(run('selectedObject().h'),20);
+});
+
+test('Ctrl-click toggles mixed assets, marks each, does not edit data, and ignores modifier double-click',()=>{
+ const {run,nodes}=harness();
+ run("current.objects=[{id:'a',kind:'stamp',asset:'tree',x:100,y:100,scale:1},{id:'b',kind:'text',text:'Locked',x:200,y:200,locked:true}];const ev=(id,ctrl=false,x=100,y=100)=>({button:0,ctrlKey:ctrl,pointerId:1,clientX:x,clientY:y,target:{closest:s=>s==='[data-id]'&&id?{getAttribute:()=>id}:null},preventDefault(){}});const click=(id,ctrl)=>{pointerDown(ev(id,ctrl));pointerUp(ev(id,ctrl))};click('a',false);click('b',true)");
+ assert.equal(run('selectedObjects().length'),2);assert.equal(run('selectedObject()'),undefined);assert.equal(run('history.length'),0);assert.equal(nodes.get('wm-group-count').textContent,'2 assets selected');
+ assert.equal(nodes.get('wm-group-delete').disabled,true);assert.equal(run("doubleClickStage(ev('b',true));tool"),'navigate');
+ run("click('b',true)");assert.equal(run('selectedObject().id'),'a');run("click(null,false)");assert.equal(run('selectedObjects().length'),0);
+});
+test('group movement preserves relative positions and road control vectors, can cancel, and undoes atomically',()=>{
+ const {run}=harness();
+ run("current.objects=[{id:'a',kind:'stamp',asset:'tree',x:100,y:100,scale:1},{id:'r',kind:'road',style:'main',width:10,points:[[200,200],[300,250]],curves:[{out:[20,10],in:[-20,-5]}]}];markExpanded(current);setSelection(['a','r']);pan={x:0,y:0,w:1000,h:800};const ev=(x,y)=>({button:0,pointerId:1,clientX:x,clientY:y,target:{closest:s=>s==='[data-id]'?{getAttribute:()=> 'a'}:null},preventDefault(){}});pointerDown(ev(100,100));pointerMove(ev(140,125));pointerUp(ev(140,125))");
+ assert.equal(run('current.objects[0].x'),140);assert.equal(run('current.objects[1].points[0][0]'),240);assert.equal(run('current.objects[1].curves[0].out[0]'),20);assert.equal(run('history.length'),1);
+ run('undo()');assert.equal(run('current.objects[0].x'),100);assert.equal(run('selectedObjects().length'),2);run('redo()');assert.equal(run('current.objects[0].x'),140);
+ run('pointerDown(ev(140,125));pointerMove(ev(180,150));cancelGesture()');assert.equal(run('current.objects[0].x'),140);assert.equal(run('history.length'),1);
+});
+test('selected lock/unlock acts on selection only, is atomic, and prevents mixed group movement and deletion',()=>{
+ const {run,nodes}=harness();
+ run("current.objects=[{id:'a',kind:'stamp',asset:'tree',x:100,y:100},{id:'b',kind:'stamp',asset:'tree',x:200,y:200,locked:true},{id:'c',kind:'stamp',asset:'tree',x:300,y:300}];setSelection(['a','b']);updateInspector()");
+ assert.equal(nodes.get('wm-lock-toggle').textContent,'Lock selected assets');assert.equal(nodes.get('wm-lock-status').textContent,'1 of 2 selected assets locked.');
+ run("adjustSelected('delete')");assert.equal(run('current.objects.length'),3);assert.equal(run('history.length'),0);
+ run("pan={x:0,y:0,w:1000,h:800};const ev=(x,y)=>({button:0,pointerId:1,clientX:x,clientY:y,target:{closest:s=>s==='[data-id]'?{getAttribute:()=> 'a'}:null},preventDefault(){}});pointerDown(ev(100,100));pointerMove(ev(140,125));pointerUp(ev(140,125))");
+ assert.equal(run('current.objects[0].x'),100);assert.equal(run('history.length'),0);assert.equal(run('selectedObjects().length'),2);
+ nodes.get('wm-lock-toggle').onclick();assert.equal(run('current.objects.filter(objectLocked).length'),2);assert.equal(run('history.length'),1);
+ nodes.get('wm-lock-toggle').onclick();assert.equal(run('current.objects.filter(objectLocked).length'),0);assert.equal(run('history.length'),2);
+ run('undo()');assert.equal(run('current.objects.filter(objectLocked).length'),2);run('undo()');assert.equal(run('current.objects.filter(objectLocked).length'),1);nodes.get('wm-unlock-selection').onclick();assert.equal(run('current.objects.filter(objectLocked).length'),0);
+ run("adjustSelected('delete')");assert.equal(run('current.objects.length'),1);assert.equal(run('current.objects[0].id'),'c');run('undo()');assert.equal(run('current.objects.length'),3);
+});
+test('group duplicate and clipboard preserve properties/order/offset, select copies, and create single undo steps',()=>{
+ const {run}=harness();
+ run("current.objects=[{id:'a',kind:'building',asset:'parking-space',x:100,y:100,w:9,h:18,rotation:30,locked:true},{id:'b',kind:'building',asset:'parking-space',x:120,y:110,w:9,h:18,rotation:30}];markExpanded(current);setSelection(['a','b']);adjustSelected('duplicate')");
+ assert.equal(run('current.objects.length'),4);assert.equal(run('history.length'),1);assert.equal(run('selectedObjects().length'),2);
+ assert.equal(run('current.objects[2].locked'),true);assert.equal(run('current.objects[2].rotation'),30);assert.equal(run('current.objects[2].w'),9);assert.ok(Math.abs(run('current.objects[3].x-current.objects[2].x')-20)<1e-8);assert.ok(Math.abs(run('current.objects[3].y-current.objects[2].y')-10)<1e-8);
+ assert.equal(run('new Set(current.objects.map(o=>o.id)).size'),4);assert.equal(run('current.objects[2].source'),null);
+ run("adjustSelected('copy');adjustSelected('paste')");assert.equal(run('current.objects.length'),6);assert.equal(run('history.length'),2);run('undo()');assert.equal(run('current.objects.length'),4);assert.equal(run('selectedObjects().length'),0);run('undo()');assert.equal(run('current.objects.length'),2);run('redo()');assert.equal(run('current.objects.length'),4);
+});
+test('parking duplicates progress along rotated width at actual scale, including repeated Ctrl+D',()=>{
+ const {run}=harness();
+ run("current.objects=[{id:'a',kind:'building',asset:'parking-space',x:100,y:100,w:4.5,h:9,rotation:60}];markExpanded(current);setSelection(['a']);handleMapKey({key:'d',ctrlKey:true});handleMapKey({key:'d',ctrlKey:true})");
+ assert.equal(run('current.objects.length'),3);assert.ok(Math.abs(run('current.objects[1].x-current.objects[0].x')-4.635*.5)<1e-8);
+ assert.ok(Math.abs(run('current.objects[2].y-current.objects[1].y')-4.635*Math.sin(Math.PI/3))<1e-8);assert.equal(run('history.length'),2);
 });

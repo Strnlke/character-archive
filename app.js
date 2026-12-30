@@ -62,9 +62,10 @@ function toast(message, isError = false) {
   t.classList.remove('hidden');
   toastTimer = setTimeout(() => t.classList.add('hidden'), 6000);
 }
-const APP_VERSION = '4.8.5';
+const APP_VERSION = '4.8.6';
 // Summaries verified against the release archives and their README files.
 const RELEASE_HISTORY = [
+  ['4.8.6','Multi-Selection & Duplication',['Ctrl-click to select multiple map assets','Group movement, copy, duplicate, delete and lock/unlock','Nearby size-aware parking-space duplication']],
   ['4.8.5','Asset & Interface Refinements',['Quiet, responsive map scrollbars','Search, locate and unlock individual locked assets','Matching parking-space defaults and proportional live resizing']],
   ['4.8.4','Map Locks & Typography',['Lock and unlock all assets from one inspector menu','26 map font choices, including 14 bundled OFL families with previews','Bundled typefaces embedded in map exports and local licensing notices']],
   ['4.8.3','Map Editing Tools',['Persistent per-asset locking, including terrain','Dedicated B Edit tool and R Roads shortcut','Pencil line styles, dash spacing, smoothing and line caps','Morphable blank Lots and matching parking space proportions']],
@@ -4734,7 +4735,7 @@ function openTutorial(){
   if(!dialog.open)dialog.showModal();
 }
 function popOutTutorial(){
-  const win=window.open('tutorial.html?v=4.8.5','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
+  const win=window.open('tutorial.html?v=4.8.6','characterBookshelfTutorial','width=1100,height=780,resizable=yes,scrollbars=yes');
   if(win){win.focus();$('tutorialDialog').close();}
   else toast('Pop-up blocked. Allow pop-ups for this site or use the tutorial in this window.',true);
 }
