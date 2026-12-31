@@ -1,4 +1,3 @@
-Browser fixture syntax: PASS
-Chromium runtime: BLOCKED (exit 127, underlying binary missing).
-/usr/bin/chromium: 9: [: 5225701376: unexpected operator
-/usr/bin/chromium: 153: exec: /usr/lib/chromium/chromium: not found
+v4.9.2 - Chromium runtime blocked: /usr/bin/chromium wrapper reports /usr/lib/chromium/chromium not found.
+Ten real production SVG scenarios exported by Node fixture and rasterized in Inkscape; visually reviewed.
+Run on a desktop browser using simulated storage before relying on these changes for Stern Lake.

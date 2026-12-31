@@ -1,23 +1,22 @@
-# Character Bookshelf v4.9.1 | QA report
-December 29, 2026 | Private QA candidate | Base v4.9 | Not deployed
+# Character Bookshelf v4.9.2 | QA report
+December 30, 2026 | Private QA candidate | Base v4.9.1 | Not deployed
 
 | Check | Result |
 |---|---|
-| Automated regression | PASS - 345/345 (13 new) |
-| Root JS/MJS syntax and HTML resource references | PASS |
-| Browser acceptance fixture syntax | PASS |
-| Chromium runtime | BLOCKED - missing executable, exit 127 |
-| Desktop visuals and USB | Pending local verification |
+| Automated Node regression | PASS - 359/359 (14 new) |
+| Root JS/MJS syntax and HTML local references | PASS |
+| Actual production SVG fixture rendering | PASS - 10 scenarios rendered in Inkscape and visually reviewed |
+| Chromium desktop integration | BLOCKED - executable missing |
+| Physical USB, desktop interactions and browser export | Pending local verification |
 
 ## Verified
-- Edit body move, stationary canvas on blank B drag, explicit Space/middle mouse pan; locking and one-step undo.
-- Ctrl-click geometric hit testing with rotated parking footprints and click jitter tolerance; B group-corner behavior.
-- Continuous rail welding, endpoint-only topology, reversed curve preservation, shared anchors and branch/lock protection.
-- Live corner smoothing, selected-corner tangent, freehand simplification, road and roundabout flare generation; traffic defaults and placement.
-- Existing 332 tests remain passing with updated version and approved interaction expectations.
+- T and X intersections: one outer curb, neutral stock asphalt fill, uninterrupted pavement surface.
+- Roundabouts: multiple approaches; old-road side contact; midroad footprint contact; separation removes the render-only connector; inspector detects connections in either placement order.
+- Roads, blank Lots and Parking Lots: shared surface; rotated/custom curved contours, parking bay markings and saved objects retained.
+- Railways remain independent; previously approved controls, selection, locks, smoothing and welding regressions passed.
+- Editor hit targets remain independent; exports omit these hit targets. No writer data changed, no schema migration, no external dependencies added.
 
-## Remaining checks
-- Visually inspect flared shoulders, mixed road colors, roundabout entries and traffic signs at different zoom levels.
-- Confirm mouse/keyboard interactions and save/reopen/export on Babynovo and main PC; do not test on irreplaceable writer data.
-- Railway branches and mismatched styles remain linked independent parts. Very large track sets remain linked instead of all being welded; simplification is approximate and undoable.
-- No new external assets, dependencies, schema migration or deployment. The earlier commercial licensing audit is not closed.
+## Remaining checks and decisions
+- Connected default asphalt colors normalize to #929ba0 for visual consistency. Custom colors and non-asphalt materials stay distinct. Pavement is composited at its earliest object layer; unusual object stacking may differ.
+- Fillets and contact detection are local geometric approximations, not an engineered roundabout intersection model. Narrow/tangent connections may need adjustment. Test large maps for interactive responsiveness.
+- Real Chromium desktop, physical USB, save/reopen and actual browser export fidelity remain pending; test on a disposable copy before using irreplaceable data.

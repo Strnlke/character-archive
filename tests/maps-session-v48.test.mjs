@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import * as network from '../world-maps-network-v49.mjs';
+import * as paving from '../world-maps-paving-v492.mjs';
 import * as refine491 from '../world-maps-refine-v491.mjs';
 import * as selection from '../world-maps-selection-v486.mjs';
 import * as assets from '../world-maps-assets-v485.mjs';
@@ -41,7 +42,7 @@ function harness(){
  for(const [id,v] of Object.entries({'design-tool':'landmass','draw-method':'points','road-style':'main','stamp-kind':'tree','new-background':'parchment'}))nodes.get(id).value=v;
  const doc={getElementById:id=>{assert.ok(nodes.has(id),'Missing HTML element: '+id);return nodes.get(id)},createElement:tag=>new Node(tag),createElementNS:(_,tag)=>new Node(tag),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},body:new Node()};
  const win={addEventListener(){}};win.parent=win;
- const ctx=vm.createContext({...geometry,...core,...interactions,...imports,...region,...live,...refine,...editor,...assets,...selection,...network,...refine491,FONT_GROUPS,fontExportData,window:win,document:doc,structuredClone,console,crypto:globalThis.crypto,TextEncoder,Blob,URL,setTimeout:()=>1,clearTimeout(){}});
+ const ctx=vm.createContext({...geometry,...core,...interactions,...imports,...region,...live,...refine,...editor,...assets,...selection,...network,...refine491,...paving,FONT_GROUPS,fontExportData,window:win,document:doc,structuredClone,console,crypto:globalThis.crypto,TextEncoder,Blob,URL,setTimeout:()=>1,clearTimeout(){}});
  vm.runInContext(script,ctx);
  const run=expr=>vm.runInContext(expr,ctx);
  // Startup ran the real no-map render. Use a controlled SVG stub for subsequent state tests.
@@ -251,4 +252,41 @@ test('v4.9.1 smooth slider is live and creates one undo transaction; road anchor
 });
 test('v4.9.1 Road gallery offers small standalone traffic assets, including light aspect ratio',()=>{
  const {run,nodes}=harness();nodes.get('wm-road-palette').children.find(b=>b.dataset.trafficChoice==='traffic-light').onclick();const o=run('placementObject(designMode(),{x:200,y:200})');assert.equal(o.asset,'traffic-light');assert.ok(o.w<=5.5);assert.ok(o.h>o.w);
+});
+
+test('v4.9.2 pavement SVG fixture renders actual geometry for T, X, roundabout, side contact, and connected lots',()=>{
+ const {run}=harness();const r=(id,points,width=20,style='main',color)=>({id,kind:'road',style,width,points,markings:style==='main',...(color?{color}:{})}),round=(id,x,y,w=76,asset='roundabout-grass')=>({id,kind:'building',asset,x,y,w,h:w}),lot=(id,x,y,w,h,asset='parking-blank',rotation=0)=>({id,kind:'building',asset,x,y,w,h,rotation});
+ const cases={
+  't-junction':[r('main',[[115,14],[115,196]],28),r('side',[[20,105],[115,105]],18,'residential')],
+  'crossing':[r('main',[[115,14],[115,196]],28),r('side',[[16,105],[215,105]],18,'residential')],
+  'roundabout-multi':[round('ring',112,106,90),r('north',[[82,12],[103,48],[112,74]],22),r('east',[[235,123],[168,111],[145,106]],23),r('south',[[139,202],[117,154],[112,139]],18,'residential')],
+  'roundabout-side':[r('old',[[171,92],[180,128],[205,197]],27),round('new',119,94,78,'roundabout-plants')],
+  'roundabout-midroad':[r('old',[[163,12],[163,199]],18),round('new',112,104,86,'roundabout-concrete')],
+  'lot-touching':[r('entry',[[16,105],[80,105]],20),lot('blank',126,105,72,82),lot('parking',198,105,72,82,'parking')],
+  'road-lots':[r('main',[[40,15],[40,196]],26),r('entry',[[40,100],[100,100]],14,'residential'),lot('blank',120,100,62,85),lot('parking',183,100,64,85,'parking')],
+  'rotated-lot':[r('entry',[[18,165],[92,105]],22),{...lot('curved',120,100,85,68,'parking-blank',-27),rings:[[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]]],lotCurves:[null,{out:[.3,0],in:[.3,0]},null,null]},lot('parking',181,64,56,58,'parking',-27)],
+  'different-material':[r('main',[[115,14],[115,196]],28),r('path',[[20,105],[115,105]],10,'path')],
+  'railway':[r('rail',[[20,30],[112,150],[220,45]],12,'rail'),r('main',[[20,110],[215,110]],25)]
+ };
+ const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+ const serialize=n=>'<'+n.tagName+Object.entries(n.attrs).map(([k,v])=>' '+k+'="'+escape(v)+'"').join('')+'>'+escape(n.textContent||'')+n.children.map(serialize).join('')+'</'+n.tagName+'>';
+ for(const [name,objects] of Object.entries(cases)){
+  run("current.canvas.width=240;current.canvas.height=210;current.canvas.grid=false;current.objects="+JSON.stringify([{id:'land',kind:'shape',template:'rectangle',x:120,y:105,w:240,h:210,fill:'#648b7b',stroke:'#648b7b'},...objects]));
+  const svg=run('makeCanvas({editorGrid:false})'),text=serialize(svg);assert.ok(text.includes('data-pavement-shell'));assert.ok(!text.includes('wm-flare-'));
+  if(name==='road-lots')assert.ok(text.includes('data-pavement-parking-marks'));
+  if(name==='roundabout-side')assert.ok(text.includes('ellipse'));
+  if(process.env.CB_PAVING_VISUAL_DIR){mkdirSync(process.env.CB_PAVING_VISUAL_DIR,{recursive:true});writeFileSync(process.env.CB_PAVING_VISUAL_DIR+'/'+name+'.svg',text);}
+ }
+});
+
+test('v4.9.2 inspector detects a roundabout placed beside an older road, then removes junction when moved',()=>{
+ const {run,nodes}=harness();run("render=()=>updateInspector();current.objects=[{id:'old',kind:'road',style:'main',points:[[171,92],[180,128],[205,197]],width:27},{id:'new',kind:'building',asset:'roundabout-plants',x:119,y:94,w:78,h:78}];markExpanded(current);setSelection(['new']);render()");
+ assert.equal(run('activeJunctions.length'),1);assert.equal(nodes.get('wm-junction-select').disabled,false);
+ run("setSelection(['old']);render()");assert.equal(run('activeJunctions.length'),1);
+ run("current.objects[1].x=20;render()");assert.equal(run('activeJunctions.length'),0);assert.equal(nodes.get('wm-junction-select').disabled,true);assert.equal(run('current.objects[0].points.length'),3);
+});
+test('v4.9.2 production SVG keeps independent editor hit targets and excludes them from export',()=>{
+ const {run}=harness();run("current.objects=[{id:'road',kind:'road',style:'main',width:20,points:[[10,100],[90,100]]},{id:'lot',kind:'building',asset:'parking',x:120,y:100,w:60,h:70}]");
+ const all=n=>[n,...n.children.flatMap(all)],ids=n=>all(n).filter(n=>n.attrs['data-id']).map(n=>n.attrs['data-id']);
+ assert.deepEqual(ids(run('makeCanvas({editorGrid:true})')).sort(),['lot','road']);assert.deepEqual(ids(run('makeCanvas({editorGrid:false})')),[]);
 });

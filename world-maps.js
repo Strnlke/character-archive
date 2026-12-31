@@ -1,16 +1,17 @@
-import {simplifyRoute,smoothRoad,railRoad,nearestRailEnd,railComponent,weldRailChains,sharedRailAnchorRefs,trafficDefault,roadFlares} from './world-maps-refine-v491.mjs?v=4.9.1';
-import {ROUNDABOUTS,TRAFFIC_ASSETS,isRoundabout,isTrafficControl,roundaboutRoad,networkRoads,roadIndex,nearestRoadPoint,snapNetworkEnds,visibleRoad,roadJunctions,connectedRoadIds,linkedIds,groupFrame,framePoint,groupScale,scaleGroupCorner} from './world-maps-network-v49.mjs?v=4.9.1';
-import {translateAsset,duplicateAssets} from './world-maps-selection-v486.mjs?v=4.9.1';
-import {isParkingAsset,parkingDefaults,rectangularAsset,proportionalDimensions,resizeDimensions,lockedAssetEntries,filterLockedEntries,assetBounds,focusAssetView} from './world-maps-assets-v485.mjs?v=4.9.1';
-import {FONT_GROUPS,fontExportData} from './world-maps-fonts-v484.mjs?v=4.9.1';
-import {objectLocked,PENCIL_STYLES,PENCIL_CAPS,pencilValue,pencilAttributes,pencilPoints,isLot,lotRing,lotMidpoint,lotPath,updateLot} from './world-maps-editor-v483.mjs?v=4.9.1';
-import {PARKING_BAY_WIDTH,PARKING_BAY_DEPTH,parkingGeometry,measurementLength,formatMeasurement} from './world-maps-refinement-v482.mjs?v=4.9.1';
-import {MAP_FONTS,FONT_STACKS,clamp,bendRoadSegment,transformHalfSize,transformCorner,scaleFromCorner,textAttributes,applyLiveProperty,mapShortcut} from './world-maps-live-v481.mjs?v=4.9.1';
-import {visibleRegion,copyRegion} from './world-maps-region-v48.mjs?v=4.9.1';
-import {MAX_POINTS,ROAD_STYLES,BUILDINGS,BUILDING_NAMES,buildingColor,generateRings,closedGeometry,simplify,pathFor,routeLength,rotatePoints,snapRoadPoint,expandedObject,markExpanded,bounds,roadSamples,roadCurvePath,roadControls,roadSegmentPoint,setRoadCurve,insertRoadAnchor,removeRoadAnchor,rotateRoad} from './world-maps-geometry-v43.mjs?v=4.9.1';
-import {SCHEMA,id,newMap,duplicateMap,compatible,combine,recoverMap,stripImageBytes,validate,STAMPS,SHAPES} from './world-maps-core.mjs?v=4.9.1';
+import {isPavement,pavementLayout,pavementNetwork,pavementJunctions} from './world-maps-paving-v492.mjs?v=4.9.2';
+import {simplifyRoute,smoothRoad,railRoad,nearestRailEnd,railComponent,weldRailChains,sharedRailAnchorRefs,trafficDefault} from './world-maps-refine-v491.mjs?v=4.9.2';
+import {ROUNDABOUTS,TRAFFIC_ASSETS,isRoundabout,isTrafficControl,roundaboutRoad,networkRoads,roadIndex,nearestRoadPoint,snapNetworkEnds,visibleRoad,roadJunctions,connectedRoadIds,linkedIds,groupFrame,framePoint,groupScale,scaleGroupCorner} from './world-maps-network-v49.mjs?v=4.9.2';
+import {translateAsset,duplicateAssets} from './world-maps-selection-v486.mjs?v=4.9.2';
+import {isParkingAsset,parkingDefaults,rectangularAsset,proportionalDimensions,resizeDimensions,lockedAssetEntries,filterLockedEntries,assetBounds,focusAssetView} from './world-maps-assets-v485.mjs?v=4.9.2';
+import {FONT_GROUPS,fontExportData} from './world-maps-fonts-v484.mjs?v=4.9.2';
+import {objectLocked,PENCIL_STYLES,PENCIL_CAPS,pencilValue,pencilAttributes,pencilPoints,isLot,lotRing,lotMidpoint,lotPath,updateLot} from './world-maps-editor-v483.mjs?v=4.9.2';
+import {PARKING_BAY_WIDTH,PARKING_BAY_DEPTH,parkingGeometry,measurementLength,formatMeasurement} from './world-maps-refinement-v482.mjs?v=4.9.2';
+import {MAP_FONTS,FONT_STACKS,clamp,bendRoadSegment,transformHalfSize,transformCorner,scaleFromCorner,textAttributes,applyLiveProperty,mapShortcut} from './world-maps-live-v481.mjs?v=4.9.2';
+import {visibleRegion,copyRegion} from './world-maps-region-v48.mjs?v=4.9.2';
+import {MAX_POINTS,ROAD_STYLES,BUILDINGS,BUILDING_NAMES,buildingColor,generateRings,closedGeometry,simplify,pathFor,routeLength,rotatePoints,snapRoadPoint,expandedObject,markExpanded,bounds,roadSamples,roadCurvePath,roadControls,roadSegmentPoint,setRoadCurve,insertRoadAnchor,removeRoadAnchor,rotateRoad} from './world-maps-geometry-v43.mjs?v=4.9.2';
+import {SCHEMA,id,newMap,duplicateMap,compatible,combine,recoverMap,stripImageBytes,validate,STAMPS,SHAPES} from './world-maps-core.mjs?v=4.9.2';
 import {resizeAnnotation} from './world-maps-interactions-v423.mjs?v=4.4';
-import {discoverSavedMaps,discoverSavedMapJSON,prepareIndependentMap,verifySourceImage} from './world-maps-import-v427.mjs?v=4.9.1';
+import {discoverSavedMaps,discoverSavedMapJSON,prepareIndependentMap,verifySourceImage} from './world-maps-import-v427.mjs?v=4.9.2';
 /* World Maps: additive map data in current Bookshelf writer folder; no legacy migration. */
 const $ = x => document.getElementById(x);
 const NS='http://www.w3.org/2000/svg';
@@ -245,14 +246,63 @@ function roadStroke(obj,layer){const width=obj.width||12,attrs={d:roadPath(obj),
  if(layer==='surface')return svgEl('path',{...attrs,stroke:obj.color||ROAD_STYLES[obj.style].color,'stroke-width':width,'pointer-events':'stroke'});
  if(layer==='marking'&&(obj.markings||obj.style==='rail'))return svgEl('path',{...attrs,stroke:obj.style==='rail'?'#dedcd2':'#f2dfaa','stroke-width':obj.style==='rail'?width*.8:Math.max(1,width*.085),'stroke-dasharray':obj.style==='rail'?`2 ${Math.max(5,width*.65)}`:`${Math.max(5,width*.55)} ${Math.max(4,width*.35)}`,'stroke-linecap':'butt'});return null;}
 function makeRoad(obj){const g=svgEl('g');for(const layer of ['outline','surface','marking']){const p=roadStroke(obj,layer);if(p)g.append(p)}if(obj.name){const b=bounds(obj.points);g.append(objectLabel(obj,b.x,b.y-obj.width/2-8))}return g;}
-// All road objects share visual passes (transportation layer anchored at first road) so at-grade intersections don't leave dark borders.
-// Marking masks use spatially adjacent road surfaces (bounded neighbor set for dense maps).
-function appendRoadRun(svg,roads,groupIndex,editor){const index=roadIndex(roads);roads=roads.map(o=>visibleRoad(o,index));const patches=roadFlares(roads);const defs=svgEl('defs'),g=svgEl('g');svg.append(defs,g);for(const o of roads)g.append(roadStroke(o,'outline'));for(const f of patches)g.append(svgEl('path',{d:f.outer,fill:'#48555a',opacity:f.opacity,'pointer-events':'none'}));
- const ids=roads.map((o,i)=>`wm-road-${groupIndex}-${i}`);for(let i=0;i<roads.length;i++){const o=roads[i],p=roadStroke(o,'surface');p.setAttribute('id',ids[i]);if(editor){p.setAttribute('pointer-events','stroke');p.setAttribute('data-id',o.id);p.classList.add('editable');if(isSelected(o.id))p.classList.add('wm-selected')}g.append(p);}
- for(let i=0;i<patches.length;i++){const f=patches[i],gid='wm-flare-'+groupIndex+'-'+i,grad=svgEl('linearGradient',{id:gid,gradientUnits:'userSpaceOnUse',x1:f.base[0],y1:f.base[1],x2:f.end[0],y2:f.end[1]});grad.append(svgEl('stop',{offset:'0%','stop-color':f.near}),svgEl('stop',{offset:'100%','stop-color':f.far}));defs.append(grad);g.append(svgEl('path',{d:f.inner,fill:'url(#'+gid+')',opacity:f.opacity,'pointer-events':'none'}));}
- const maskIndex=roads.length>1?roadIndex(roads):null;
- for(let i=0;i<roads.length;i++){const o=roads[i],p=roadStroke(o,'marking');if(p){if(maskIndex){const neighbors=new Map();for(const seg of maskIndex.byId.get(o.id)||[]){for(const other of maskIndex.query(seg.box))if(other.road.id!==o.id&&(other.road.style==='rail')===(o.style==='rail')&&(other.road.opacity??1)>0&&!neighbors.has(other.road.id)&&neighbors.size<80)neighbors.set(other.road.id,other.road);}const maskId=`wm-mask-${groupIndex}-${i}`,m=svgEl('mask',{id:maskId,maskUnits:'userSpaceOnUse',x:0,y:0,width:current.canvas.width,height:current.canvas.height});m.append(svgEl('rect',{width:current.canvas.width,height:current.canvas.height,fill:'white'}));for(const neighbor of neighbors.values())m.append(svgEl('path',{d:roadPath(neighbor),fill:'none',stroke:'black','stroke-width':neighbor.width+2,'stroke-linecap':'round','stroke-linejoin':'round'}));for(const f of patches)if(f.branch===o.id||f.trunk===o.id)m.append(svgEl('path',{d:f.inner,fill:'black'}));defs.append(m);p.setAttribute('mask',`url(#${maskId})`)}g.append(p)}if(o.name){const b=bounds(o.points),label=objectLabel(o,b.x,b.y-o.width/2-8);label.setAttribute('opacity',String(o.opacity??1));g.append(label)}}
- for(const o of roads)if(o.roundabout){const island=roundaboutIsland(o.roundabout);if(editor){island.setAttribute('data-id',o.id);island.classList.add('editable');}g.append(island);}
+// One shared pavement shell: draw exterior border, then all fills, with parking
+// markings and center islands last. Derived curves never edit saved assets.
+function pavementShape(s,paint,border=false,editor=false){
+ const width=border?4:.12,opacity=s.opacity,road=s.kind==='road'||s.kind==='connector';
+ let e;
+ if(road)e=svgEl('path',{d:s.d,fill:'none',stroke:paint,'stroke-width':(s.object.width||12)+(border?4:0), 'stroke-linecap':'round','stroke-linejoin':'round'});
+ else if(s.kind==='roundabout'){const o=s.object;e=svgEl('ellipse',{cx:o.x,cy:o.y,rx:o.w/2,ry:o.h/2,transform:`rotate(${o.rotation||0} ${o.x} ${o.y})`,fill:paint,stroke:paint,'stroke-width':width});}
+ else e=svgEl('path',{d:s.d,fill:paint,stroke:paint,'stroke-width':width,'stroke-linejoin':'round','fill-rule':'evenodd'});
+ e.setAttribute('pointer-events','none');
+ if(editor&&!border&&s.kind!=='connector'){e.setAttribute('data-id',s.id);e.setAttribute('pointer-events',road?'stroke':'all');e.classList.add('editable');if(isSelected(s.id))e.classList.add('wm-selected');}
+ return e;
+}
+function pavementFillet(f,paint,border=false){return svgEl('path',{d:f.d,fill:paint,stroke:paint,'stroke-width':border?4:.12,'stroke-linejoin':'round','stroke-linecap':'round','pointer-events':'none','data-pavement-fillet':'true'});}
+function parkingMarks(o){const g=svgEl('g',{transform:`translate(${o.x} ${o.y}) rotate(${o.rotation||0})`,'pointer-events':'none',opacity:o.opacity??1});if(o.asset==='parking'&&!o.rings){const lines=parkingGeometry(o.w,o.h,o.bayWidth??PARKING_BAY_WIDTH,o.bayDepth??PARKING_BAY_DEPTH),d=lines.map(([a,b])=>`M${a.join(' ')}L${b.join(' ')}`).join(' ');if(d)g.append(svgEl('path',{d,fill:'none',stroke:'#f2ecda','stroke-width':.65,'data-pavement-parking-marks':'true'}));}return g;}
+function appendPavement(svg,layout,editor){
+ const {surfaces,patches,paved}=layout,visible=surfaces.filter(s=>s.opacity>0);if(!surfaces.length)return;
+ const defs=svgEl('defs'),g=svgEl('g',{'data-pavement-layer':'true'});svg.append(defs,g);
+ const rect=()=>svgEl('rect',{x:0,y:0,width:current.canvas.width,height:current.canvas.height,fill:'white'});
+ // A luminance mask removes every shared/internal border, even for translucent
+ // pavement. Both the border and cutout use precisely the same vector geometry.
+ const borderMask=svgEl('mask',{id:'wm-paving-exterior',maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse',x:0,y:0,width:current.canvas.width,height:current.canvas.height,'mask-type':'luminance'});
+ borderMask.append(rect());for(const s of visible)borderMask.append(pavementShape(s,'black'));for(const f of patches)borderMask.append(pavementFillet(f,'black'));defs.append(borderMask);
+ const shell=svgEl('g',{mask:'url(#wm-paving-exterior)','pointer-events':'none','data-pavement-shell':'true'});
+ for(const s of visible){const n=pavementShape(s,'#48555a',true);n.setAttribute('opacity',s.opacity);shell.append(n);}
+ for(const f of patches){const n=pavementFillet(f,'#48555a',true);n.setAttribute('opacity',f.opacity);shell.append(n);}g.append(shell);
+ // Fillets are beneath both real surfaces, so no gradient, cap, or patch
+ // can cover the original road or a parking bay. Equal asphalt paints unite.
+ for(let i=0;i<patches.length;i++){
+  const f=patches[i];let color=f.a.color;if(f.a.color!==f.b.color){const id='wm-paving-blend-'+i,gradient=svgEl('linearGradient',{id,gradientUnits:'userSpaceOnUse',x1:f.from[0],y1:f.from[1],x2:f.to[0],y2:f.to[1]});gradient.append(svgEl('stop',{offset:'0%','stop-color':f.a.color}),svgEl('stop',{offset:'100%','stop-color':f.b.color}));defs.append(gradient);color='url(#'+id+')';}const n=pavementFillet(f,color);n.setAttribute('opacity',f.opacity);g.append(n);
+ }
+ // Paint derived connectors first. Native road and lot/roundabout fills are on
+ // top, with independent hit targets in map object order.
+ const priority=s=>s.asphalt?1:0;
+ const painted=[...visible].sort((a,b)=>priority(a)-priority(b)||Number(b.kind==='connector')-Number(a.kind==='connector'));
+ for(const s of painted){const e=pavementShape(s,s.color);e.setAttribute('opacity',s.opacity);g.append(e);}
+ if(editor)for(const s of surfaces){if(s.kind==='connector')continue;const e=pavementShape(s,'transparent',false,true);e.setAttribute('opacity','0');g.append(e);}
+ const index=roadIndex(paved),extra=visible.filter(s=>s.kind!=='road');
+ for(let i=0;i<paved.length;i++){
+  const o=paved[i],mark=roadStroke(o.pavingMarking||o,'marking');if(!mark)continue;
+  const neighbors=new Map();for(const seg of index.byId.get(o.id)||[]){for(const other of index.query(seg.box))if(other.road.id!==o.id&&(other.road.opacity??1)>0&&!neighbors.has(other.road.id)&&neighbors.size<80)neighbors.set(other.road.id,other.road);}
+  const id='wm-paving-marking-'+i,m=svgEl('mask',{id,maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse',x:0,y:0,width:current.canvas.width,height:current.canvas.height});m.append(rect());
+  for(const r of neighbors.values())m.append(svgEl('path',{d:roadPath(r),fill:'none',stroke:'black','stroke-width':r.width+2,'stroke-linecap':'round','stroke-linejoin':'round'}));
+  const own=surfaces.find(s=>s.kind==='road'&&s.id===o.id),touch=(a,b)=>a&&b&&a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1];
+  for(const s of extra)if(touch(own?.box,s.box))m.append(pavementShape(s,'black',true));
+  for(const f of patches)if(f.a.id===o.id||f.b.id===o.id)m.append(pavementFillet(f,'black',true));
+  defs.append(m);mark.setAttribute('mask','url(#'+id+')');g.append(mark);
+ }
+ for(const s of surfaces){const o=s.object;if(s.kind==='lot'){g.append(parkingMarks(o));if(o.name)g.append(objectLabel(o,o.x,o.y+o.h/2+18));}
+  if(s.kind==='roundabout'){const island=roundaboutIsland(o);if(editor){island.setAttribute('data-id',o.id);island.classList.add('editable');}g.append(island);if(o.name)g.append(objectLabel(o,o.x,o.y+o.h/2+18));}
+  if(s.kind==='road'&&o.name){const b=bounds(o.points),label=objectLabel(o,b.x,b.y-o.width/2-8);label.setAttribute('opacity',String(s.opacity));g.append(label);}}
+}
+// Railways retain v4.9.1's existing geometry, selection and marking masks.
+function appendRailRun(svg,roads,editor){
+ if(!roads.length)return;const defs=svgEl('defs'),g=svgEl('g'),index=roadIndex(roads);svg.append(defs,g);for(const o of roads)g.append(roadStroke(o,'outline'));
+ for(const o of roads){const p=roadStroke(o,'surface');if(editor){p.setAttribute('data-id',o.id);p.classList.add('editable');if(isSelected(o.id))p.classList.add('wm-selected');}g.append(p);}
+ for(let i=0;i<roads.length;i++){const o=roads[i],p=roadStroke(o,'marking');if(p){if(roads.length>1){const neighbors=new Map();for(const seg of index.byId.get(o.id)||[])for(const other of index.query(seg.box))if(other.road.id!==o.id&&(other.road.opacity??1)>0&&!neighbors.has(other.road.id)&&neighbors.size<80)neighbors.set(other.road.id,other.road);const id='wm-rail-mask-'+i,m=svgEl('mask',{id,maskUnits:'userSpaceOnUse',x:0,y:0,width:current.canvas.width,height:current.canvas.height});m.append(svgEl('rect',{width:current.canvas.width,height:current.canvas.height,fill:'white'}));for(const other of neighbors.values())m.append(svgEl('path',{d:roadPath(other),fill:'none',stroke:'black','stroke-width':other.width+2,'stroke-linecap':'round','stroke-linejoin':'round'}));defs.append(m);p.setAttribute('mask','url(#'+id+')');}g.append(p);}
+ if(o.name){const b=bounds(o.points),label=objectLabel(o,b.x,b.y-o.width/2-8);label.setAttribute('opacity',String(o.opacity??1));g.append(label);}}
 }
 function makeObject(obj,ghost=false){let el;
  if(obj.kind==='shape')el=makeShape(obj);
@@ -273,7 +323,7 @@ function makeCanvas({annotationsOnly=false,withImage=true,ghosts=true,editorGrid
   if(withImage&&m.baseImage&&imageUrl)svg.append(svgEl('image',{href:imageUrl,x:0,y:0,width:m.canvas.width,height:m.canvas.height,preserveAspectRatio:'none'}));
   if(editorGrid&&m.canvas.grid&&!m.baseImage){const g=svgEl('g',{stroke:'#63788a','stroke-width':1,opacity:.20});for(let x=0;x<m.canvas.width;x+=100)g.append(svgEl('line',{x1:x,x2:x,y1:0,y2:m.canvas.height}));for(let y=0;y<m.canvas.height;y+=100)g.append(svgEl('line',{y1:y,y2:y,x1:0,x2:m.canvas.width}));svg.append(g)}
  }
- const clip=svgEl('clipPath',{id:'wm-canvas-clip'});clip.append(svgEl('rect',{width:m.canvas.width,height:m.canvas.height}));svg.append(clip);const annotations=svgEl('g',{'clip-path':'url(#wm-canvas-clip)'});svg.append(annotations);let roadsRendered=false;for(let i=0;i<m.objects.length;i++){const o=m.objects[i];if(o.kind==='road'||isRoundabout(o)){if(!roadsRendered){appendRoadRun(annotations,networkRoads(m.objects),0,editorGrid);roadsRendered=true;}}else{const e=makeObject(o);if(e){if(!editorGrid){e.removeAttribute('filter');e.removeAttribute('data-id');e.classList.remove('wm-selected')}annotations.append(e)}}}
+ const clip=svgEl('clipPath',{id:'wm-canvas-clip'});clip.append(svgEl('rect',{width:m.canvas.width,height:m.canvas.height}));svg.append(clip);const annotations=svgEl('g',{'clip-path':'url(#wm-canvas-clip)'});svg.append(annotations);let pavementRendered=false,railsRendered=false;const layout=pavementLayout(m.objects);for(let i=0;i<m.objects.length;i++){const o=m.objects[i];if(isPavement(o)){if(!pavementRendered){appendPavement(annotations,layout,editorGrid);pavementRendered=true;}}else if(o.kind==='road'){if(!railsRendered){appendRailRun(annotations,layout.roads.filter(r=>r.style==='rail'),editorGrid);railsRendered=true;}}else{const e=makeObject(o);if(e){if(!editorGrid){e.removeAttribute('filter');e.removeAttribute('data-id');e.classList.remove('wm-selected')}annotations.append(e)}}}
  if(ghosts)for(const o of previewObjects){const e=makeObject(o,true);if(e)annotations.append(e)}
  return svg;
 }
@@ -974,7 +1024,7 @@ function drawSelectionOverlay(){
  if(!objects.length||inlineEdit||designPoints.length||!['navigate','edit-points'].includes(tool))return;
  const g=svgEl('g',{'data-selection-overlay':'true'}),r=pointRadius();
  if(objects.length>1||!objectLocked(o)&&tool==='navigate'){
-  const roads=objects.some(a=>a.kind==='road')?roadIndex(networkRoads(current.objects)):null;
+  const roads=objects.some(a=>a.kind==='road')?roadIndex(networkRoads(current.objects).filter(r=>!r.roundabout)):null;
   for(const asset of objects)g.append(assetSelectionShape(asset,r,roads));
   if(objects.length>1&&!objects.some(objectLocked)){
    const f=groupFrame(objects);if(f){
@@ -987,7 +1037,7 @@ function drawSelectionOverlay(){
  }
  if(objectLocked(o)){
   const b=assetBounds(o),x=b.x,y=b.y;
-  const highlight=assetSelectionShape(o,r,o.kind==='road'?roadIndex(networkRoads(current.objects)):null);highlight.setAttribute('data-locked-highlight','true');g.append(highlight);
+  const highlight=assetSelectionShape(o,r,o.kind==='road'?roadIndex(networkRoads(current.objects).filter(r=>!r.roundabout)):null);highlight.setAttribute('data-locked-highlight','true');g.append(highlight);
   if([x,y].every(Number.isFinite)){const badge=svgEl('g',{transform:`translate(${x} ${y-r*2.5})`,'pointer-events':'none','data-lock-indicator':'true'});badge.append(svgEl('rect',{x:-r*1.3,y:-r*1.15,width:r*2.6,height:r*2.5,rx:r*.4,fill:'#263f4b',stroke:'#f4e5b5','stroke-width':r*.2}),svgEl('path',{d:`M${-r*.45} ${-r*.15}v${-r*.35}a${r*.45} ${r*.45} 0 0 1 ${r*.9} 0v${r*.35}M${-r*.7} ${-r*.15}h${r*1.4}v${r*.95}h${-r*1.4}z`,stroke:'#fff',fill:'none','stroke-width':r*.19}));g.append(badge);}
  }else if(tool==='edit-points'&&isLot(o)){
   const ring=lotRing(o);ring.forEach((p,i)=>{const [x,y]=pointToWorld(o,lotMidpoint(o,i));g.append(svgEl('circle',{cx:x,cy:y,r:r*1.1,fill:curveSegment===i?'#f5b94e':'#9fd5ed',stroke:'#244e85','stroke-width':r*.35,'data-road-midpoint':i,class:'point-handle'}));const [ax,ay]=pointToWorld(o,p);g.append(svgEl('circle',{cx:ax,cy:ay,r:r*.85,fill:curveAnchor===i?'#f5b94e':'#f2f6ff',stroke:'#4777bd','stroke-width':r*.35,'data-point':i,'data-ring':0,class:'point-handle'}));});
@@ -1199,7 +1249,7 @@ function previewGroupSize(key,value){
  if(key==='height'){sy=value/f.h;sx=keep?sy:1;}
  replaceGroup(groupScale(e.originals,f,sx,sy));render();
 }
-function renderedNetwork(){const roads=networkRoads(current?.objects||[]),idx=roadIndex(roads),visible=roads.map(o=>visibleRoad(o,idx));return {roads:visible,index:roadIndex(visible)};}
+function renderedNetwork(){const objects=current?.objects||[],layout=pavementNetwork(objects),visible=[...layout.roads,...objects.filter(isRoundabout).map(roundaboutRoad)];return {roads:visible,index:roadIndex(visible),contacts:layout.contacts};}
 function updateRoadInspector(group,o){
  const roads=group.filter(x=>x.kind==='road'),show=roads.length>0||isRoundabout(o);$('wm-road-network').classList.toggle('hidden',!show);
  if(!show){activeJunctions=[];junctionSignature='';return;}
@@ -1209,7 +1259,7 @@ function updateRoadInspector(group,o){
  if(!o||!(o.kind==='road'||isRoundabout(o))){activeJunctions=[];junctionSignature='';return;}
  // Avoid expensive junction analysis on every pointer motion. The list refreshes on release.
  if(gesture||liveEdit)return;
- const {roads:network,index}=renderedNetwork(),road=network.find(x=>x.id===o.id);activeJunctions=road?roadJunctions(road,index).slice(0,200):[];
+ const {roads:network,index,contacts}=renderedNetwork(),road=network.find(x=>x.id===o.id);activeJunctions=road?pavementJunctions(road,index,contacts).slice(0,200):[];
  const sig=JSON.stringify([current.id,o.id,activeJunctions.map(j=>j.point.map(n=>+n.toFixed(3)))]);
  if(sig!==junctionSignature){junctionSignature=sig;junctionIndex=0;const select=$('wm-junction-select');select.replaceChildren();activeJunctions.forEach((j,i)=>{const op=document.createElement('option');op.value=String(i);op.textContent='Junction '+(i+1)+' · '+j.point.map(n=>Math.round(n)).join(', ');select.append(op);});select.value='0';}
  syncJunctionControls();

@@ -1,4 +1,4 @@
-# Character Bookshelf v4.9.1 release files
+# Character Bookshelf v4.9.2 release files
 
 SHA-256 hashes (manifest excludes itself).
 
@@ -47,14 +47,15 @@ SHA-256 hashes (manifest excludes itself).
 `ab4b4d8a764c710c161341307da934e7a8a11296c53ddfe963e7900374b0617f`  `Character_Bookshelf_Project_Knowledge_v4.8.6.md`
 `1b4fa0a9ba8ba3e0a588b0815b547751d0c7fd42ad2f47b0b534a178a67c1dae`  `Character_Bookshelf_Project_Knowledge_v4.8.md`
 `b3f870a61255700e474f2650935a95469710c3621676aca43147eede439c68d4`  `Character_Bookshelf_Project_Knowledge_v4.9.1.md`
+`7c0c5e2edd9f8f3ccb14f1708b47023b4cb5e908e28acc8af9301fe6c9197cb4`  `Character_Bookshelf_Project_Knowledge_v4.9.2.md`
 `1ba57872e24cb10e3a0f02b576350b6e4305bf80460dd4e03537a3eb92b44d55`  `Character_Bookshelf_Project_Knowledge_v4.9.md`
-`de1f6820dca81e53cbb53d60c648ee2f42c41d9146811c7d9be4cb0e193a6f53`  `QA_REPORT.md`
-`075c5709cac726463c50979fad1a603ba67c054f5ec2b996090ebc2c659f1c70`  `QA_REPORT.pdf`
-`b3f870a61255700e474f2650935a95469710c3621676aca43147eede439c68d4`  `README.md`
-`586281b75b5add96f3627f98ad6484170e3a3164b92bf40ac61da51d3b20c1e8`  `RELEASE_HISTORY.md`
+`5f59cfb6eeeef2f79d2c82fe30a75d55ef7d3cc60425f46f1b1f14aaa9580e78`  `QA_REPORT.md`
+`b49d63ebc9f9ed6e412f3f8ff948da9047d63951d6deeedb85cce939c96090db`  `QA_REPORT.pdf`
+`7c0c5e2edd9f8f3ccb14f1708b47023b4cb5e908e28acc8af9301fe6c9197cb4`  `README.md`
+`cacc913c0244c01899dcfab5ec01400cc42eb04303274d46d25004f67cdfdd27`  `RELEASE_HISTORY.md`
 `3ee331a076140877f10016cb5eb0feefa11bf10c7eceb72698f2595f0a42f43e`  `THIRD_PARTY_LICENSES.md`
 `fc9b6129e7ba3f0e03c967dfa13d659a8cc0ecfa092baffdf4bc0bd5858d9122`  `adaptive-v461.css`
-`0638e006155285abe8d043faa9e6f055215110792154264fd332b481c18a6a4e`  `app.js`
+`9246cddf9b0532a9afd875fb1b8b503514583b76ff52d7c82bc41bee1a49fd84`  `app.js`
 `4bcf3f77f9e1ebf39c984835daf07b08a4ef94d909038fc2fa6aeba360b809dd`  `binder-v471.js`
 `078251c2ff6ef8186f95a35b72bac99282114ebc8043137ac36b006f6c83825b`  `bookshelf-v423.css`
 `23c809bf825cd12c3e73675eaca74d9468a9c0e487e5e9827a3ae61121d7afe5`  `bookshelf-v424.css`
@@ -123,14 +124,14 @@ SHA-256 hashes (manifest excludes itself).
 `6a372c348dc20c246b92d60b9bda3c0a9ffedc129790ed3f31faf89daa99d793`  `fonts/roboto/Roboto_400Regular_Italic.ttf`
 `4aaf8c5b661a386998c2e70cf2b87e2440f5404e0b8fd81164f0413fb3435ec6`  `fonts/roboto/Roboto_700Bold.ttf`
 `c6a5e7c224d3bf6698e5d3c124f0f0220cad20d5d413920447a96f033a0292ee`  `fonts/roboto/Roboto_700Bold_Italic.ttf`
-`85af229e0066cb211e5b3d10c2ddb4b340917676f41d4ac7cddad0340ccd398c`  `index.html`
+`19ba65ab668c99f3dd0d892edc13915b54ff93309d83052bcb889eaece7b8441`  `index.html`
 `94f3fbd46e87ff232b6ae2a648bbd021cfe0e960e4fac9ef11405be221c0952d`  `manuscript-v41.js`
 `2ee74af1d92f52bee12ec77221b1ed07956c8a450060210a4a080df5f1efdfa4`  `manuscript-v453.css`
 `766fe9aec08749d99148b44806d71bab96a44236e8837ec7e19def92d2189705`  `manuscript-v453.js`
 `47e31326355eed9053cbce8e275a8aff8241b4c79e32c8fd9ef2d692fd8867a6`  `map-fonts-v484.css`
 `a5c665757262f7627a31549976efb706cbc7e931a0a51753500a98f72877aadd`  `map-theme-v47.css`
 `6058e2445f9c8995d4e322c149e9ac39a3f8c576b769bfe76933f02d57446dfb`  `maps-host-v420.css`
-`c97209c7d91bdffc31d70a91db00c6054a7bfc48a057ef77ad26d592a7d12978`  `maps-host-v420.js`
+`c56ab3b6efe54bfa582df132c88ef881a663290835e043077fc88b6a5ad169d9`  `maps-host-v420.js`
 `15dff71b928a767700453645a8a3ac266c37626982fc8bbbca782e49a7f410e8`  `mobile-v413.css`
 `8ebe665a34eaf526231d660141282332c2b50b4c4c5bb848ce2e560100bb55fc`  `mobile-v413.js`
 `27bb60103256cb8c66b5663a1f83768d9e2df68381af13521ba4dbbab5c6afb1`  `navigation-v464.css`
@@ -143,8 +144,8 @@ SHA-256 hashes (manifest excludes itself).
 `623bf6fff7283e27088704fbcf73c6d52c7505932e7b6c0c2dbf3cd810d661cc`  `series-v41.js`
 `dddc15e8d5c8aef8912a91fbb8b31e1fbe7bb95cd01a03f91d16e59b0433102c`  `styles.css`
 `168a83385ddc1c171d2313f71cceee2fd4c992f2d2fda1c530efd63a4d4bc698`  `tests/QA_BINDER_RESULTS.txt`
-`77ad7ed3f23b1b498ef0c6b87062edb863e5fb27442c4e14329f543b5c5acb73`  `tests/QA_BROWSER_RESULTS.txt`
-`6c09b8f611e165e7554a31508e388991afb4da5da65c9e363cb9a60c385a51ae`  `tests/QA_NODE_RESULTS.txt`
+`827609f1e141c3a6a1c456479c0b43a8002301f1b874cd5df0a5f08c24fc9c26`  `tests/QA_BROWSER_RESULTS.txt`
+`4f837180c391362b7e09bc7c135712321f145afd30ec9cb16618f1a99f0c94b9`  `tests/QA_NODE_RESULTS.txt`
 `b13b05e769a65e3235edb294f4d878e3471a08a7321378bc4b198f4b5bbf73c4`  `tests/binder-v471.test.mjs`
 `f8b92c2f50ddf36494aae2b5ac7764b818cffdb9e95a57a51427bd0d224b951e`  `tests/browser-v43.py`
 `9852a80ec07018f6c15d6fb2a197d1d5e895199556ab51bbb561d8791d460396`  `tests/browser-v432.py`
@@ -190,7 +191,7 @@ SHA-256 hashes (manifest excludes itself).
 `37abb48f806246be2e4e9a351aed805f8d30ccb45d3b8479eaa55078b1b55884`  `tests/import-saved-maps-v427.test.mjs`
 `75a9a4e7a07ffcb312bf615c61519818fa20dbb44f2089c16f8576dd11ea356e`  `tests/interactions-v423.test.mjs`
 `41d1ee439683e137d2e527b7db6ee26f661c6fed917340f16487c7d46d1cefdf`  `tests/maintenance-v474.test.mjs`
-`32ce9f0c7798fc777ee8fca9ae01b29dd641d3aa3377f249aa4a56f001d1c75b`  `tests/map-startup-v422.test.mjs`
+`6820d92a416ff78dd7f313e3dac18f28609e474a3fcfb3bbe9b9229872ff673e`  `tests/map-startup-v422.test.mjs`
 `db099bfea52a630423321190463a3fc5673c7ecd36cb3d574a38030c88845f94`  `tests/maps-assets-v485.test.mjs`
 `d7091da0ed4858cfdbf4b339372161280d3269535297b89616b559ac8b681498`  `tests/maps-core-v421.test.mjs`
 `4b299dbd649fafe28209cb5ed34a905be7f9904c2aff91b9fa986a9d6f442d7c`  `tests/maps-editor-v483.test.mjs`
@@ -199,17 +200,18 @@ SHA-256 hashes (manifest excludes itself).
 `21b139933c93ad2bfbd0644f3f205a7a8bb0dc28c868b6e5f0a4a9799dd19468`  `tests/maps-menu-v472.test.mjs`
 `bde0f8068f7f01246cfe1bd92c0d49070aff4244b243ee7f814f3215f9402a06`  `tests/maps-network-v49.test.mjs`
 `ade97b14a3a2b3abc19831924b66df30c5d78c0adc17fb61a8bac21b56f33d72`  `tests/maps-overhaul-v48.test.mjs`
+`f0974ae7a36c866f3ea14bee038f4e979f0296b57ccb3f63479f0b5d8cad9250`  `tests/maps-paving-v492.test.mjs`
 `aeddfa4a438f9a3edeffa9e4f922d8de98b2dcb85a7662955fa2dc468cac793a`  `tests/maps-refine-v491.test.mjs`
 `45fae99a7fef9c97c2b88bb844805c791acd19012fcd34029d64738c251f27f6`  `tests/maps-refinement-v482.test.mjs`
 `d56c0597092a86cd41141ef97ed7e8a46e5109395f479823a98c5713cf71774e`  `tests/maps-selection-v486.test.mjs`
-`2c383ecba7f983b6d8f0105c3e980a977247c6056a33fd17eb4eb82e44d1c38d`  `tests/maps-session-v48.test.mjs`
+`2d9885894b8bb07ba2a79f099dab8bb45ed05a7633e5572dcad5da9b002b6cbb`  `tests/maps-session-v48.test.mjs`
 `059bb7da3644480cd7b736cc57205bcf8bd647428dca10664a5f61dbdd82182d`  `tests/navigation-v464-maps.test.mjs`
 `527c9ac7c8a1466fdfe2b20e71078971146668fdb6dddaebeebdae579f91db0d`  `tests/profile-parent-v4511.test.mjs`
 `ac1f7748835710bdf025860155c23fb0676db70e000b1f6583e6a4b35f34ea07`  `tests/storage-watch-v473.test.mjs`
-`649ed55c88b85be6b009a8061473acb48b74bb2a2d46a3b111c450c95ed52e28`  `tests/timeline-v46.test.mjs`
+`5e70e3ea485ac856b333d57393aa68d38231a58dd79b549c3e4244ad84cbbb88`  `tests/timeline-v46.test.mjs`
 `030ad6d3ba90475f69d4eb147f31e4ee7fc9ed08316979ee6ee43ad16892533a`  `tests/tree-v44.test.mjs`
-`ba3ad3e9b379c8da22578daed3bec367b795ad1b76cd9acd116d1ac9271a97e4`  `tests/visual-v425.test.mjs`
-`25b9aee0dd1cfc1d7ff028d6689f3379a5601d77df2864635a27cb4a7e3528f5`  `tests/writer-discovery-v426.test.mjs`
+`b301f02e99e86d3c12a759fb47d5810b102e7d9e7ff6bffcf67568920a352c59`  `tests/visual-v425.test.mjs`
+`db0a2f04f9a825be56819c8cad685fcbe2945580738d8c52583b5c190a4180ef`  `tests/writer-discovery-v426.test.mjs`
 `94536e28a93040f0eaabcf9530d73c34f4d6646ca75d71ff4b255ca2413098df`  `theme-v47.css`
 `3b720f03fe8eddc4b8e1bed2f21979fec34556ddfc083efe3e7f96e3cbe28801`  `theme-v47.js`
 `27ae8cd2cdffa77c47998421d821a3a392306d09e5c1b75e726305bc32f54cc8`  `timeline-v452.css`
@@ -268,25 +270,26 @@ SHA-256 hashes (manifest excludes itself).
 `01419e05d6246ef9353245b27097a8ee2e93410be37e0800b72fc7e4f62328c5`  `tutorial-assets/world-maps-v431-qa.png`
 `a0f5248f42f404c7ed7d49e433ec599d00be74438c3517d0f5f2ec1e001086c3`  `tutorial-assets/world-maps-v431-tools-qa.png`
 `9244e5e373dc83f0f283c84a5219528ef5e9e63c1f5ff27d9e6e3e64c021ab9c`  `tutorial-assets/world-maps-v432-drag-qa.png`
-`68b733c9d062c73f046c66b0efc3b10b3b9ab4c5354e482a032d611769c55b71`  `tutorial.html`
+`39b0d232f79c07e9121ce05dcf9e0309a3a6b6aa28163c91d9de1c9d23e5eea5`  `tutorial.html`
 `ec4ea230ae49a80e20fe0af60667924c1ec3f1ae8e6c9c992f283c9a309b0b2b`  `ui-v414.css`
 `ba6b086be6dcec2910b61c20762b7754d288493058406e8d4244d7c38583c30b`  `ui-v414.js`
-`6216d8271f03d6bf1eb5d8608d0e06be49eb5eda65b44a8f5b03c361d6dd3b2a`  `world-maps-assets-v485.mjs`
-`2b51d75034574e68bba9e61f8a50228f61351abbd861eb988fd24b489e5ccc2c`  `world-maps-core.mjs`
-`5b3f429835d7888c4d8bec8551c331f06efa84c9f0cc636ac959d206554d0335`  `world-maps-editor-v483.mjs`
+`c7a38850132926041f011d45fd2901c0bc28b19e3fd2be34f1455df9a632295c`  `world-maps-assets-v485.mjs`
+`5e741bddc954c7bf1b0fd960652405e0c561e76cfd4d13bbeabe20ab998981fe`  `world-maps-core.mjs`
+`0be705702cf6ed621b72eacc93bf59beb8f0ffa222464efacf19bcdaa286f1a5`  `world-maps-editor-v483.mjs`
 `e458d05f100a45dd397c1f290a33748f1d1d35fe87fad5b87dd276eb443f4bc0`  `world-maps-fonts-v484.mjs`
 `d08e4bff7b270fbbfa50a441305611c8076e9a7dfe80af01fedd1fc7d94f3185`  `world-maps-geometry-v43.mjs`
-`43a2990c45af790408614bd805898beab87db15187eb55aa496a4c9dd2292d14`  `world-maps-import-v427.mjs`
+`3b4679e4f3065e9e282e26780f3c64103ed1062e26adb8c3559bb13c82c61db2`  `world-maps-import-v427.mjs`
 `d4a143b5f09c161c4a4ab46844b0ef7589bb0959eabdbdc787e462c604893296`  `world-maps-interactions-v423.mjs`
-`b38ad3eca28f5c29dfec3b5c0b37e91e27ecd9fa9933c4966508254c478ef806`  `world-maps-live-v481.mjs`
-`44a9e139250370adef7b37941b31041e4748fb82108d8a66ebdf7b9b15c35c12`  `world-maps-network-v49.mjs`
-`d9c33eeacc34372ecdf49efd591bcc8e2a8aa03b42fa046d048ecd7dfc70ed47`  `world-maps-refine-v491.mjs`
-`4b98289896f6682c002f97a81fef06f2ac8d2760ea227896c7d76040613eaf93`  `world-maps-refinement-v482.mjs`
-`4b29ab3a9a989485447c1b3009f74a2f780e011d48eb626a7215c866f9d7723c`  `world-maps-region-v48.mjs`
-`23c5375adf0d2bcf149dcd0ed749666bffba12bb174da0836abf9e10aced9410`  `world-maps-selection-v486.mjs`
+`80f8eb682e504c506c14b3a9ec9061297d8fd85f4daa3abb86d4cfbe6a32baff`  `world-maps-live-v481.mjs`
+`2d41e368b9193e0af27634e4739ffe8b123d4e3188e8cfb426bf4b7b512a26da`  `world-maps-network-v49.mjs`
+`0e893232396446d2f072113d3fe85e483b1a711de1a1cfb3a0a9702ad8bc6c23`  `world-maps-paving-v492.mjs`
+`b0e3af7815c526387bd063fc069bbeee2b334b8ba6658e6104e29eac072cba60`  `world-maps-refine-v491.mjs`
+`21f55192f378b5b93873a51354659e7685acbf0bd67629871e2c39789ce3fff7`  `world-maps-refinement-v482.mjs`
+`7344425da12afe80becb734f1970e88c01c302850f8832e4a0136a5c80f12414`  `world-maps-region-v48.mjs`
+`c7a47bccb78f7f96e333fdbef6c81020d6fa56b2a94a4fbe2f8f0f9c0b637c83`  `world-maps-selection-v486.mjs`
 `de83abbdb3892599b7a5cb1d4956a193b59e85ae6caa37044dbd81c115051cec`  `world-maps.css`
-`63b43b34fd6951ae912d9635f0d56dec860b8469f3c3e2b23a196e4b6a01f256`  `world-maps.html`
-`f396193cc12abf7d45cd6f146725cb9e39468f4dcd970243d852b68d2c985054`  `world-maps.js`
+`6a125988edf0181f237c04d1c0a630644a8ec21dba8968bf7617432f91885cc7`  `world-maps.html`
+`53ec6f4a80c9746edcd005af36c35f89dee5a6db8d7de068bf56e84be3cf4f41`  `world-maps.js`
 `e714a31b7d3c4124b698b5d558a39871825a99960b0b804c3c3b8e514a93489c`  `writer-discovery-v426.css`
 `d5b90b71dd495f3f2a667fd7cd9fadac25d1bfe2d62f48a84cbdc905643941bb`  `writing-workspace-v47.css`
 `37f60a55a52794e3813ec8c71b33905ac1c75ce3350ed8f4baeaa345afa6c874`  `writing-workspace-v47.js`

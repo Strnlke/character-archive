@@ -1,5 +1,5 @@
-import {roadSamples,roadControls,smoothPoints,MAX_POINTS,ROAD_STYLES} from './world-maps-geometry-v43.mjs?v=4.9.1';
-import {roadIndex,nearestRoadPoint,isRoundabout,isTrafficControl} from './world-maps-network-v49.mjs?v=4.9.1';
+import {roadSamples,roadControls,smoothPoints,MAX_POINTS,ROAD_STYLES} from './world-maps-geometry-v43.mjs?v=4.9.2';
+import {roadIndex,nearestRoadPoint,isRoundabout,isTrafficControl} from './world-maps-network-v49.mjs?v=4.9.2';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],mul=(a,k)=>a.map(v=>v*k),len=a=>Math.hypot(...a),dist=(a,b)=>len(sub(a,b)),unit=a=>mul(a,1/(len(a)||1)),dot=(a,b)=>a[0]*b[0]+a[1]*b[1],cross=(a,b)=>a[0]*b[1]-a[1]*b[0],normal=a=>[-a[1],a[0]];
 const distSegment=(p,a,b)=>{const d=sub(b,a),t=clamp(dot(sub(p,a),d)/(dot(d,d)||1),0,1);return dist(p,add(a,mul(d,t)));};
 /* Ramer-Douglas-Peucker retains endpoints and important bends. Iterative stack avoids recursion. */

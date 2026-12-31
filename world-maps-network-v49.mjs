@@ -1,5 +1,5 @@
-import {roadSamples,roadControls,roadCurvePath,smoothPoints,MAX_POINTS,BUILDINGS} from './world-maps-geometry-v43.mjs?v=4.9.1';
-import {assetBounds,rectangularAsset} from './world-maps-assets-v485.mjs?v=4.9.1';
+import {roadSamples,roadControls,roadCurvePath,smoothPoints,MAX_POINTS,BUILDINGS} from './world-maps-geometry-v43.mjs?v=4.9.2';
+import {assetBounds,rectangularAsset} from './world-maps-assets-v485.mjs?v=4.9.2';
 const RAD=Math.PI/180,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const ROUNDABOUTS=['roundabout-grass','roundabout-concrete','roundabout-plants'];
 export const TRAFFIC_ASSETS=['traffic-stop','traffic-light'];

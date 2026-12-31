@@ -1,6 +1,6 @@
-import {rekeyNetworkCopies} from './world-maps-network-v49.mjs?v=4.9.1';
-import {MAP_FONTS} from './world-maps-fonts-v484.mjs?v=4.9.1';
-import {generateRings, markExpanded, validateExpanded} from './world-maps-geometry-v43.mjs?v=4.9.1';
+import {rekeyNetworkCopies} from './world-maps-network-v49.mjs?v=4.9.2';
+import {MAP_FONTS} from './world-maps-fonts-v484.mjs?v=4.9.2';
+import {generateRings, markExpanded, validateExpanded} from './world-maps-geometry-v43.mjs?v=4.9.2';
 /* Character Bookshelf World Maps — pure, dependency-free data helpers.
    Schema 1 is additive and does not alter any existing Bookshelf files. */
 export const SCHEMA = 1;

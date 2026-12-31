@@ -1,3 +1,14 @@
+# Character Bookshelf v4.9.2 — Seamless Pavement & Roundabouts
+
+December 30, 2026 | Base v4.9.1 | Private QA candidate | Not deployed
+
+- Shared exterior curb and continuous pavement for mixed road types, Lots and Parking Lots.
+- Footprint-based roundabout connections and curved approaches in either placement order.
+- No rewriting of original geometry; preserve railways and approved selection/edit workflows.
+- 359 Node tests passed; ten production SVG scenarios visually reviewed. Desktop Chromium not available.
+
+---
+
 # Character Bookshelf v4.9.1 — Road and Edit Refinement
 
 **December 29, 2026 | Base: v4.9 | Private QA candidate; not deployed.**
